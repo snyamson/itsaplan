@@ -3,15 +3,8 @@ export interface DocumentCover {
   position: number;
 }
 
-export interface DocumentStats {
-  words: number;
-  characters: number;
-  readingMinutes: number;
-}
-
 export const MAX_DOCUMENT_TAGS = 20;
 export const MAX_DOCUMENT_TAG_LENGTH = 40;
-const WORDS_PER_MINUTE = 200;
 const COVER_URL_PREFIX = '/protected-media/projects/';
 
 type Metadata = Record<string, unknown>;
@@ -51,16 +44,4 @@ export function withDocumentTags(metadata: Metadata, tags: string[]): Metadata {
 export function withDocumentCover(metadata: Metadata, cover: DocumentCover | null): Metadata {
   const { cover: _previous, ...rest } = metadata;
   return cover ? { ...rest, cover } : rest;
-}
-
-export function documentStats(text: string): DocumentStats {
-  const characters = [...text.replace(/\s/g, '')].length;
-  const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
-  let words = 0;
-  for (const part of segmenter.segment(text)) if (part.isWordLike) words += 1;
-  return {
-    words,
-    characters,
-    readingMinutes: words === 0 ? 0 : Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)),
-  };
 }

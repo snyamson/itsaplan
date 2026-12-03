@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   documentCover,
-  documentStats,
   documentTags,
   normalizeDocumentTag,
   withDocumentCover,
@@ -54,15 +53,5 @@ describe('document metadata', () => {
   it('trims tags and collapses inner spaces', () => {
     assert.equal(normalizeDocumentTag('  hello   world '), 'hello world');
     assert.equal(normalizeDocumentTag('x'.repeat(100)).length, 40);
-  });
-
-  it('counts words, characters and reading time', () => {
-    assert.deepEqual(documentStats(''), { words: 0, characters: 0, readingMinutes: 0 });
-    assert.deepEqual(documentStats('One two  three'), {
-      words: 3,
-      characters: 11,
-      readingMinutes: 1,
-    });
-    assert.equal(documentStats('word '.repeat(450)).readingMinutes, 3);
   });
 });

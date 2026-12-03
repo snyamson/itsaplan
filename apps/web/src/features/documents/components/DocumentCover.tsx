@@ -36,7 +36,7 @@ export default function DocumentCover({
   };
 
   return (
-    <div className="group/cover relative mb-6 h-40 overflow-hidden rounded-xl bg-muted md:h-56">
+    <div className="group/cover relative mb-10 h-40 overflow-hidden rounded-xl bg-muted md:h-56">
       {/* eslint-disable-next-line @next/next/no-img-element -- private media uses the session-gated proxy. */}
       <img
         src={cover.url}

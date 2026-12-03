@@ -1,9 +1,9 @@
 import { db, project, projectMember, teamRole, revision } from '@repo/db';
 import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { toMemberContext, type MemberRole } from '#modules/members/service';
-import { workspaceGrants } from '#modules/workspaces/service';
+import { reachedProjectIds } from '#shared/access';
 import { hasPermission, type PermissionResource } from '#shared/permissions';
-import { projectAccess } from '#shared/workspace-roles';
+import { projectAccess, type ProjectGrant } from '#shared/workspace-roles';
 
 // The revision engine's read side. The counters themselves are written by the
 // triggers in migration 0070 — no application code bumps them, so a write moves
@@ -26,6 +26,7 @@ export const scopeKind: Record<string, ScopeKind> = {
     key: (initiativeId) => `initiative:${initiativeId}`,
     resource: 'initiatives',
   },
+  agentRuns: { key: (projectId) => `runner-queue:${projectId}`, resource: 'ai_agents' },
   inbox: { key: (projectId, userId) => `inbox:${projectId}:${userId}`, resource: null },
 };
 
@@ -47,15 +48,15 @@ function memberOrGranted(grantedTeams: number[]) {
 }
 
 // The markers a client is watching, in one query. A scope of a project the user neither
-// belongs to nor reaches through their workspace role returns no row and reads as
-// unchanged. A scope whose resource their access may not read is dropped the same way,
+// belongs to nor reaches by a grant returns no row and reads as unchanged. A scope whose
+// resource their access may not read is dropped the same way,
 // so it also reads as unchanged.
 export async function readRevs(
   wanted: ScopeRead[],
   userId: string,
+  grants: Map<number, ProjectGrant>,
 ): Promise<Record<string, string>> {
   if (wanted.length === 0) return {};
-  const grants = await workspaceGrants(userId);
   const grantedTeams = [...grants.keys()];
   const rows = await db
     .select({
@@ -99,17 +100,15 @@ export async function readRevs(
 // One marker for the session user's inbox in every project they can read, so the app
 // badge watches a single scope however many projects there are. It lists each
 // project's marker, so it moves when any inbox moves and when a project is gained or lost.
-export async function inboxAllRevision(userId: string): Promise<string> {
-  const grantedTeams = [...(await workspaceGrants(userId)).keys()];
+export async function inboxAllRevision(
+  userId: string,
+  grants: Map<number, ProjectGrant>,
+): Promise<string> {
   const rows = await db
     .select({ projectId: project.id, rev: revision.rev })
     .from(project)
     .innerJoin(revision, eq(revision.scope, sql`'inbox:' || ${project.id} || ':' || ${userId}`))
-    .leftJoin(
-      projectMember,
-      and(eq(projectMember.projectId, project.id), eq(projectMember.userId, userId)),
-    )
-    .where(memberOrGranted(grantedTeams))
+    .where(inArray(project.id, reachedProjectIds(userId, [...grants.keys()])))
     .orderBy(project.id);
   if (rows.length === 0) return NO_REV;
   return rows.map((row) => `${row.projectId}=${row.rev}`).join(',');

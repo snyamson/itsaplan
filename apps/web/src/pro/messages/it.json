@@ -1,0 +1,57 @@
+{
+  "pro": {
+    "workspaces": {
+      "title": "Nuovo spazio di lavoro",
+      "namePlaceholder": "Nome dello spazio di lavoro",
+      "hint": "Ne sei il proprietario. Aggiungi i suoi team dopo averlo creato.",
+      "submit": "Crea spazio di lavoro"
+    },
+    "auditLog": {
+      "searchPlaceholder": "Cerca per persona, azione, luogo o indirizzo",
+      "period": "Periodo",
+      "periods": {
+        "1": "Ultime 24 ore",
+        "7": "Ultimi 7 giorni",
+        "30": "Ultimi 30 giorni",
+        "90": "Ultimi 90 giorni",
+        "all": "Sempre"
+      },
+      "export": "Esporta CSV",
+      "exportFailed": "Impossibile esportare il registro di controllo.",
+      "emptyTitle": "Nessun evento",
+      "emptyHint": "Le modifiche e gli accessi compaiono qui man mano che avvengono.",
+      "emptyFiltered": "Nessun risultato per questa ricerca nel periodo.",
+      "verbs": {
+        "POST": "Ha creato",
+        "PUT": "Ha impostato",
+        "PATCH": "Ha aggiornato",
+        "DELETE": "Ha eliminato",
+        "other": "Ha modificato",
+        "sign_in": "Ha effettuato l’accesso"
+      },
+      "via": {
+        "web": "Web",
+        "api_key": "Chiave API",
+        "mcp": "MCP"
+      },
+      "instance": "Istanza"
+    },
+    "dashboard": {
+      "runs": "Esecuzioni",
+      "failed": "Non riuscite",
+      "logged": "Registrato",
+      "issues": "Elementi di lavoro",
+      "noRuns": "Nessun agente è stato eseguito nel periodo.",
+      "noSchedules": "Ancora nessuna pianificazione.",
+      "noTime": "Nessun tempo registrato nel periodo.",
+      "noActivity": "Nessuna attività nel periodo.",
+      "paused": "In pausa",
+      "events": "{count, plural, one {# modifica} other {# modifiche}}",
+      "projectCount": "{count, plural, one {# progetto} other {# progetti}}"
+    },
+    "emailDomains": {
+      "saved": "Domini email salvati",
+      "invalid": "Inserisci domini come example.com, separati da virgole."
+    }
+  }
+}
