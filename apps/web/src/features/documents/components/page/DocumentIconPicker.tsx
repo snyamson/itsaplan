@@ -6,14 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { FREQUENT_ICONS, MORE_ICONS } from '../../utils/documentEmoji';
 import { TITLE_ACTION } from '../titleAction';
-
-const FREQUENT_ICONS = ['📄', '✍️', '📘', '💭', '🧩', '🚀', '✅', '📍', '🎯', '🧪', '🗓️', '📊'];
-// prettier-ignore
-const MORE_ICONS = [
-  '📣', '🗃️', '📎', '🔗', '🔐', '🗝️', '⚙️', '🧰', '💻', '📱', '🎨', '🗺️', '🔬', '🧬', '📝', '📐',
-  '⭐', '❤️', '🔥', '⚡', '✨', '🎉', '🏁', '🚧', '⚠️', '❓', '💬', '👀', '👍', '🌱', '🌍', '💎',
-];
 
 // The first character of the text when it is an emoji, so a pasted word is refused.
 function pastedEmoji(text: string): string | null {

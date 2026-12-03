@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import DOMPurify from 'isomorphic-dompurify';
 import JSZip from 'jszip';
 import { transliterate } from '@/utils/transliterate';
+import { drawStaticBlocks } from './documentStaticBlocks';
 
 export type DocumentExportFormat = 'markdown' | 'html';
 
@@ -85,7 +86,7 @@ export function documentExportBody(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title.trim() || 'Untitled')}</title>
-  <style>body{max-width:760px;margin:64px auto;padding:0 24px;color:#171717;font:16px/1.65 system-ui,sans-serif}h1,h2,h3{line-height:1.2}pre{overflow:auto;padding:16px;background:#f5f5f5;border-radius:8px}code{font-family:ui-monospace,monospace}img{max-width:100%}blockquote{margin-inline:0;padding-inline-start:16px;border-inline-start:3px solid #d4d4d4;color:#525252}</style>
+  <style>body{max-width:760px;margin:64px auto;padding:0 24px;color:#171717;font:16px/1.65 system-ui,sans-serif}h1,h2,h3{line-height:1.2}pre{overflow:auto;padding:16px;background:#f5f5f5;border-radius:8px}code{font-family:ui-monospace,monospace}img{max-width:100%}blockquote{margin-inline:0;padding-inline-start:16px;border-inline-start:3px solid #d4d4d4;color:#525252}[data-type=callout]{margin:12px 0;padding:12px 16px;background:#f5f5f5;border-radius:8px}[data-type=callout][data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:#525252}svg,video{max-width:100%;height:auto}audio{width:100%}[data-type=tab]::before{content:attr(data-title);display:block;font-weight:600}kbd{border:1px solid #d4d4d4;border-radius:4px;padding:0 4px;font:13px ui-monospace,monospace}</style>
 </head>
 <body>${heading}${richHtml ? DOMPurify.sanitize(richHtml) : renderExportMarkdown(content)}</body>
 </html>`;
@@ -100,7 +101,8 @@ export async function createPortableDocumentExport({
   baseUrl,
   fetchImpl = fetch,
 }: PortableDocumentExportInput): Promise<PortableDocumentExport> {
-  const body = documentExportBody(title, content, format, richHtml);
+  const drawn = format === 'html' && richHtml ? await drawStaticBlocks(richHtml) : richHtml;
+  const body = documentExportBody(title, content, format, drawn);
   const assets = await fetchDocumentExportAssets({
     body,
     documentId,

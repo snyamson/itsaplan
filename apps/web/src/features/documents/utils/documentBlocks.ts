@@ -79,3 +79,76 @@ export function changeDocumentBlock(
   editor.view.focus();
   return true;
 }
+
+export const TURN_INTO = [
+  'text',
+  'heading1',
+  'heading2',
+  'heading3',
+  'heading4',
+  'heading5',
+  'heading6',
+  'bulletList',
+  'numberedList',
+  'todoList',
+  'quote',
+  'codeBlock',
+] as const;
+export type TurnInto = (typeof TURN_INTO)[number];
+
+const TEXT_BLOCKS = [
+  'paragraph',
+  'heading',
+  'bulletList',
+  'orderedList',
+  'taskList',
+  'blockquote',
+  'codeBlock',
+];
+
+export const canTurnBlock = (node: ProseMirrorNode) => TEXT_BLOCKS.includes(node.type.name);
+
+// Only the block itself changes, never the section under a heading.
+export function turnDocumentBlock(editor: Editor, position: number, into: TurnInto) {
+  const range = documentBlockRange(editor, position);
+  if (!editor.isEditable || !range || !canTurnBlock(range.node)) return false;
+  const chain = editor
+    .chain()
+    .focus()
+    .setTextSelection({ from: range.from + 1, to: range.from + range.node.nodeSize - 1 })
+    .clearNodes();
+  if (into.startsWith('heading'))
+    chain.setHeading({ level: Number(into.slice(-1)) as 1 | 2 | 3 | 4 | 5 | 6 });
+  else if (into === 'bulletList') chain.toggleBulletList();
+  else if (into === 'numberedList') chain.toggleOrderedList();
+  else if (into === 'todoList') chain.toggleTaskList();
+  else if (into === 'quote') chain.toggleBlockquote();
+  else if (into === 'codeBlock') chain.setCodeBlock();
+  return chain.run();
+}
+
+export function documentBlockMarkdown(editor: Editor, position: number): string | null {
+  const range = documentBlockRange(editor, position);
+  if (!range) return null;
+  const { content } = editor.state.doc.slice(range.from, range.to);
+  const { serializer } = editor.storage.markdown as unknown as {
+    serializer: { serialize: (node: ProseMirrorNode) => string };
+  };
+  return serializer.serialize(editor.schema.topNodeType.create(null, content));
+}
+
+// Moves a block, or a heading's section, to a boundary between two top-level blocks.
+export function moveDocumentBlock(editor: Editor, position: number, boundary: number) {
+  const range = documentBlockRange(editor, position);
+  if (!editor.isEditable || !range) return false;
+  const { from, to } = range;
+  if (boundary >= from && boundary <= to) return false;
+  const { content } = editor.state.doc.slice(from, to);
+  const tr = editor.state.tr.delete(from, to);
+  const target = tr.mapping.map(boundary);
+  tr.insert(target, content);
+  tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(target + 1, tr.doc.content.size))));
+  editor.view.dispatch(tr.scrollIntoView());
+  editor.view.focus();
+  return true;
+}

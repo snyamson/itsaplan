@@ -6,9 +6,10 @@ import type { JSONContent } from '@tiptap/core';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import Placeholder from '@tiptap/extension-placeholder';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
-import { documentExtensions, isSafeDocumentImageSource } from '@repo/editor';
+import { documentExtensions, isSafeDocumentImageSource, type CalloutKind } from '@repo/editor';
 import { common, createLowlight } from 'lowlight';
 import { useTranslations } from 'next-intl';
+import 'katex/dist/katex.min.css';
 import { Markdown } from 'tiptap-markdown';
 import EditorSelectionMenu from '@/components/common/editor/EditorSelectionMenu';
 import EditorTableMenu from '@/components/common/editor/EditorTableMenu';
@@ -21,12 +22,21 @@ import { openLinkOnModifierClick } from '@/components/common/editor/modifierClic
 import { pasteMarkdown } from '@/components/common/editor/pasteMarkdown';
 import { useDocumentAnchor } from '../hooks/useDocumentAnchor';
 import { DocumentBlockId } from '../extensions/documentBlockId';
+import { DocumentCallout } from '../extensions/documentCallout';
+import { DocumentEmbed } from '../extensions/documentEmbed';
+import { DocumentCodePreview } from '../extensions/documentCodePreview';
+import { DocumentHeadingFold } from '../extensions/documentHeadingFold';
+import { DocumentTableOfContents } from '../extensions/documentTableOfContents';
 import { DocumentImageUpload, trackImageUpload } from '../extensions/documentImageUpload';
 import { DocumentResizableImage } from '../extensions/documentResizableImage';
 import DocumentBlockMenu from './DocumentBlockMenu';
+import DocumentInsertDialogs from './DocumentInsertDialogs';
+import { DocumentAudio, DocumentVideo } from '../extensions/documentMedia';
+import { DocumentTabs } from '../extensions/documentTabs';
+import { documentSlashItems, type DocumentInsertDialog } from '../utils/documentSlashItems';
 import DocumentSelectionActions, { type DocumentSelection } from './DocumentSelectionActions';
 import DocumentSelectionAlign from './DocumentSelectionAlign';
-import { SlashCommand } from '@/lib/tiptap-slash-command';
+import { SlashCommand, type SlashItem } from '@/lib/tiptap-slash-command';
 import { Mention, type MentionOptions } from '@/lib/tiptap-mention';
 import { useMentionCandidates, useMentionNames } from '@/hooks/useMentionCandidates';
 import { useSession } from '@/lib/auth-client';
@@ -47,8 +57,19 @@ type EditorLabels = {
     taskList: string;
     quote: string;
     divider: string;
+    callouts?: Record<CalloutKind, string>;
+    embed?: string;
+    toggle?: string;
+    tableOfContents?: string;
+    math?: string;
+    mermaid?: string;
   };
+  tocLabels?: { title: string; empty: string };
+  embedLabels?: { field: string; add: string; invalid: string; title: string };
   image?: { label: string; onPick: () => void };
+  extras?: SlashItem[];
+  mediaLabels?: { field: string; add: string; invalid: string };
+  tabLabels?: { tab: string; add: string; name: string };
 };
 
 type EditorValue = { markdown: string; json: JSONContent };
@@ -62,6 +83,12 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
       codeBlock: CodeBlockLowlight.configure({ lowlight }),
       image: DocumentResizableImage,
       mention: mentions ? Mention.configure(mentions) : Mention,
+      toc: DocumentTableOfContents.configure(labels.tocLabels),
+      callout: DocumentCallout.configure({ names: labels.blocks?.callouts ?? {} }),
+      embed: DocumentEmbed.configure(labels.embedLabels),
+      video: DocumentVideo.configure(labels.mediaLabels),
+      audio: DocumentAudio.configure(labels.mediaLabels),
+      tabs: DocumentTabs.configure(labels.tabLabels),
     }),
     Placeholder.configure({
       placeholder: ({ editor, node }) => {
@@ -76,6 +103,7 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
       tableLabel: labels.tableLabel,
       blocks: labels.blocks,
       image: labels.image,
+      extras: labels.extras,
     }),
     Markdown.configure({ html: true, linkify: true, breaks: true }),
   ];
@@ -144,6 +172,8 @@ export default function DocumentMarkdownEditor({
   const selfHandleRef = useRef(selfHandle);
   selfHandleRef.current = selfHandle;
 
+  const [dialog, setDialog] = useState<DocumentInsertDialog | null>(null);
+
   const editor = useEditor({
     immediatelyRender: false,
     editable,
@@ -169,7 +199,29 @@ export default function DocumentMarkdownEditor({
           taskList: t('todoList'),
           quote: t('quote'),
           divider: t('divider'),
+          callouts: {
+            note: t('calloutNote'),
+            tip: t('calloutTip'),
+            important: t('calloutImportant'),
+            warning: t('calloutWarning'),
+            caution: t('calloutCaution'),
+          },
+          embed: t('embed'),
+          toggle: t('toggle'),
+          tableOfContents: t('tableOfContents'),
+          math: t('math'),
+          mermaid: t('mermaid'),
         },
+        tocLabels: { title: t('tableOfContents'), empty: t('tocEmpty') },
+        embedLabels: {
+          field: t('embedField'),
+          add: t('embedAdd'),
+          invalid: t('embedInvalid'),
+          title: t('embed'),
+        },
+        extras: documentSlashItems((name) => t(name), projectKey ? setDialog : null),
+        mediaLabels: { field: t('mediaField'), add: t('mediaAdd'), invalid: t('mediaInvalid') },
+        tabLabels: { tab: t('tab'), add: t('addTab'), name: t('tabName') },
         // The editor is built once, often before the session takes input, so the item is
         // always there and the input it opens renders only while the page is editable.
         image: { label: t('image'), onPick: () => imageInput.current?.click() },
@@ -180,6 +232,8 @@ export default function DocumentMarkdownEditor({
         name: (handle) => mentionNamesRef.current.get(handle),
       },
     ).concat(
+      DocumentHeadingFold.configure({ label: t('foldSection') }),
+      DocumentCodePreview.configure({ failed: t('previewFailed') }),
       IssueRef.configure({
         refs: () => issueRefsRef.current.refs,
         open: (href) => openIssueRefRef.current(href),
@@ -309,6 +363,15 @@ export default function DocumentMarkdownEditor({
       )}
       {editable && <EditorTableMenu editor={editor} />}
       <EditorContent editor={editor} className="flex min-h-full flex-col" />
+      {editable && (
+        <DocumentInsertDialogs
+          editor={editor}
+          projectKey={projectKey}
+          documentId={documentId}
+          dialog={dialog}
+          onClose={() => setDialog(null)}
+        />
+      )}
       <EditorLinkPreview
         editor={editor}
         source={defaultJson ? '' : defaultValue}

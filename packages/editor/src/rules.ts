@@ -15,6 +15,13 @@ export const DOCUMENT_BLOCK_TYPES = [
   'table',
   'horizontalRule',
   'image',
+  'callout',
+  'details',
+  'tableOfContents',
+  'embed',
+  'video',
+  'audio',
+  'tabs',
 ];
 
 export const isBlockId = (value: unknown): value is string =>
@@ -140,4 +147,41 @@ export function isAllowedImageStyle(css: unknown): boolean {
 export function imageWidth(value: string | null): number | null {
   const width = Number.parseInt(value ?? '', 10);
   return width >= 1 && width <= 4_096 ? width : null;
+}
+
+export const CALLOUT_KINDS = ['note', 'tip', 'important', 'warning', 'caution'] as const;
+export type CalloutKind = (typeof CALLOUT_KINDS)[number];
+
+// The only frames a page may hold. The web app's frame-src names the same three hosts.
+const EMBED_SRC =
+  /^https:\/\/(?:www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}|player\.vimeo\.com\/video\/\d{1,12}(?:\?h=[0-9a-f]{6,20})?|www\.loom\.com\/embed\/[0-9a-f]{32})$/;
+
+export const isEmbedSrc = (value: unknown): value is string =>
+  typeof value === 'string' && EMBED_SRC.test(value);
+
+// The frame address for a link someone pasted, or null for any other site.
+export function embedSrc(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return null;
+  const host = url.hostname.replace(/^www\./, '');
+  const parts = url.pathname.split('/').filter(Boolean);
+  let found: string | null = null;
+  if (host === 'youtu.be') found = `https://www.youtube-nocookie.com/embed/${parts[0]}`;
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const id = ['embed', 'shorts', 'live'].includes(parts[0] ?? '')
+      ? parts[1]
+      : url.searchParams.get('v');
+    found = `https://www.youtube-nocookie.com/embed/${id}`;
+  } else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const at = parts[0] === 'video' ? 1 : 0;
+    const hash = url.searchParams.get('h') ?? parts[at + 1];
+    found = `https://player.vimeo.com/video/${parts[at]}${hash ? `?h=${hash}` : ''}`;
+  } else if (host === 'loom.com' && (parts[0] === 'share' || parts[0] === 'embed'))
+    found = `https://www.loom.com/embed/${parts[1]}`;
+  return isEmbedSrc(found) ? found : null;
 }

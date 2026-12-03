@@ -9,21 +9,34 @@ import {
   Heading5,
   Heading6,
   ImagePlus,
+  Info,
+  Lightbulb,
+  MessageSquareWarning,
+  OctagonAlert,
+  SquarePlay,
+  TriangleAlert,
+  ListCollapse,
   List,
   ListOrdered,
   Minus,
   Pilcrow,
+  Sigma,
+  TableOfContents,
+  Workflow,
   Quote,
   SquareCheck,
   SquareCode,
   Table,
   type LucideIcon,
 } from 'lucide-react';
+import { CALLOUT_KINDS, type CalloutKind } from '@repo/editor';
 import EditorSlashMenu, { type SlashMenuRef } from '@/components/common/editor/EditorSlashMenu';
 
 export type SlashItem = {
   title: string;
   icon: LucideIcon;
+  // A short name that also finds the item, such as /toc.
+  keyword?: string;
   // The Markdown that makes the same block when typed at the start of a line.
   hint?: string;
   // The range covers the typed "/query", which the command removes before acting.
@@ -44,6 +57,8 @@ export type SlashCommandOptions = {
   // For an editor that registers the task-list extensions but has no rich block
   // menu. An editor that passes `blocks` already has the item there.
   taskListLabel?: string;
+  // Items of one editor only, listed after the shared ones.
+  extras?: SlashItem[];
   // Editors that expose a richer block schema opt into these commands. Keeping
   // this optional preserves the compact Issue and agent-instruction menus.
   blocks?: {
@@ -54,6 +69,12 @@ export type SlashCommandOptions = {
     taskList: string;
     quote: string;
     divider: string;
+    callouts?: Record<CalloutKind, string>;
+    embed?: string;
+    toggle?: string;
+    tableOfContents?: string;
+    math?: string;
+    mermaid?: string;
   };
 };
 
@@ -130,6 +151,71 @@ export function buildSlashItems(options: SlashCommandOptions): SlashItem[] {
         editor.chain().focus().deleteRange(range).setHorizontalRule().run(),
     });
   }
+  const callouts = options.blocks?.callouts;
+  if (callouts) {
+    const icons = {
+      note: Info,
+      tip: Lightbulb,
+      important: MessageSquareWarning,
+      warning: TriangleAlert,
+      caution: OctagonAlert,
+    };
+    for (const kind of CALLOUT_KINDS)
+      items.push({
+        title: callouts[kind],
+        icon: icons[kind],
+        keyword: 'callout',
+        run: ({ editor, range }) =>
+          editor.chain().focus().deleteRange(range).wrapIn('callout', { kind }).run(),
+      });
+  }
+  if (options.blocks?.embed) {
+    items.push({
+      title: options.blocks.embed,
+      icon: SquarePlay,
+      keyword: 'video',
+      run: ({ editor, range }) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertContent([{ type: 'embed' }, { type: 'paragraph' }])
+          .run(),
+    });
+  }
+  if (options.blocks?.toggle) {
+    items.push({
+      title: options.blocks.toggle,
+      icon: ListCollapse,
+      run: ({ editor, range }) => editor.chain().focus().deleteRange(range).setDetails().run(),
+    });
+  }
+  if (options.blocks?.tableOfContents) {
+    items.push({
+      title: options.blocks.tableOfContents,
+      icon: TableOfContents,
+      keyword: 'toc',
+      run: ({ editor, range }) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertContent([{ type: 'tableOfContents' }, { type: 'paragraph' }])
+          .run(),
+    });
+  }
+  for (const [language, title, icon] of [
+    ['math', options.blocks?.math, Sigma],
+    ['mermaid', options.blocks?.mermaid, Workflow],
+  ] as const) {
+    if (!title) continue;
+    items.push({
+      title,
+      icon,
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).setCodeBlock({ language }).run(),
+    });
+  }
   if (options.tableLabel) {
     items.push({
       title: options.tableLabel,
@@ -153,6 +239,7 @@ export function buildSlashItems(options: SlashCommandOptions): SlashItem[] {
       },
     });
   }
+  items.push(...(options.extras ?? []));
   return items;
 }
 
@@ -172,7 +259,9 @@ export const SlashCommand = Extension.create<SlashCommandOptions>({
         items: ({ query }) => {
           const items = buildSlashItems(this.options);
           const needle = query.toLowerCase();
-          return items.filter((item) => item.title.toLowerCase().includes(needle));
+          return items.filter(
+            (item) => item.title.toLowerCase().includes(needle) || item.keyword?.startsWith(needle),
+          );
         },
         command: ({ editor, range, props }) => props.run({ editor, range }),
         render: () => {

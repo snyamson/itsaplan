@@ -1,4 +1,5 @@
 import { Extension, type AnyExtension } from '@tiptap/core';
+import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
 import { TaskItem } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import TextAlign from '@tiptap/extension-text-align';
@@ -6,6 +7,11 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 import { AlignedHeading, AlignedParagraph } from './aligned-blocks';
 import { BlockId } from './block-id';
+import { Callout } from './callout';
+import { Embed } from './embed';
+import { Keyboard, Subscript, Superscript } from './formats';
+import { Audio, Video } from './media';
+import { Tab, Tabs } from './tabs';
 import { DocumentColor, DocumentHighlight } from './color';
 import { MarkdownImage } from './image';
 import { DocumentLink } from './link';
@@ -13,6 +19,7 @@ import { MentionNode } from './mention';
 import { TEXT_ALIGNMENTS, isSafeDocumentImageSource, isSafeLinkHref } from './rules';
 import { MarkdownTable } from './table';
 import { MarkdownTaskList } from './task-list';
+import { TableOfContents } from './toc';
 
 // The parts the web editor swaps for ones that carry its interface. Each replacement
 // extends the part it replaces, so the schema stays the same.
@@ -21,6 +28,12 @@ export type DocumentEditorParts = {
   codeBlock?: AnyExtension;
   image?: typeof MarkdownImage;
   mention?: AnyExtension;
+  toc?: AnyExtension;
+  callout?: AnyExtension;
+  embed?: AnyExtension;
+  video?: AnyExtension;
+  audio?: AnyExtension;
+  tabs?: AnyExtension;
 };
 
 // What a page is made of. The web editor and the api's Markdown reader build their
@@ -51,6 +64,20 @@ export function documentExtensions(parts: DocumentEditorParts = {}): AnyExtensio
     MarkdownTable.configure({ resizable: false }),
     MarkdownTaskList,
     TaskItem.configure({ nested: true }),
+    parts.callout ?? Callout,
+    parts.embed ?? Embed,
+    parts.video ?? Video,
+    parts.audio ?? Audio,
+    parts.tabs ?? Tabs,
+    Tab,
+    Superscript,
+    Subscript,
+    Keyboard,
+    // A toggle: whether it is open is the reader's own, so it is not stored.
+    Details,
+    DetailsSummary,
+    DetailsContent,
+    parts.toc ?? TableOfContents,
     TextStyle,
     DocumentColor,
     DocumentHighlight.configure({ multicolor: true }),

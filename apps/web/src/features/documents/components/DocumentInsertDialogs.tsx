@@ -1,0 +1,81 @@
+import type { Editor } from '@tiptap/react';
+import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
+import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
+import { documentPath } from '@/utils/paths';
+import type { DocumentInsertDialog } from '../utils/documentSlashItems';
+import DocumentEmojiDialog from './DocumentEmojiDialog';
+import DocumentPickerDialog from './DocumentPickerDialog';
+
+export default function DocumentInsertDialogs({
+  editor,
+  projectKey,
+  documentId,
+  dialog,
+  onClose,
+}: {
+  editor: Editor;
+  projectKey: string | undefined;
+  documentId: number | undefined;
+  dialog: DocumentInsertDialog | null;
+  onClose: () => void;
+}) {
+  const t = useTranslations('documents');
+  if (!dialog) return null;
+
+  if (dialog === 'emoji')
+    return (
+      <DocumentEmojiDialog
+        onClose={onClose}
+        onPick={(emoji) => {
+          onClose();
+          if (editor.isEditable) editor.chain().focus().insertContent(emoji).run();
+        }}
+      />
+    );
+  if (!projectKey) return null;
+
+  const linkPage = (page: ProjectDocumentSummary) => {
+    if (!editor.isEditable) return;
+    const text = page.title.trim() || t('untitled');
+    const link = { type: 'link', attrs: { href: documentPath(projectKey, page.id) } };
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        { type: 'text', text, marks: [link] },
+        { type: 'text', text: ' ' },
+      ])
+      .run();
+  };
+
+  // A copy of the page's content, so a page can serve as a template.
+  const insertPage = async (page: ProjectDocumentSummary) => {
+    try {
+      const source = await getDocument(projectKey, page.id);
+      if (!editor.isEditable || editor.isDestroyed) return;
+      const blocks = (source.contentJson as { content?: object[] } | null)?.content;
+      editor
+        .chain()
+        .focus()
+        .insertContent(blocks ?? source.content)
+        .run();
+    } catch {
+      toast.error(t('toolbar.insertPageFailed'));
+    }
+  };
+
+  return (
+    <DocumentPickerDialog
+      projectKey={projectKey}
+      excludeIds={new Set(documentId ? [documentId] : [])}
+      title={t(dialog === 'linkPage' ? 'toolbar.linkPage' : 'toolbar.insertPage')}
+      onPick={(page) => {
+        onClose();
+        if (dialog === 'linkPage') linkPage(page);
+        else void insertPage(page);
+      }}
+      onClose={onClose}
+    />
+  );
+}

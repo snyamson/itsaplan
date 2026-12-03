@@ -37,6 +37,8 @@ export function contentSecurityPolicy(frameAncestors: string[] = []): string {
     "media-src 'self' data: blob: https: http:",
     "font-src 'self' data: blob:",
     `connect-src 'self' blob: ${apiOrigin()}`.trimEnd(),
+    // The video sites a Docs page may embed; isEmbedSrc in @repo/editor names the same three.
+    "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

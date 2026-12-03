@@ -1,0 +1,116 @@
+import {
+  AudioLines,
+  FileInput,
+  FileSymlink,
+  Keyboard,
+  Network,
+  PanelTop,
+  Radical,
+  Smile,
+  Subscript,
+  Superscript,
+  Video,
+} from 'lucide-react';
+import type { SlashItem } from '@/lib/tiptap-slash-command';
+
+export type DocumentInsertDialog = 'emoji' | 'linkPage' | 'insertPage';
+
+type Name =
+  | DocumentInsertDialog
+  | 'inlineMath'
+  | 'mindmap'
+  | 'superscript'
+  | 'subscript'
+  | 'keyboard'
+  | 'tabs'
+  | 'video'
+  | 'audio';
+
+// The "/" items only Docs pages have. `open` is left out where there is no project to
+// search, which drops the two items that pick a page.
+export function documentSlashItems(
+  title: (name: Name) => string,
+  open: ((dialog: DocumentInsertDialog) => void) | null,
+): SlashItem[] {
+  const item = (
+    name: Name,
+    icon: SlashItem['icon'],
+    run: SlashItem['run'],
+    keyword?: string,
+  ): SlashItem => ({ title: title(name), icon, run, keyword });
+  const format =
+    (mark: 'superscript' | 'subscript' | 'kbd'): SlashItem['run'] =>
+    ({ editor, range }) =>
+      editor.chain().focus().deleteRange(range).setMark(mark).run();
+  const block =
+    (type: 'video' | 'audio'): SlashItem['run'] =>
+    ({ editor, range }) =>
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .insertContent([{ type }, { type: 'paragraph' }])
+        .run();
+  const dialog =
+    (name: DocumentInsertDialog): SlashItem['run'] =>
+    ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      open?.(name);
+    };
+
+  return [
+    item('emoji', Smile, dialog('emoji')),
+    item(
+      'inlineMath',
+      Radical,
+      ({ editor, range }) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertContent('$x$')
+          // The x is selected, so typing replaces it.
+          .setTextSelection({ from: range.from + 1, to: range.from + 2 })
+          .run(),
+      'formula',
+    ),
+    item(
+      'mindmap',
+      Network,
+      ({ editor, range }) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .setCodeBlock({ language: 'mermaid' })
+          .insertContent('mindmap\n  root((Topic))\n    Idea')
+          .run(),
+      'mind',
+    ),
+    item('superscript', Superscript, format('superscript'), 'sup'),
+    item('subscript', Subscript, format('subscript'), 'sub'),
+    item('keyboard', Keyboard, format('kbd'), 'kbd'),
+    item(
+      'tabs',
+      PanelTop,
+      ({ editor, range }) => {
+        const tab = { type: 'tab', content: [{ type: 'paragraph' }] };
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertContent([{ type: 'tabs', content: [tab, tab] }, { type: 'paragraph' }])
+          .run();
+      },
+      'tab',
+    ),
+    item('video', Video, block('video'), 'mp4'),
+    item('audio', AudioLines, block('audio'), 'mp3'),
+    ...(open
+      ? [
+          item('linkPage', FileSymlink, dialog('linkPage'), 'page'),
+          item('insertPage', FileInput, dialog('insertPage'), 'template'),
+        ]
+      : []),
+  ];
+}

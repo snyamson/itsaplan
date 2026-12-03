@@ -52,6 +52,11 @@ const samples = [
   '![alt](https://x.y/a.png "title") ![rel](/media/a.png)\n\ntext <img src="https://x.y/b.png" width="120" style="max-width: 50%"> after',
   '<p style="text-align: center">centered</p>\n\n<h2 style="text-align: right">right</h2>\n\n<span style="color: rgb(255, 0, 0)">red</span> <mark data-color="#ff0">hi</mark>',
   '<table><tr><th colspan="2">merged</th></tr><tr><td>a</td><td>b</td></tr></table>\n\n<div>raw <b>html</b></div>',
+  '<div data-type="callout" data-callout="warning"><p>w</p></div>\n\n<div data-type="embed" data-src="https://player.vimeo.com/video/1"></div>',
+  'x<sup>2</sup> H<sub>2</sub>O <kbd>Ctrl</kbd>',
+  '<video src="https://x.y/a.mp4"></video>\n\n<audio src="https://x.y/a.mp3"></audio>\n\n<div data-type="tabs"><div data-type="tab" data-title="One"><p>a</p></div></div>',
+  '<div data-type="callout"><p>note</p></div>\n\n<details><summary>More</summary><div data-type="detailsContent"><p>hidden</p></div></details>',
+  '<div data-type="toc"></div>\n\n```mermaid\ngraph TD; a-->b\n```\n\n```math\nx^2\n```',
   '<a href="javascript:alert(1)">bad</a> <a href="https://ok.y" target="_top">ok</a> <script>x</script>',
 ];
 

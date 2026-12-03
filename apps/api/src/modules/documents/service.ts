@@ -30,6 +30,8 @@ import {
   isHexColor,
   isMentionHandle,
   isSafeDocumentImageSource,
+  isEmbedSrc,
+  CALLOUT_KINDS,
   isSafeLinkHref,
 } from '@repo/editor';
 import { HttpError, iso, shareLive } from '#shared/lib';
@@ -831,8 +833,21 @@ const DOCUMENT_NODE_TYPES = new Set([
   'tableCell',
   'taskList',
   'taskItem',
+  'callout',
+  'details',
+  'detailsSummary',
+  'detailsContent',
+  'tableOfContents',
+  'embed',
+  'video',
+  'audio',
+  'tabs',
+  'tab',
 ]);
 const DOCUMENT_MARK_TYPES = new Set([
+  'superscript',
+  'subscript',
+  'kbd',
   'bold',
   'italic',
   'strike',
@@ -993,6 +1008,25 @@ function assertDocumentNodeAttributes(node: Record<string, unknown>): void {
       ) {
         throw new HttpError(400, 'Ordered-list start must be an integer from 0 to 999999999.');
       }
+      return;
+    case 'video':
+    case 'audio':
+      assertAllowedAttributes(attrs, ['src'], `A ${String(node.type)} block`);
+      if (attrs.src != null && !isSafeDocumentImageSource(attrs.src))
+        throw new HttpError(400, 'A media src must be an http or https URL or a Docs asset path.');
+      return;
+    case 'tab':
+      assertAllowedAttributes(attrs, ['title'], 'A tab');
+      assertOptionalBoundedString(attrs.title, 80, 'Tab title');
+      return;
+    case 'callout':
+      assertAllowedAttributes(attrs, ['kind'], 'A callout');
+      assertOptionalOneOf(attrs.kind, CALLOUT_KINDS, 'Callout kind');
+      return;
+    case 'embed':
+      assertAllowedAttributes(attrs, ['src'], 'An embed');
+      if (attrs.src != null && !isEmbedSrc(attrs.src))
+        throw new HttpError(400, 'An embed must be a YouTube, Vimeo or Loom frame address.');
       return;
     case 'codeBlock':
       assertAllowedAttributes(attrs, ['language'], 'A code block');
