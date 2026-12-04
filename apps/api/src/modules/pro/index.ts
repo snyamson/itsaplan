@@ -8,6 +8,7 @@ import { WorkspaceResponse, workspaceParams } from '#modules/workspaces/model';
 import { createOwnWorkspace, getWorkspace, workspaceCreation } from '#modules/workspaces/service';
 import { exportAuditEvents, listAuditEvents, type AuditScope } from './audit-log';
 import { getWorkspaceDashboard } from './dashboard';
+import { databaseRoutes } from './databases';
 import { listEmailDomains, setEmailDomains } from './email-domains';
 import {
   AuditLogResponse,
@@ -40,6 +41,7 @@ const exportName = (scope: AuditScope) =>
 export const proRoutes = new Elysia({ name: 'pro', detail: { tags: ['Workspaces'] } })
   .use(authContext)
   .use(guards)
+  .use(databaseRoutes)
 
   .get('/workspaces/creation', ({ user }) => workspaceCreation(requireUser(user)), {
     response: { 200: WorkspaceCreationResponse, ...errors(401) },
