@@ -106,6 +106,61 @@ describe('docs database public sharing', () => {
     expect((await shares.get()).data).toEqual({ linked: true, databaseIds: [] });
   });
 
+  it('never shows a database whose home page is private, not even its name', async () => {
+    const { project, link, shares, databaseId, documentId, publicRead, putBlock } = await setup();
+    const home = (await project.documents.post({ isPrivate: true })).data!.id;
+    const secret = (await project.databases.post({ name: 'Secret', documentId: home })).data!.id;
+    await putBlock(block(secret));
+    const token = await link();
+    const anonymousRead = () =>
+      anonymous.share.document({ token }).databases({ databaseId: secret }).get({
+        query: { documentId },
+      });
+
+    expect((await anonymousRead()).status).toBe(404);
+    expect((await shares({ databaseId: secret }).put({ shared: true })).status).toBe(409);
+
+    // Shared while it was open to the project, then made private.
+    await putBlock(block(databaseId));
+    await project.databases({ databaseId }).patch({ homeDocumentId: home });
+    expect((await publicRead(token)).status).toBe(404);
+  });
+
+  it('stops showing rows as soon as the home page is made private', async () => {
+    const { project, link, shares, databaseId, publicRead } = await setup();
+    const home = (await project.documents.post({})).data!.id;
+    await project.databases({ databaseId }).patch({ homeDocumentId: home });
+    const token = await link();
+    await shares({ databaseId }).put({ shared: true });
+    expect((await publicRead(token)).data!.rows).toHaveLength(1);
+
+    const page = project.documents({ documentId: home });
+    const { version } = (await page.get()).data!;
+    await page.access.post({ version, isPrivate: true });
+
+    expect((await publicRead(token)).status).toBe(404);
+  });
+
+  it('never sends a member id in a filter, even when no row holds a member', async () => {
+    const { owner, project, link, shares, databaseId, publicRead } = await setup();
+    const route = project.databases({ databaseId });
+    const { fields, rows } = (await route.get()).data!;
+    const member = fields.at(-1)!;
+    await route.rows({ rowId: rows[0]!.id }).patch({ values: { [member.id]: null } });
+    await route.views.post({
+      name: 'Mine',
+      type: 'list',
+      config: { filters: [{ fieldId: member.id, op: 'is', value: owner.userId }] },
+    });
+    const token = await link();
+    await shares({ databaseId }).put({ shared: true });
+
+    const read = await publicRead(token);
+
+    expect(JSON.stringify(read.data)).not.toContain(owner.userId);
+    expect(read.data!.views).toMatchObject([{ config: { filters: [{ value: 'Ama Owner' }] } }]);
+  });
+
   it('switches off', async () => {
     const { link, shares, databaseId, publicRead } = await setup();
     const token = await link();

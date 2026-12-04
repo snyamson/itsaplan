@@ -42,6 +42,17 @@ export async function listDatabaseShares(projectId: number, documentId: number, 
   return { linked: true, databaseIds: rows.map((row) => row.databaseId) };
 }
 
+// A database is private when its home page is, or when it has none. A private one is never
+// on a public link, whatever was switched on before it became private.
+async function isPublishable(databaseId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ isPrivate: projectDocument.isPrivate })
+    .from(docDatabase)
+    .innerJoin(projectDocument, eq(projectDocument.id, docDatabase.homeDocumentId))
+    .where(eq(docDatabase.id, databaseId));
+  return row !== undefined && !row.isPrivate;
+}
+
 export async function setDatabaseShare(
   projectId: number,
   documentId: number,
@@ -60,6 +71,9 @@ export async function setDatabaseShare(
     return;
   }
   await assertSharingEnabled(projectId);
+  if (!(await isPublishable(databaseId))) {
+    throw new HttpError(409, 'A private database cannot be shared publicly');
+  }
   const token = await linkToken(documentId);
   if (!token) throw new HttpError(409, 'Share the page publicly first');
   if (!(await documentShowsDatabase(documentId, databaseId))) {
@@ -79,6 +93,7 @@ export async function setDatabaseShare(
 export async function getSharedDatabase(token: string, documentId: number, databaseId: number) {
   const bundle = await getSharedDocument(token, documentId);
   if (!bundle || !(await documentShowsDatabase(documentId, databaseId))) return null;
+  if (!(await isPublishable(databaseId))) return null;
   const [record] = await db
     .select({ name: docDatabase.name })
     .from(docDatabase)
@@ -123,8 +138,14 @@ async function nameMembers(
   views: { config: Record<string, unknown> }[],
 ) {
   const keys = fields.filter((field) => field.type === 'member').map((field) => String(field.id));
-  const ids = [...new Set(rows.flatMap((row) => keys.map((key) => row.values[key])))].filter(
-    (id): id is string => typeof id === 'string',
+  const filtered = views.flatMap((view) =>
+    ((view.config as ViewConfig).filters ?? [])
+      .filter((filter) => keys.includes(String(filter.fieldId)))
+      .map((filter) => filter.value),
+  );
+  const held = rows.flatMap((row) => keys.map((key) => row.values[key]));
+  const ids = [...new Set([...held, ...filtered])].filter(
+    (id): id is string => typeof id === 'string' && id !== '',
   );
   if (ids.length === 0) return;
   const people = await db
