@@ -224,7 +224,13 @@
       "removeAll": "Supprimer toutes les entrées",
       "removeAllHint": "Le mot de passe et le code sont conservés. Action irréversible.",
       "error": "Une erreur est survenue. Réessayez.",
-      "loadError": "Impossible de charger le coffre. Rechargez la page."
+      "loadError": "Impossible de charger le coffre. Rechargez la page.",
+      "codeHidden": "Le code de récupération a été masqué au verrouillage du coffre. Créez-en un nouveau dans ses réglages.",
+      "restoreCopy": "Restaurer une copie antérieure",
+      "restoreHint": "Une copie s’ouvre avec le mot de passe maître qu’elle avait à son enregistrement. Ce que vous remplacez est aussi conservé.",
+      "noCopies": "Aucune copie antérieure pour le moment.",
+      "restore": "Restaurer",
+      "confirmRestore": "Appuyez encore pour restaurer"
     }
   }
 }

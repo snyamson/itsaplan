@@ -224,7 +224,13 @@
       "removeAll": "刪除所有項目",
       "removeAllHint": "密碼與復原代碼保留。此操作無法復原。",
       "error": "發生錯誤，請再試一次。",
-      "loadError": "無法載入保險庫，請重新整理頁面。"
+      "loadError": "無法載入保險庫，請重新整理頁面。",
+      "codeHidden": "保險庫鎖定時已隱藏復原代碼。請在保險庫設定中產生新的代碼。",
+      "restoreCopy": "還原較早的副本",
+      "restoreHint": "副本需用儲存時的主密碼開啟。被取代的內容也會保留。",
+      "noCopies": "還沒有較早的副本。",
+      "restore": "還原",
+      "confirmRestore": "再按一次還原"
     }
   }
 }

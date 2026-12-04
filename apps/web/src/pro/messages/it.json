@@ -224,7 +224,13 @@
       "removeAll": "Elimina tutte le voci",
       "removeAllHint": "Password e codice restano. L’azione è irreversibile.",
       "error": "Qualcosa è andato storto. Riprova.",
-      "loadError": "Impossibile caricare la cassaforte. Ricarica la pagina."
+      "loadError": "Impossibile caricare la cassaforte. Ricarica la pagina.",
+      "codeHidden": "Il codice di recupero è stato nascosto al blocco della cassaforte. Creane uno nuovo nelle impostazioni.",
+      "restoreCopy": "Ripristina una copia precedente",
+      "restoreHint": "Una copia si apre con la password principale che aveva al salvataggio. Anche ciò che sostituisci viene conservato.",
+      "noCopies": "Ancora nessuna copia precedente.",
+      "restore": "Ripristina",
+      "confirmRestore": "Premi di nuovo per ripristinare"
     }
   }
 }

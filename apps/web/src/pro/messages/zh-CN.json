@@ -224,7 +224,13 @@
       "removeAll": "删除所有条目",
       "removeAllHint": "密码和恢复代码保留。此操作无法撤销。",
       "error": "出错了，请重试。",
-      "loadError": "无法加载保险库，请刷新页面。"
+      "loadError": "无法加载保险库，请刷新页面。",
+      "codeHidden": "保险库锁定时已隐藏恢复代码。请在保险库设置中生成新的代码。",
+      "restoreCopy": "恢复早期副本",
+      "restoreHint": "副本需用保存时的主密码打开。被替换的内容也会保留。",
+      "noCopies": "还没有早期副本。",
+      "restore": "恢复",
+      "confirmRestore": "再按一次恢复"
     }
   }
 }

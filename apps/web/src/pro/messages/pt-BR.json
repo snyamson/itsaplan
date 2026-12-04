@@ -224,7 +224,13 @@
       "removeAll": "Excluir todas as entradas",
       "removeAllHint": "A senha e o código permanecem. Não dá para desfazer.",
       "error": "Algo deu errado. Tente de novo.",
-      "loadError": "Não foi possível carregar o cofre. Recarregue a página."
+      "loadError": "Não foi possível carregar o cofre. Recarregue a página.",
+      "codeHidden": "O código de recuperação foi ocultado quando o cofre bloqueou. Crie um novo nas configurações do cofre.",
+      "restoreCopy": "Restaurar uma cópia anterior",
+      "restoreHint": "Uma cópia abre com a senha mestra que tinha quando foi salva. O que você substituir também é guardado.",
+      "noCopies": "Ainda não há cópias anteriores.",
+      "restore": "Restaurar",
+      "confirmRestore": "Pressione de novo para restaurar"
     }
   }
 }

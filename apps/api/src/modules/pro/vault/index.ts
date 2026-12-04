@@ -4,8 +4,15 @@ import { authContext } from '#shared/auth-context';
 import { HttpError } from '#shared/lib';
 import { getMcpClientRequest, getMcpOAuthToken } from '#shared/mcp-request';
 import { errors } from '#shared/responses';
-import { saveVaultBody, VaultResponse, VaultSavedResponse } from './model';
-import { getVault, saveVault } from './service';
+import {
+  saveVaultBody,
+  vaultCopyParams,
+  VaultCopyListResponse,
+  VaultCopyResponse,
+  VaultResponse,
+  VaultSavedResponse,
+} from './model';
+import { getVault, getVaultCopy, listVaultCopies, saveVault } from './service';
 
 // A leaked API key or an assistant's token must not reach, replace or wipe a vault.
 function requireBrowser(request: Request) {
@@ -32,6 +39,31 @@ export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vau
     {
       response: { 200: VaultResponse, ...errors(401, 403) },
       detail: { summary: 'Read your sealed vault' },
+    },
+  )
+
+  .get(
+    '/vault/history',
+    ({ user, request }) => {
+      requireBrowser(request);
+      return listVaultCopies(requireUser(user).id);
+    },
+    {
+      response: { 200: VaultCopyListResponse, ...errors(401, 403) },
+      detail: { summary: 'List the earlier copies of your vault' },
+    },
+  )
+
+  .get(
+    '/vault/history/:version',
+    ({ user, request, params }) => {
+      requireBrowser(request);
+      return getVaultCopy(requireUser(user).id, params.version);
+    },
+    {
+      params: vaultCopyParams,
+      response: { 200: VaultCopyResponse, ...errors(400, 401, 403, 404) },
+      detail: { summary: 'Read an earlier copy of your vault, still sealed' },
     },
   )
 

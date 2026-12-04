@@ -6,6 +6,14 @@ import type { MessageTree } from '@/i18n/messages';
 export const cloudMessages = {
   pro: {
     vault: {
+      codeHidden:
+        'Your recovery code was hidden when the vault locked. Make a new one in the vault settings.',
+      restoreCopy: 'Restore an earlier copy',
+      restoreHint:
+        'A copy opens with the master password it had when it was saved. What you replace is kept too.',
+      noCopies: 'No earlier copies yet.',
+      restore: 'Restore',
+      confirmRestore: 'Press again to restore',
       filters: {
         all: 'All',
         favourites: 'Favourites',

@@ -23,10 +23,15 @@ const PASSWORD = 'a long enough password';
 function memory() {
   let file: VaultFile | null = null;
   let version = 0;
+  const copies = new Map<number, VaultFile>();
   const storage: VaultStorage = {
+    history: async () =>
+      [...copies.keys()].reverse().map((at) => ({ version: at, savedAt: '2026-01-01T00:00:00Z' })),
+    copy: async (at) => structuredClone(copies.get(at)!),
     read: async () => ({ file: structuredClone(file), version }),
     write: async (next, from) => {
       if (from !== version) throw new VaultConflictError();
+      if (file) copies.set(version, file);
       file = structuredClone(next);
       return ++version;
     },
@@ -130,6 +135,28 @@ describe('vault recovery', () => {
     await assert.rejects(store.recover(old, 'another long password'), WrongSecretError);
     await store.recover(next, 'another long password');
     assert.equal(store.state, 'unlocked');
+  });
+});
+
+describe('earlier copies', () => {
+  it('puts a copy back, which then opens with the password it had', async () => {
+    const store = new VaultStore(memory().storage);
+    await store.load();
+    await store.create(PASSWORD);
+    await store.update(() => ({ items: [newItem({ title: 'before' })] }));
+    await store.changePassword(PASSWORD, 'another long password');
+    await store.unlock('another long password');
+    await store.update(() => ({ items: [] }));
+
+    // The oldest copy with an entry in it.
+    const copies = await store.copies();
+    await store.restore(copies[1]!.version);
+
+    assert.equal(store.state, 'locked');
+    await store.unlock(PASSWORD);
+    assert.equal(store.contents.items[0]!.title, 'before');
+    // What was replaced is a copy too, so a restore can be undone.
+    assert.equal((await store.copies()).length, copies.length + 1);
   });
 });
 

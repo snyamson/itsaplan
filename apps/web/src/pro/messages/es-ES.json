@@ -224,7 +224,13 @@
       "removeAll": "Eliminar todas las entradas",
       "removeAllHint": "La contraseña y el código se mantienen. No se puede deshacer.",
       "error": "Algo ha fallado. Inténtalo de nuevo.",
-      "loadError": "No se pudo cargar la caja fuerte. Recarga la página."
+      "loadError": "No se pudo cargar la caja fuerte. Recarga la página.",
+      "codeHidden": "El código de recuperación se ocultó al bloquearse la caja fuerte. Crea uno nuevo en sus ajustes.",
+      "restoreCopy": "Restaurar una copia anterior",
+      "restoreHint": "Una copia se abre con la contraseña maestra que tenía al guardarse. Lo que sustituyas también se conserva.",
+      "noCopies": "Aún no hay copias anteriores.",
+      "restore": "Restaurar",
+      "confirmRestore": "Pulsa otra vez para restaurar"
     }
   }
 }

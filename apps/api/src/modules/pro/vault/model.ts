@@ -39,3 +39,8 @@ export const saveVaultBody = t.Object(
 );
 export const VaultResponse = t.Object({ version: t.Integer(), file: t.Nullable(vaultFile) });
 export const VaultSavedResponse = t.Object({ version: t.Integer() });
+export const vaultCopyParams = t.Object({ version: t.Numeric() });
+export const VaultCopyListResponse = t.Array(
+  t.Object({ version: t.Integer(), savedAt: t.String() }),
+);
+export const VaultCopyResponse = t.Object({ file: vaultFile });

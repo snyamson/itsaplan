@@ -224,7 +224,13 @@
       "removeAll": "Hapus semua entri",
       "removeAllHint": "Kata sandi dan kode pemulihan tetap. Tidak bisa dibatalkan.",
       "error": "Terjadi kesalahan. Coba lagi.",
-      "loadError": "Brankas gagal dimuat. Muat ulang halaman."
+      "loadError": "Brankas gagal dimuat. Muat ulang halaman.",
+      "codeHidden": "Kode pemulihan disembunyikan saat brankas terkunci. Buat yang baru di pengaturan brankas.",
+      "restoreCopy": "Pulihkan salinan sebelumnya",
+      "restoreHint": "Salinan dibuka dengan kata sandi utama saat disimpan. Yang Anda ganti juga tetap disimpan.",
+      "noCopies": "Belum ada salinan sebelumnya.",
+      "restore": "Pulihkan",
+      "confirmRestore": "Tekan lagi untuk memulihkan"
     }
   }
 }

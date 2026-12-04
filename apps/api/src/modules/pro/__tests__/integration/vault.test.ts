@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { auth } from '@repo/auth';
+import { db } from '@repo/db';
+import { userVaultHistory } from '@repo/db/schema/pro';
 import { api as anonymous, apiKeyApi, authedApi } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
@@ -75,6 +77,40 @@ describe('personal vault', () => {
     expect(JSON.stringify((await api.vault.get()).data)).not.toContain('oops');
   });
 
+  it('keeps the copies a save replaces, for the owner of the vault only', async () => {
+    const { api } = await signedIn();
+    await api.vault.put({ version: 0, file: file('b25l') });
+    await api.vault.put({ version: 1, file: file('dHdv') });
+
+    expect((await api.vault.history.get()).data!.map((copy) => copy.version)).toEqual([1]);
+    expect((await api.vault.history({ version: 1 }).get()).data!.file.items.ct).toBe('b25l');
+    const other = await signedIn();
+    expect((await other.api.vault.history.get()).data).toEqual([]);
+    expect((await other.api.vault.history({ version: 1 }).get()).status).toBe(404);
+  });
+
+  it('cannot be emptied of good copies by saving many times', async () => {
+    const { user, api } = await signedIn();
+    for (let version = 0; version < 16; version += 1) {
+      await api.vault.put({ version, file: file() });
+    }
+    // The newest ten, and the first of the day they were all saved on.
+    const today = (await api.vault.history.get()).data!.map((copy) => copy.version);
+    expect(today).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 1]);
+
+    // A copy from an earlier day stays; one older than a month goes.
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+    await db.insert(userVaultHistory).values([
+      { userId: user.userId, version: -2, file: file(), savedAt: daysAgo(45) },
+      { userId: user.userId, version: -1, file: file(), savedAt: daysAgo(5) },
+    ]);
+    await api.vault.put({ version: 16, file: file() });
+
+    const kept = (await api.vault.history.get()).data!.map((copy) => copy.version);
+    expect(kept).toContain(-1);
+    expect(kept).not.toContain(-2);
+  });
+
   it('is open to a signed-in browser only, never to an API key', async () => {
     expect((await anonymous.vault.get()).status).toBe(401);
     const { user, api } = await signedIn();
@@ -85,6 +121,8 @@ describe('personal vault', () => {
 
     expect((await withKey.vault.get()).status).toBe(403);
     expect((await withKey.vault.put({ version: 0, file: file() })).status).toBe(403);
+    expect((await withKey.vault.history.get()).status).toBe(403);
+    expect((await withKey.vault.history({ version: 1 }).get()).status).toBe(403);
     expect((await api.vault.get()).data).toEqual({ version: 0, file: null });
   });
 });

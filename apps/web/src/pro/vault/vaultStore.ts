@@ -21,10 +21,15 @@ import { EMPTY_CONTENTS, mergeContents, visibleItems, type VaultContents } from 
 
 export class VaultConflictError extends Error {}
 
+export type VaultCopy = { version: number; savedAt: string };
+
 export interface VaultStorage {
   read(): Promise<{ file: VaultFile | null; version: number }>;
   // Resolves to the new version, or throws VaultConflictError.
   write(file: VaultFile, version: number): Promise<number>;
+  // The earlier copies, newest first, and one of them.
+  history(): Promise<VaultCopy[]>;
+  copy(version: number): Promise<VaultFile>;
 }
 
 export type VaultState = 'loading' | 'absent' | 'locked' | 'unlocked';
@@ -142,6 +147,22 @@ export class VaultStore {
     const theirs = await readItems<VaultContents>(await unlockWithPassword(backup, password));
     await this.update((mine) => mergeContents(theirs, mine));
     return visibleItems(theirs).length;
+  }
+
+  copies(): Promise<VaultCopy[]> {
+    return this.storage.history();
+  }
+
+  // Puts an earlier copy back as a new save, so what it replaces becomes a copy itself.
+  restore(version: number): Promise<void> {
+    return this.queue(async () => {
+      const copy = await this.storage.copy(version);
+      assertVaultFile(copy);
+      const stored = await this.storage.read();
+      await this.storage.write(copy, stored.version);
+      this.lock();
+      await this.load();
+    });
   }
 
   // The sealed file, for a backup download. It holds nothing readable.

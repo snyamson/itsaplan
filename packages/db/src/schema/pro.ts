@@ -172,3 +172,19 @@ export const userVault = pgTable('user_vault', {
   version: integer('version').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// The copies a save replaced, so a vault overwritten by mistake or by someone else can be
+// put back. Sealed like the vault itself.
+export const userVaultHistory = pgTable(
+  'user_vault_history',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    file: jsonb('file').$type<Record<string, unknown>>().notNull(),
+    savedAt: timestamp('saved_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('user_vault_history_user_idx').on(t.userId, t.version)],
+);

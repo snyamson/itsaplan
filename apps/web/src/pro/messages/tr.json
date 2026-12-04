@@ -224,7 +224,13 @@
       "removeAll": "Tüm kayıtları sil",
       "removeAllHint": "Parola ve kurtarma kodu kalır. Geri alınamaz.",
       "error": "Bir şeyler ters gitti. Tekrar deneyin.",
-      "loadError": "Kasa yüklenemedi. Sayfayı yenileyin."
+      "loadError": "Kasa yüklenemedi. Sayfayı yenileyin.",
+      "codeHidden": "Kasa kilitlenince kurtarma kodu gizlendi. Kasa ayarlarından yenisini oluşturun.",
+      "restoreCopy": "Önceki bir kopyayı geri yükle",
+      "restoreHint": "Kopya, kaydedildiği andaki ana parolayla açılır. Değiştirdiğiniz de saklanır.",
+      "noCopies": "Henüz önceki kopya yok.",
+      "restore": "Geri yükle",
+      "confirmRestore": "Geri yüklemek için tekrar basın"
     }
   }
 }

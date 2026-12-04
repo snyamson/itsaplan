@@ -8,7 +8,13 @@ import VaultGate from './VaultGate';
 import VaultSecretInput from './VaultSecretInput';
 import { useVault } from './vaultContext';
 
-export default function VaultUnlockForm({ onForgot }: { onForgot: () => void }) {
+export default function VaultUnlockForm({
+  onForgot,
+  onCopies,
+}: {
+  onForgot: () => void;
+  onCopies: () => void;
+}) {
   const t = useTranslations('pro.vault');
   const { store } = useVault();
   const [password, setPassword] = useState('');
@@ -36,6 +42,9 @@ export default function VaultUnlockForm({ onForgot }: { onForgot: () => void }) 
       </form>
       <Button type="button" variant="link" size="sm" onClick={onForgot}>
         {t('useRecovery')}
+      </Button>
+      <Button type="button" variant="link" size="sm" onClick={onCopies}>
+        {t('restoreCopy')}
       </Button>
     </VaultGate>
   );

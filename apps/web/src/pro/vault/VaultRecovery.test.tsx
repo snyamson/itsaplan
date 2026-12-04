@@ -19,6 +19,8 @@ const previous = new Map<string, PropertyDescriptor | undefined>();
 let file: VaultFile | null = null;
 let version = 0;
 const storage: VaultStorage = {
+  history: async () => [],
+  copy: async () => structuredClone(file!),
   read: async () => ({ file: structuredClone(file), version }),
   write: async (next) => {
     file = structuredClone(next);
@@ -39,7 +41,9 @@ async function until(text: string) {
 
 async function press(label: string) {
   const found = [...document.querySelectorAll('button')].find(
-    (button) => button.textContent?.trim() === label,
+    (button) =>
+      button.textContent?.trim() === label ||
+      button.getAttribute('aria-label') === (label === 'Settings' ? 'Vault settings' : label),
   );
   assert.ok(found, `Missing button: ${label}`);
   await act(async () => found.click());
@@ -135,5 +139,23 @@ describe('recovering a vault on screen', () => {
     await fill(['the second password']);
     await press('Unlock');
     await until('Kept entry');
+  });
+});
+
+describe('a recovery code on screen', () => {
+  it('is taken off the screen when the vault locks, and says so after the next unlock', async () => {
+    await press('Settings');
+    await fill(['2', '1', '30', 'the second password']);
+    await press('New recovery code');
+    await until('Save your recovery code');
+    const shown = document.querySelector('p.font-mono')!.textContent!;
+
+    await act(async () => store.lock());
+
+    await until('Unlock your vault');
+    assert.ok(!document.body.textContent!.includes(shown));
+    await fill(['the second password']);
+    await press('Unlock');
+    await until('Your recovery code was hidden when the vault locked.');
   });
 });
