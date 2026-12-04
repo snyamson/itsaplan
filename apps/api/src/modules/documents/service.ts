@@ -843,6 +843,7 @@ const DOCUMENT_NODE_TYPES = new Set([
   'audio',
   'tabs',
   'tab',
+  'database',
 ]);
 const DOCUMENT_MARK_TYPES = new Set([
   'superscript',
@@ -1014,6 +1015,15 @@ function assertDocumentNodeAttributes(node: Record<string, unknown>): void {
       assertAllowedAttributes(attrs, ['src'], `A ${String(node.type)} block`);
       if (attrs.src != null && !isSafeDocumentImageSource(attrs.src))
         throw new HttpError(400, 'A media src must be an http or https URL or a Docs asset path.');
+      return;
+    case 'database':
+      assertAllowedAttributes(attrs, ['databaseId'], 'A database block');
+      if (
+        attrs.databaseId != null &&
+        (!Number.isInteger(attrs.databaseId) || Number(attrs.databaseId) < 1)
+      ) {
+        throw new HttpError(400, 'A database block must name a database.');
+      }
       return;
     case 'tab':
       assertAllowedAttributes(attrs, ['title'], 'A tab');

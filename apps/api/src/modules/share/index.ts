@@ -60,7 +60,7 @@ function parseExpiry(value: string | null | undefined): ShareExpiry {
   return at;
 }
 
-async function assertSharingEnabled(projectId: number): Promise<void> {
+export async function assertSharingEnabled(projectId: number): Promise<void> {
   if (!(await projectSharingEnabled(projectId))) {
     throw new HttpError(403, 'Sharing is turned off for this project');
   }

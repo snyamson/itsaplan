@@ -70,3 +70,26 @@ export const DatabaseRowResponse = t.Object({
   values,
   position: t.Integer(),
 });
+
+export const documentDatabasesParams = t.Object({
+  projectKey: t.String(),
+  documentId: t.Numeric(),
+});
+export const documentDatabaseParams = t.Object({
+  ...documentDatabasesParams.properties,
+  databaseId: t.Numeric(),
+});
+export const databaseShareBody = t.Object({ shared: t.Boolean() });
+export const sharedDatabaseParams = t.Object({ token: t.String(), databaseId: t.Numeric() });
+export const sharedDatabaseQuery = t.Object({ documentId: t.Numeric() });
+
+export const DatabaseSharesResponse = t.Object({
+  linked: t.Boolean(),
+  databaseIds: t.Array(t.Integer()),
+});
+export const SharedDatabaseResponse = t.Object({
+  name: t.String(),
+  fields: DatabaseResponse.properties.fields,
+  rows: DatabaseResponse.properties.rows,
+});
+export const DatabaseUsageResponse = t.Object({ pages: t.Integer() });

@@ -43,6 +43,7 @@ const nodes: Record<string, NodeSpec> = {
   embed: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
   video: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
   audio: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
+  database: { group: 'block', atom: true, attrs: { ...block, databaseId: { default: null } } },
   tabs: { group: 'block', content: 'tab+', attrs: block, defining: true, isolating: true },
   tab: { content: 'block+', attrs: { title: { default: '' } }, defining: true, isolating: true },
   details: {

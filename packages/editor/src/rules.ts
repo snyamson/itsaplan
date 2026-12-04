@@ -22,6 +22,7 @@ export const DOCUMENT_BLOCK_TYPES = [
   'video',
   'audio',
   'tabs',
+  'database',
 ];
 
 export const isBlockId = (value: unknown): value is string =>

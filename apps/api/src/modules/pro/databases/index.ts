@@ -3,10 +3,22 @@ import { assertPermission, requireUser } from '#shared/access';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
-import { accessErrors, commonErrors } from '#shared/responses';
+import { HttpError } from '#shared/lib';
+import { accessErrors, commonErrors, errors } from '#shared/responses';
+import { requireDatabase } from './access';
+import { getSharedDatabase, listDatabaseShares, setDatabaseShare } from './share';
+import { databasePageCount } from './usage';
 import {
   DatabaseResponse,
   DatabaseRowResponse,
+  DatabaseSharesResponse,
+  DatabaseUsageResponse,
+  SharedDatabaseResponse,
+  databaseShareBody,
+  documentDatabaseParams,
+  documentDatabasesParams,
+  sharedDatabaseParams,
+  sharedDatabaseQuery,
   createFieldBody,
   createRowBody,
   fieldParams,
@@ -214,5 +226,70 @@ export const databaseRoutes = new Elysia({ name: 'databases', detail: { tags: ['
       params: rowParams,
       response: { ...commonErrors },
       detail: { summary: 'Delete a row' },
+    },
+  )
+
+  .get(
+    '/projects/:projectKey/databases/:databaseId/usage',
+    async ({ project, params, user }) => {
+      await requireDatabase(project.id, params.databaseId, requireUser(user).id);
+      return { pages: await databasePageCount(project.id, params.databaseId) };
+    },
+    {
+      permission: ['documents', 'read'],
+      feature: 'documents',
+      params: databaseParams,
+      response: { 200: DatabaseUsageResponse, ...commonErrors },
+      detail: { summary: 'Count the pages that show a database' },
+    },
+  )
+
+  .get(
+    '/projects/:projectKey/documents/:documentId/database-shares',
+    ({ project, params, user }) =>
+      listDatabaseShares(project.id, params.documentId, requireUser(user).id),
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: documentDatabasesParams,
+      response: { 200: DatabaseSharesResponse, ...commonErrors },
+      detail: { summary: "List the databases a page's public link shows" },
+    },
+  )
+
+  .put(
+    '/projects/:projectKey/documents/:documentId/database-shares/:databaseId',
+    async ({ project, params, body, user }) => {
+      await setDatabaseShare(
+        project.id,
+        params.documentId,
+        params.databaseId,
+        requireUser(user).id,
+        body.shared,
+      );
+      return noContent();
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: documentDatabaseParams,
+      body: databaseShareBody,
+      response: { ...commonErrors, ...errors(409) },
+      detail: { summary: "Show or hide a database's rows on a page's public link" },
+    },
+  )
+
+  .get(
+    '/share/document/:token/databases/:databaseId',
+    async ({ params, query }) => {
+      const shared = await getSharedDatabase(params.token, query.documentId, params.databaseId);
+      if (!shared) throw new HttpError(404, 'Not found');
+      return shared;
+    },
+    {
+      params: sharedDatabaseParams,
+      query: sharedDatabaseQuery,
+      response: { 200: SharedDatabaseResponse, ...errors(400, 404) },
+      detail: { summary: 'Get a database a shared page shows' },
     },
   );

@@ -19,6 +19,7 @@ describe('collaborationSchema', () => {
         '<div data-type="callout"><p>note</p></div>',
         '<details><summary>More</summary><div data-type="detailsContent"><p>hidden</p></div></details>',
         '<div data-type="toc"></div>',
+        '<div data-type="database" data-database-id="7"></div>',
         'x<sup>2</sup> H<sub>2</sub>O <kbd>Ctrl</kbd>',
         '<video src="https://x.y/a.mp4"></video>',
         '<audio src="https://x.y/a.mp3"></audio>',

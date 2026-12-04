@@ -7,6 +7,7 @@ export { MentionNode } from './mention';
 export { TableOfContents } from './toc';
 export { Callout } from './callout';
 export { Embed } from './embed';
+export { DatabaseBlock } from './database';
 export { Audio, Video } from './media';
 export { MAX_TABS, MAX_TAB_TITLE, Tabs } from './tabs';
 export { documentExtensions } from './document';
