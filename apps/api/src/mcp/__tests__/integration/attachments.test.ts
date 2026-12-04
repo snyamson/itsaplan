@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -20,10 +21,9 @@ const IMAGE_BLOCK = {
   data: Buffer.from(PNG).toString('base64'),
   mimeType: 'image/png',
 };
-const PDF_FIXTURES = new URL(
-  '../../../modules/chat-attachments/__tests__/fixtures/',
-  import.meta.url,
-).pathname;
+const PDF_FIXTURES = fileURLToPath(
+  new URL('../../../modules/chat-attachments/__tests__/fixtures/', import.meta.url),
+);
 const clients: Client[] = [];
 
 async function callTool(client: Client, params: CallToolRequest['params']) {

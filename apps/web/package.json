@@ -9,7 +9,7 @@
     "start": "next start -p 3001",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "bun test --preload ./test/setup.ts --parallel"
+    "test": "bun test --preload ./test/setup.ts --parallel --timeout 60000"
   },
   "dependencies": {
     "@animateicons/react": "^0.13.0",

@@ -79,7 +79,8 @@ describe('sw.js', () => {
       }),
     );
 
-    assert.deepEqual(shown, [
+    // The worker runs in a context of its own, so its objects have another prototype.
+    assert.deepEqual(JSON.parse(JSON.stringify(shown)), [
       {
         title: 'MKT-7 Fix login',
         options: {

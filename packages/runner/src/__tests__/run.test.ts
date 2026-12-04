@@ -5,6 +5,9 @@ import type { RunnerConfig } from '../config';
 import { runTask } from '../run';
 import { handleRun } from '../tasks';
 
+// These need Unix process groups and shell behaviour; CI runs them on Linux.
+const unixIt = it.skipIf(process.platform === 'win32');
+
 const sessionId = '0199a213-81c0-7800-8aa1-bbab2a035a53';
 
 it('captures Codex command starts, MCP calls and file changes without duplicate tool calls', async () => {
@@ -323,22 +326,29 @@ it('does not retry or ignore a final event rejection for a stale attempt', async
   }
 });
 
-it('kills the command and reports nothing more once the server says the run was stopped', async () => {
-  const original = globalThis.fetch;
-  const paths: string[] = [];
-  globalThis.fetch = (async (input) => {
-    paths.push(new URL(String(input)).pathname);
-    return Response.json({ nextOffset: 0, truncated: false, canceled: true });
-  }) as typeof fetch;
-  const config: RunnerConfig = { ...shortTaskConfig, command: 'printf one; sleep 10; printf two' };
-  const logs: string[] = [];
-  const started = Date.now();
-  try {
-    await handleRun(config, new Client(config), (line) => logs.push(line), shortRun);
-    expect(Date.now() - started).toBeLessThan(5_000);
-    expect(paths).toEqual(['/agent-runs/1/events']);
-    expect(logs.at(-1)).toBe('run 1: stopped');
-  } finally {
-    globalThis.fetch = original;
-  }
-}, 15_000);
+unixIt(
+  'kills the command and reports nothing more once the server says the run was stopped',
+  async () => {
+    const original = globalThis.fetch;
+    const paths: string[] = [];
+    globalThis.fetch = (async (input) => {
+      paths.push(new URL(String(input)).pathname);
+      return Response.json({ nextOffset: 0, truncated: false, canceled: true });
+    }) as typeof fetch;
+    const config: RunnerConfig = {
+      ...shortTaskConfig,
+      command: 'printf one; sleep 10; printf two',
+    };
+    const logs: string[] = [];
+    const started = Date.now();
+    try {
+      await handleRun(config, new Client(config), (line) => logs.push(line), shortRun);
+      expect(Date.now() - started).toBeLessThan(5_000);
+      expect(paths).toEqual(['/agent-runs/1/events']);
+      expect(logs.at(-1)).toBe('run 1: stopped');
+    } finally {
+      globalThis.fetch = original;
+    }
+  },
+  15_000,
+);
