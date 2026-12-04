@@ -161,3 +161,14 @@ export const docDatabaseView = pgTable(
     ),
   ],
 );
+
+// A person's password vault, sealed in their browser. The server holds no key to it.
+export const userVault = pgTable('user_vault', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  file: jsonb('file').$type<Record<string, unknown>>().notNull(),
+  // Raised by every save, so a save made from an older copy is refused.
+  version: integer('version').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

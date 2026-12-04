@@ -35,3 +35,5 @@ export {
   useInlineDatabases,
   type ViewType,
 } from './databases';
+export { default as VaultPage } from './VaultPage';
+export const vaultEnabled: boolean = false;

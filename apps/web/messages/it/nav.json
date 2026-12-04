@@ -78,5 +78,6 @@
     "noHiddenProjects": "Nessun progetto nascosto",
     "hiddenTag": "Nascosto"
   },
-  "sourceCode": "Codice sorgente"
+  "sourceCode": "Codice sorgente",
+  "vault": "Cassaforte"
 }

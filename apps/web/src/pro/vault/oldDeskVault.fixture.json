@@ -1,0 +1,37 @@
+{
+  "password": "fixture master password",
+  "recoveryCode": "Q7X75-J6QW6-TFFK5-VKAH0-CY6VR-S0AX3-7MV4H-XVSDZ",
+  "file": {
+    "v": 1,
+    "createdAt": 1796381624326,
+    "updatedAt": 1796381624326,
+    "keys": {
+      "password": {
+        "kdf": {
+          "alg": "argon2id",
+          "m": 65536,
+          "t": 3,
+          "p": 1,
+          "salt": "IE9JkQLAkcmAdFSkuod02w=="
+        },
+        "iv": "4J/YRJ5huW1npfc1",
+        "ct": "zBPe/U5qN7vup4rcvVvMhPG0ogq6FZ3Lv9m5ygmZ1yJkI4fQt0E65T8FEAQHHgxW"
+      },
+      "recovery": {
+        "kdf": {
+          "alg": "argon2id",
+          "m": 65536,
+          "t": 3,
+          "p": 1,
+          "salt": "BZRR185UR1NIz6Hatg0XNA=="
+        },
+        "iv": "vm56ZbDCmCsPKmLl",
+        "ct": "+VzWTOlkEKiY1iUhPNgA0MDjoC7vpFLQW1CZu/MjNF7NvQckgb6oacqS6lOK69nD"
+      }
+    },
+    "items": {
+      "iv": "wrgQ9JAV6zxi/E1y",
+      "ct": "19qszG2K7yIBOQ2BdFiXaTeC2iyI0xuDGheEVNyNk9Keb1riyRIIqBQz+geaYePYbYHAV0wZ1j4aa+zQ2qxNfg9K74qYRojQdQX+dpPqlxN4XifJdFO64a8kaUD3StPNYgtxmmukZ7drGPXD9qlJ2F5qq0qhNrhNybs5POAmT02Ye+4ty+LV+kvRjvJlvdMcVLQQDKB9tmdgpu5vMdIRO7GkgdYcY+8HXnalnTOlExvNVggg6itaZ+x9IdAgURzU+uavCvlGgkKUamxvOrRODIAO2GpBVWspAqMgwIL53aoOVsvac4uB"
+    }
+  }
+}

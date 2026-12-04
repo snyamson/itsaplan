@@ -8,6 +8,7 @@ import {
   RefreshCw,
   SquareKanban,
   StickyNote,
+  KeyRound,
   Target,
 } from 'lucide-react';
 import {
@@ -18,9 +19,11 @@ import {
   initiativePath,
   initiativesPath,
   notesPath,
+  vaultPath,
   projectPath,
   viewPath,
 } from '@/utils/paths';
+import { vaultEnabled } from '@/cloud';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useProjectFeatures } from '@/hooks/useProjectFeatures';
 import { useInboxUnread } from '@/hooks/useInboxUnread';
@@ -190,6 +193,15 @@ export default function SidebarWorkNav({
               icon={StickyNote}
               label={t('notes')}
               active={pathname.includes('/notes')}
+              disabled={disabled}
+            />
+          )}
+          {vaultEnabled && (
+            <SidebarNavItem
+              href={projectKey ? vaultPath(projectKey) : '#'}
+              icon={KeyRound}
+              label={t('vault')}
+              active={pathname.endsWith('/vault')}
               disabled={disabled}
             />
           )}

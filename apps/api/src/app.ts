@@ -158,6 +158,7 @@ export const app = new Elysia()
                 description: 'Workspaces that own teams, and who manages them',
               },
               { name: 'Audit log', description: 'Who changed what, and who signed in' },
+              { name: 'Vault', description: 'A personal vault, encrypted in the browser' },
               { name: 'Members', description: 'Project membership and roles' },
               { name: 'Roles', description: 'Project roles and their permissions' },
               { name: 'Invites', description: 'Project invites (create, accept, reject)' },

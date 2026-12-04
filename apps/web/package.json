@@ -80,6 +80,7 @@
     "cn": "^0.4.0",
     "date-fns": "^4.4.0",
     "date-fns-jalali": "^4.4.0-0",
+    "hash-wasm": "4.13.0",
     "highlight.js": "~11.11.0",
     "inter-ui": "^4.1.1",
     "isomorphic-dompurify": "^4.6.0",
