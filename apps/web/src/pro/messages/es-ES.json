@@ -52,6 +52,44 @@
     "emailDomains": {
       "saved": "Dominios de correo guardados",
       "invalid": "Escribe dominios como example.com, separados por comas."
+    },
+    "databases": {
+      "database": "Base de datos",
+      "unavailable": "Esta base de datos es privada o ya no existe.",
+      "empty": "Aún no hay filas",
+      "addRow": "Nueva fila",
+      "deleteRow": "Eliminar fila",
+      "addColumn": "Añadir columna",
+      "columnName": "Nombre de la columna",
+      "options": "Una opción por línea",
+      "noOptions": "Aún no hay opciones",
+      "deleteColumn": "Eliminar columna",
+      "save": "Guardar",
+      "name": "Nombre de la base de datos",
+      "menu": "Acciones de la base de datos",
+      "makeHome": "Usar esta como página principal",
+      "delete": "Eliminar base de datos",
+      "deleteTitle": "¿Eliminar esta base de datos?",
+      "deleteBody": "Sus filas se eliminan para siempre. Páginas que la muestran: {pages}.",
+      "cancel": "Cancelar",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "pageOf": "Página {page} de {pages}",
+      "everyoneNote": "Cualquiera con acceso a Docs en este proyecto puede abrir esta base de datos.",
+      "share": "Compartir públicamente",
+      "shareConfirm": "Cualquiera con el enlace de esta página verá todas las filas y columnas de esta base de datos.",
+      "create": "Crear",
+      "existing": "O usa una del proyecto",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "select": "Lista desplegable",
+        "multi_select": "Selección múltiple",
+        "date": "Fecha",
+        "checkbox": "Casilla",
+        "url": "Enlace",
+        "member": "Miembro"
+      }
     }
   }
 }

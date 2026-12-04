@@ -236,7 +236,8 @@
     "mediaInvalid": "http 또는 https 주소를 입력하세요.",
     "tab": "탭",
     "addTab": "탭 추가",
-    "tabName": "탭 이름"
+    "tabName": "탭 이름",
+    "database": "데이터베이스"
   },
   "recentAndFavorites": "최근 항목 및 즐겨찾기",
   "searching": "문서 검색 중…",
@@ -251,7 +252,9 @@
     "copyFailed": "링크를 복사할 수 없습니다.",
     "turnInto": "다음으로 변환",
     "copyMarkdown": "Markdown으로 복사",
-    "markdownCopied": "Markdown을 복사했습니다"
+    "markdownCopied": "Markdown을 복사했습니다",
+    "turnIntoDatabase": "데이터베이스로 변환",
+    "databaseName": "데이터베이스"
   },
   "sync": {
     "connecting": "문서에 연결 중…",

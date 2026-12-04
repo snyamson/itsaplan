@@ -236,7 +236,8 @@
     "mediaInvalid": "Saisissez une adresse http ou https.",
     "tab": "Onglet",
     "addTab": "Ajouter un onglet",
-    "tabName": "Nom de l'onglet"
+    "tabName": "Nom de l'onglet",
+    "database": "Base de données"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -251,7 +252,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "Transformer en",
     "copyMarkdown": "Copier en Markdown",
-    "markdownCopied": "Markdown copié"
+    "markdownCopied": "Markdown copié",
+    "turnIntoDatabase": "Transformer en base de données",
+    "databaseName": "Base de données"
   },
   "sync": {
     "connecting": "Connexion au document…",

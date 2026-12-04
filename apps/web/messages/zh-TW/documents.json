@@ -236,7 +236,8 @@
     "mediaInvalid": "請輸入 http 或 https 位址。",
     "tab": "分頁",
     "addTab": "新增分頁",
-    "tabName": "分頁名稱"
+    "tabName": "分頁名稱",
+    "database": "資料庫"
   },
   "recentAndFavorites": "最近與我的最愛",
   "searching": "正在搜尋文件…",
@@ -251,7 +252,9 @@
     "copyFailed": "無法複製連結",
     "turnInto": "轉換為",
     "copyMarkdown": "複製為 Markdown",
-    "markdownCopied": "已複製 Markdown"
+    "markdownCopied": "已複製 Markdown",
+    "turnIntoDatabase": "轉換為資料庫",
+    "databaseName": "資料庫"
   },
   "sync": {
     "connecting": "正在連線到文件…",

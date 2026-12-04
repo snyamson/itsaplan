@@ -236,7 +236,8 @@
     "mediaInvalid": "Digite um endereço http ou https.",
     "tab": "Aba",
     "addTab": "Adicionar aba",
-    "tabName": "Nome da aba"
+    "tabName": "Nome da aba",
+    "database": "Banco de dados"
   },
   "blocks": {
     "actions": "Block actions",
@@ -249,7 +250,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "Transformar em",
     "copyMarkdown": "Copiar como Markdown",
-    "markdownCopied": "Markdown copiado"
+    "markdownCopied": "Markdown copiado",
+    "turnIntoDatabase": "Transformar em banco de dados",
+    "databaseName": "Banco de dados"
   },
   "sync": {
     "connecting": "Conectando ao documento…",

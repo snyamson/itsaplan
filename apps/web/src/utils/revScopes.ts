@@ -11,4 +11,5 @@ export const revScope = {
   inbox: (projectId: number) => `inbox:${projectId}`,
   inboxAll: 'inbox:all',
   documents: (projectId: number) => `documents:${projectId}`,
+  databases: (projectId: number) => `databases:${projectId}`,
 };

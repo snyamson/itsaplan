@@ -52,6 +52,44 @@
     "emailDomains": {
       "saved": "Domain email disimpan",
       "invalid": "Masukkan domain seperti example.com, dipisahkan dengan koma."
+    },
+    "databases": {
+      "database": "Basis data",
+      "unavailable": "Basis data ini privat atau sudah tidak ada.",
+      "empty": "Belum ada baris",
+      "addRow": "Baris baru",
+      "deleteRow": "Hapus baris",
+      "addColumn": "Tambah kolom",
+      "columnName": "Nama kolom",
+      "options": "Satu opsi per baris",
+      "noOptions": "Belum ada opsi",
+      "deleteColumn": "Hapus kolom",
+      "save": "Simpan",
+      "name": "Nama basis data",
+      "menu": "Tindakan basis data",
+      "makeHome": "Jadikan halaman utamanya",
+      "delete": "Hapus basis data",
+      "deleteTitle": "Hapus basis data ini?",
+      "deleteBody": "Barisnya dihapus permanen. Halaman yang menampilkannya: {pages}.",
+      "cancel": "Batal",
+      "previous": "Halaman sebelumnya",
+      "next": "Halaman berikutnya",
+      "pageOf": "Halaman {page} dari {pages}",
+      "everyoneNote": "Siapa pun yang punya akses Docs di proyek ini dapat membuka basis data ini.",
+      "share": "Bagikan publik",
+      "shareConfirm": "Siapa pun dengan tautan halaman ini akan melihat semua baris dan kolom basis data ini.",
+      "create": "Buat",
+      "existing": "Atau pakai yang sudah ada di proyek",
+      "types": {
+        "text": "Teks",
+        "number": "Angka",
+        "select": "Daftar pilihan",
+        "multi_select": "Pilihan ganda",
+        "date": "Tanggal",
+        "checkbox": "Kotak centang",
+        "url": "Tautan",
+        "member": "Anggota"
+      }
     }
   }
 }

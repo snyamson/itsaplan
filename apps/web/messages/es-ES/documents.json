@@ -236,7 +236,8 @@
     "mediaInvalid": "Introduce una dirección http o https.",
     "tab": "Pestaña",
     "addTab": "Añadir pestaña",
-    "tabName": "Nombre de la pestaña"
+    "tabName": "Nombre de la pestaña",
+    "database": "Base de datos"
   },
   "recentAndFavorites": "Recientes y favoritos",
   "searching": "Buscando documentos…",
@@ -251,7 +252,9 @@
     "copyFailed": "No se pudo copiar el enlace",
     "turnInto": "Convertir en",
     "copyMarkdown": "Copiar como Markdown",
-    "markdownCopied": "Markdown copiado"
+    "markdownCopied": "Markdown copiado",
+    "turnIntoDatabase": "Convertir en base de datos",
+    "databaseName": "Base de datos"
   },
   "sync": {
     "connecting": "Conectando con el documento…",

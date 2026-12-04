@@ -236,7 +236,8 @@
     "mediaInvalid": "Masukkan alamat http atau https.",
     "tab": "Tab",
     "addTab": "Tambah tab",
-    "tabName": "Nama tab"
+    "tabName": "Nama tab",
+    "database": "Basis data"
   },
   "blocks": {
     "actions": "Block actions",
@@ -249,7 +250,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "Ubah menjadi",
     "copyMarkdown": "Salin sebagai Markdown",
-    "markdownCopied": "Markdown disalin"
+    "markdownCopied": "Markdown disalin",
+    "turnIntoDatabase": "Ubah menjadi basis data",
+    "databaseName": "Basis data"
   },
   "sync": {
     "connecting": "Menghubungkan ke dokumen…",

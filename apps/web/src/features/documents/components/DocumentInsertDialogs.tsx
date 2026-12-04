@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
+import { DatabasePickerDialog } from '@/cloud';
 import { documentPath } from '@/utils/paths';
 import type { DocumentInsertDialog } from '../utils/documentSlashItems';
 import DocumentEmojiDialog from './DocumentEmojiDialog';
@@ -34,6 +35,26 @@ export default function DocumentInsertDialogs({
       />
     );
   if (!projectKey) return null;
+
+  if (dialog === 'database') {
+    if (!documentId) return null;
+    return (
+      <DatabasePickerDialog
+        projectKey={projectKey}
+        documentId={documentId}
+        onClose={onClose}
+        onPick={(databaseId) => {
+          onClose();
+          if (!editor.isEditable) return;
+          editor
+            .chain()
+            .focus()
+            .insertContent([{ type: 'database', attrs: { databaseId } }, { type: 'paragraph' }])
+            .run();
+        }}
+      />
+    );
+  }
 
   const linkPage = (page: ProjectDocumentSummary) => {
     if (!editor.isEditable) return;

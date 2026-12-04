@@ -236,7 +236,8 @@
     "mediaInvalid": "Введите адрес http или https.",
     "tab": "Вкладка",
     "addTab": "Добавить вкладку",
-    "tabName": "Название вкладки"
+    "tabName": "Название вкладки",
+    "database": "База данных"
   },
   "recentAndFavorites": "Недавние и избранные",
   "searching": "Поиск документов…",
@@ -251,7 +252,9 @@
     "copyFailed": "Не удалось скопировать ссылку",
     "turnInto": "Преобразовать в",
     "copyMarkdown": "Копировать как Markdown",
-    "markdownCopied": "Markdown скопирован"
+    "markdownCopied": "Markdown скопирован",
+    "turnIntoDatabase": "Преобразовать в базу данных",
+    "databaseName": "База данных"
   },
   "sync": {
     "connecting": "Подключаемся к документу…",

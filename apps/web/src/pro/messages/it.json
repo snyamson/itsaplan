@@ -52,6 +52,44 @@
     "emailDomains": {
       "saved": "Domini email salvati",
       "invalid": "Inserisci domini come example.com, separati da virgole."
+    },
+    "databases": {
+      "database": "Database",
+      "unavailable": "Questo database è privato o non esiste più.",
+      "empty": "Ancora nessuna riga",
+      "addRow": "Nuova riga",
+      "deleteRow": "Elimina riga",
+      "addColumn": "Aggiungi colonna",
+      "columnName": "Nome della colonna",
+      "options": "Un'opzione per riga",
+      "noOptions": "Ancora nessuna opzione",
+      "deleteColumn": "Elimina colonna",
+      "save": "Salva",
+      "name": "Nome del database",
+      "menu": "Azioni del database",
+      "makeHome": "Imposta come pagina principale",
+      "delete": "Elimina database",
+      "deleteTitle": "Eliminare questo database?",
+      "deleteBody": "Le righe vengono eliminate per sempre. Pagine che lo mostrano: {pages}.",
+      "cancel": "Annulla",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "pageOf": "Pagina {page} di {pages}",
+      "everyoneNote": "Chiunque abbia accesso ai Docs di questo progetto può aprire il database.",
+      "share": "Condividi pubblicamente",
+      "shareConfirm": "Chiunque abbia il link di questa pagina vedrà tutte le righe e le colonne del database.",
+      "create": "Crea",
+      "existing": "Oppure usane uno del progetto",
+      "types": {
+        "text": "Testo",
+        "number": "Numero",
+        "select": "Menu a discesa",
+        "multi_select": "Selezione multipla",
+        "date": "Data",
+        "checkbox": "Casella",
+        "url": "Link",
+        "member": "Membro"
+      }
     }
   }
 }

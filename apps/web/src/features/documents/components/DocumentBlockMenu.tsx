@@ -19,6 +19,8 @@ import {
   documentBlockMarkdown,
   documentBlockRange,
 } from '../utils/documentBlocks';
+import { databasesEnabled } from '@/cloud';
+import DocumentBlockTurnIntoDatabase from './DocumentBlockTurnIntoDatabase';
 import DocumentBlockTurnIntoMenu from './DocumentBlockTurnIntoMenu';
 
 const HANDLE = 24;
@@ -26,7 +28,15 @@ const HANDLE = 24;
 // The handle beside the block under the pointer, or under the cursor while typing. A
 // heading carries its section: the blocks below it up to the next heading of the same
 // or a higher level.
-export default function DocumentBlockMenu({ editor }: { editor: Editor }) {
+export default function DocumentBlockMenu({
+  editor,
+  projectKey,
+  documentId,
+}: {
+  editor: Editor;
+  projectKey?: string;
+  documentId?: number;
+}) {
   const t = useTranslations('documents.blocks');
   const [position, setPosition] = useState(1);
   const [top, setTop] = useState<number | null>(null);
@@ -119,6 +129,14 @@ export default function DocumentBlockMenu({ editor }: { editor: Editor }) {
               position={position}
               disabled={!range || !canTurnBlock(range.node)}
             />
+            {databasesEnabled && range?.node.type.name === 'table' && projectKey && documentId && (
+              <DocumentBlockTurnIntoDatabase
+                editor={editor}
+                position={position}
+                projectKey={projectKey}
+                documentId={documentId}
+              />
+            )}
             <DropdownMenuSeparator />
             {(['up', 'down', 'duplicate'] as const).map((action) => {
               const Icon = action === 'up' ? ArrowUp : action === 'down' ? ArrowDown : Copy;

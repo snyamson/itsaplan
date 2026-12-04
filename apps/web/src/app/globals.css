@@ -1939,3 +1939,7 @@ span.issue-ref {
 .document-prose .md-content [data-active='7'] > .document-tabs-panels > :not(:nth-child(8)) {
   display: none;
 }
+
+.document-prose .md-content [data-type='database'] table {
+  margin: 0;
+}

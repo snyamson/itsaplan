@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import { useInlineDatabases } from '@/cloud';
 import {
   createPortableDocumentExport,
   DocumentExportLimitError,
@@ -34,6 +35,7 @@ const formats = [
 type ExportChoice = (typeof formats)[number]['key'];
 
 export default function DocumentExportDialog({
+  projectKey,
   open,
   documentId,
   title,
@@ -42,6 +44,7 @@ export default function DocumentExportDialog({
   richHtml,
   onOpenChange,
 }: {
+  projectKey: string;
   open: boolean;
   documentId: number;
   title: string;
@@ -51,6 +54,7 @@ export default function DocumentExportDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('documents');
+  const inlineDatabases = useInlineDatabases(projectKey);
   const [format, setFormat] = useState<ExportChoice>('markdown');
   const [printOptions, setPrintOptions] = useState<DocumentPrintOptions>(
     defaultDocumentPrintOptions,
@@ -77,8 +81,8 @@ export default function DocumentExportDialog({
     try {
       const result = await createPortableDocumentExport({
         title,
-        content: content(),
-        richHtml: richHtml(),
+        content: await inlineDatabases(content(), 'markdown'),
+        richHtml: await inlineDatabases(richHtml(), 'html'),
         format: format === 'pdf' ? 'html' : (format satisfies DocumentExportFormat),
         documentId,
         baseUrl: window.location.origin,

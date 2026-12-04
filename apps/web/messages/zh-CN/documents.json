@@ -236,7 +236,8 @@
     "mediaInvalid": "请输入 http 或 https 地址。",
     "tab": "标签页",
     "addTab": "添加标签页",
-    "tabName": "标签页名称"
+    "tabName": "标签页名称",
+    "database": "数据库"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -251,7 +252,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "转换为",
     "copyMarkdown": "复制为 Markdown",
-    "markdownCopied": "Markdown 已复制"
+    "markdownCopied": "Markdown 已复制",
+    "turnIntoDatabase": "转换为数据库",
+    "databaseName": "数据库"
   },
   "sync": {
     "connecting": "正在连接到文档…",

@@ -29,6 +29,8 @@ import { DocumentHeadingFold } from '../extensions/documentHeadingFold';
 import { DocumentTableOfContents } from '../extensions/documentTableOfContents';
 import { DocumentImageUpload, trackImageUpload } from '../extensions/documentImageUpload';
 import { DocumentResizableImage } from '../extensions/documentResizableImage';
+import { DatabaseContext, databasesEnabled } from '@/cloud';
+import { DocumentDatabase } from '../extensions/documentDatabase';
 import DocumentBlockMenu from './DocumentBlockMenu';
 import DocumentInsertDialogs from './DocumentInsertDialogs';
 import { DocumentAudio, DocumentVideo } from '../extensions/documentMedia';
@@ -89,6 +91,7 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
       video: DocumentVideo.configure(labels.mediaLabels),
       audio: DocumentAudio.configure(labels.mediaLabels),
       tabs: DocumentTabs.configure(labels.tabLabels),
+      database: DocumentDatabase,
     }),
     Placeholder.configure({
       placeholder: ({ editor, node }) => {
@@ -219,7 +222,11 @@ export default function DocumentMarkdownEditor({
           invalid: t('embedInvalid'),
           title: t('embed'),
         },
-        extras: documentSlashItems((name) => t(name), projectKey ? setDialog : null),
+        extras: documentSlashItems(
+          (name) => t(name),
+          projectKey ? setDialog : null,
+          databasesEnabled,
+        ),
         mediaLabels: { field: t('mediaField'), add: t('mediaAdd'), invalid: t('mediaInvalid') },
         tabLabels: { tab: t('tab'), add: t('addTab'), name: t('tabName') },
         // The editor is built once, often before the session takes input, so the item is
@@ -347,7 +354,9 @@ export default function DocumentMarkdownEditor({
 
   return (
     <div className={`document-prose group/doc relative ${className ?? ''}`} data-document-editor="">
-      {editable && <DocumentBlockMenu editor={editor} />}
+      {editable && (
+        <DocumentBlockMenu editor={editor} projectKey={projectKey} documentId={documentId} />
+      )}
       {editable && (
         <EditorSelectionMenu editor={editor}>
           <DocumentSelectionAlign editor={editor} />
@@ -362,7 +371,15 @@ export default function DocumentMarkdownEditor({
         </EditorSelectionMenu>
       )}
       {editable && <EditorTableMenu editor={editor} />}
-      <EditorContent editor={editor} className="flex min-h-full flex-col" />
+      {projectKey ? (
+        <DatabaseContext.Provider
+          value={{ projectKey, documentId: documentId ?? null, shareToken: null }}
+        >
+          <EditorContent editor={editor} className="flex min-h-full flex-col" />
+        </DatabaseContext.Provider>
+      ) : (
+        <EditorContent editor={editor} className="flex min-h-full flex-col" />
+      )}
       {editable && (
         <DocumentInsertDialogs
           editor={editor}

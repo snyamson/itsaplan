@@ -236,7 +236,8 @@
     "mediaInvalid": "یک نشانی http یا https وارد کنید.",
     "tab": "زبانه",
     "addTab": "افزودن زبانه",
-    "tabName": "نام زبانه"
+    "tabName": "نام زبانه",
+    "database": "پایگاه داده"
   },
   "recentAndFavorites": "اخیر و موردعلاقه‌ها",
   "searching": "در حال جست‌وجوی مستندات…",
@@ -251,7 +252,9 @@
     "copyFailed": "کپی لینک ممکن نشد",
     "turnInto": "تبدیل به",
     "copyMarkdown": "کپی به‌صورت Markdown",
-    "markdownCopied": "Markdown کپی شد"
+    "markdownCopied": "Markdown کپی شد",
+    "turnIntoDatabase": "تبدیل به پایگاه داده",
+    "databaseName": "پایگاه داده"
   },
   "sync": {
     "connecting": "در حال اتصال به سند…",

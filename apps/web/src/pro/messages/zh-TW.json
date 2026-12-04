@@ -52,6 +52,44 @@
         "api_key": "API 金鑰",
         "mcp": "MCP"
       }
+    },
+    "databases": {
+      "database": "資料庫",
+      "unavailable": "此資料庫為私人或已不存在。",
+      "empty": "尚無資料列",
+      "addRow": "新增資料列",
+      "deleteRow": "刪除資料列",
+      "addColumn": "新增欄位",
+      "columnName": "欄位名稱",
+      "options": "每行一個選項",
+      "noOptions": "尚無選項",
+      "deleteColumn": "刪除欄位",
+      "save": "儲存",
+      "name": "資料庫名稱",
+      "menu": "資料庫操作",
+      "makeHome": "設為它的主頁面",
+      "delete": "刪除資料庫",
+      "deleteTitle": "要刪除此資料庫嗎？",
+      "deleteBody": "其資料列將永久刪除。顯示它的頁面數：{pages}。",
+      "cancel": "取消",
+      "previous": "上一頁",
+      "next": "下一頁",
+      "pageOf": "第 {page} 頁，共 {pages} 頁",
+      "everyoneNote": "此專案中有文件存取權的任何人都能開啟此資料庫。",
+      "share": "公開分享",
+      "shareConfirm": "擁有此頁面連結的任何人都能看到此資料庫的所有資料列和欄位。",
+      "create": "建立",
+      "existing": "或使用專案中現有的資料庫",
+      "types": {
+        "text": "文字",
+        "number": "數字",
+        "select": "下拉選單",
+        "multi_select": "多選",
+        "date": "日期",
+        "checkbox": "核取方塊",
+        "url": "連結",
+        "member": "成員"
+      }
     }
   }
 }

@@ -132,6 +132,7 @@ export default function DocumentOptionsMenu({
       </DropdownMenu>
 
       <DocumentExportDialog
+        projectKey={projectKey}
         open={exportOpen}
         documentId={document.id}
         title={title}

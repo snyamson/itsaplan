@@ -52,6 +52,44 @@
     "emailDomains": {
       "saved": "Domínios de e-mail salvos",
       "invalid": "Digite domínios como example.com, separados por vírgulas."
+    },
+    "databases": {
+      "database": "Banco de dados",
+      "unavailable": "Este banco de dados é privado ou não existe mais.",
+      "empty": "Ainda não há linhas",
+      "addRow": "Nova linha",
+      "deleteRow": "Excluir linha",
+      "addColumn": "Adicionar coluna",
+      "columnName": "Nome da coluna",
+      "options": "Uma opção por linha",
+      "noOptions": "Ainda não há opções",
+      "deleteColumn": "Excluir coluna",
+      "save": "Salvar",
+      "name": "Nome do banco de dados",
+      "menu": "Ações do banco de dados",
+      "makeHome": "Tornar esta a página principal",
+      "delete": "Excluir banco de dados",
+      "deleteTitle": "Excluir este banco de dados?",
+      "deleteBody": "As linhas são excluídas para sempre. Páginas que o mostram: {pages}.",
+      "cancel": "Cancelar",
+      "previous": "Página anterior",
+      "next": "Próxima página",
+      "pageOf": "Página {page} de {pages}",
+      "everyoneNote": "Qualquer pessoa com acesso ao Docs neste projeto pode abrir este banco de dados.",
+      "share": "Compartilhar publicamente",
+      "shareConfirm": "Qualquer pessoa com o link desta página verá todas as linhas e colunas deste banco de dados.",
+      "create": "Criar",
+      "existing": "Ou use um do projeto",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "select": "Lista suspensa",
+        "multi_select": "Seleção múltipla",
+        "date": "Data",
+        "checkbox": "Caixa de seleção",
+        "url": "Link",
+        "member": "Membro"
+      }
     }
   }
 }

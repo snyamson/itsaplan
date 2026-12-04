@@ -52,6 +52,44 @@
         "api_key": "API anahtarı",
         "mcp": "MCP"
       }
+    },
+    "databases": {
+      "database": "Veritabanı",
+      "unavailable": "Bu veritabanı gizli veya artık yok.",
+      "empty": "Henüz satır yok",
+      "addRow": "Yeni satır",
+      "deleteRow": "Satırı sil",
+      "addColumn": "Sütun ekle",
+      "columnName": "Sütun adı",
+      "options": "Her satıra bir seçenek",
+      "noOptions": "Henüz seçenek yok",
+      "deleteColumn": "Sütunu sil",
+      "save": "Kaydet",
+      "name": "Veritabanı adı",
+      "menu": "Veritabanı işlemleri",
+      "makeHome": "Bunu ana sayfası yap",
+      "delete": "Veritabanını sil",
+      "deleteTitle": "Bu veritabanı silinsin mi?",
+      "deleteBody": "Satırları kalıcı olarak silinir. Onu gösteren sayfa: {pages}.",
+      "cancel": "Vazgeç",
+      "previous": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "pageOf": "Sayfa {page} / {pages}",
+      "everyoneNote": "Bu projede Dokümanlara erişimi olan herkes bu veritabanını açabilir.",
+      "share": "Herkese açık paylaş",
+      "shareConfirm": "Bu sayfanın bağlantısına sahip herkes veritabanının tüm satır ve sütunlarını görür.",
+      "create": "Oluştur",
+      "existing": "Veya projedeki birini kullanın",
+      "types": {
+        "text": "Metin",
+        "number": "Sayı",
+        "select": "Açılır liste",
+        "multi_select": "Çoklu seçim",
+        "date": "Tarih",
+        "checkbox": "Onay kutusu",
+        "url": "Bağlantı",
+        "member": "Üye"
+      }
     }
   }
 }

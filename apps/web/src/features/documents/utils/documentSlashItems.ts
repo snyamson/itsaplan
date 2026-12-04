@@ -9,11 +9,12 @@ import {
   Smile,
   Subscript,
   Superscript,
+  Table2,
   Video,
 } from 'lucide-react';
 import type { SlashItem } from '@/lib/tiptap-slash-command';
 
-export type DocumentInsertDialog = 'emoji' | 'linkPage' | 'insertPage';
+export type DocumentInsertDialog = 'emoji' | 'linkPage' | 'insertPage' | 'database';
 
 type Name =
   | DocumentInsertDialog
@@ -31,6 +32,7 @@ type Name =
 export function documentSlashItems(
   title: (name: Name) => string,
   open: ((dialog: DocumentInsertDialog) => void) | null,
+  databases = false,
 ): SlashItem[] {
   const item = (
     name: Name,
@@ -110,6 +112,7 @@ export function documentSlashItems(
       ? [
           item('linkPage', FileSymlink, dialog('linkPage'), 'page'),
           item('insertPage', FileInput, dialog('insertPage'), 'template'),
+          ...(databases ? [item('database', Table2, dialog('database'), 'db')] : []),
         ]
       : []),
   ];

@@ -236,7 +236,8 @@
     "mediaInvalid": "Inserisci un indirizzo http o https.",
     "tab": "Scheda",
     "addTab": "Aggiungi scheda",
-    "tabName": "Nome della scheda"
+    "tabName": "Nome della scheda",
+    "database": "Database"
   },
   "recentAndFavorites": "Recenti e preferiti",
   "searching": "Ricerca nei documenti…",
@@ -251,7 +252,9 @@
     "copyFailed": "Non è stato possibile copiare il link",
     "turnInto": "Trasforma in",
     "copyMarkdown": "Copia come Markdown",
-    "markdownCopied": "Markdown copiato"
+    "markdownCopied": "Markdown copiato",
+    "turnIntoDatabase": "Trasforma in database",
+    "databaseName": "Database"
   },
   "sync": {
     "connecting": "Connessione al documento…",

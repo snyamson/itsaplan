@@ -1,6 +1,7 @@
 import { type MouseEvent, useCallback, useMemo } from 'react';
 import type { Editor } from '@tiptap/core';
 import { useTranslations } from 'next-intl';
+import { DatabaseContext } from '@/cloud';
 import type { SharedDocumentBundle } from '@/lib/api/endpoints/share';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { rewriteSharedLinks, sharedPageOf } from '../../utils/sharedLinks';
@@ -69,16 +70,20 @@ export default function DocumentShareArticle({
       {!document.content.trim() && (
         <p className="text-base text-muted-foreground/70">{t('sharedPageEmpty')}</p>
       )}
-      <DocumentMarkdownEditor
-        key={document.id}
-        defaultValue={document.content}
-        defaultJson={document.contentJson}
-        editable={false}
-        placeholder=""
-        onReady={onReady}
-        onChange={noop}
-        onBlur={noop}
-      />
+      <DatabaseContext.Provider
+        value={{ projectKey: null, documentId: document.id, shareToken: token }}
+      >
+        <DocumentMarkdownEditor
+          key={document.id}
+          defaultValue={document.content}
+          defaultJson={document.contentJson}
+          editable={false}
+          placeholder=""
+          onReady={onReady}
+          onChange={noop}
+          onBlur={noop}
+        />
+      </DatabaseContext.Provider>
       <DocumentShareIssues
         projectKey={shared.project.key}
         issues={shared.issues}

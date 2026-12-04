@@ -236,7 +236,8 @@
     "mediaInvalid": "Enter an http or https address.",
     "tab": "Tab",
     "addTab": "Add tab",
-    "tabName": "Tab name"
+    "tabName": "Tab name",
+    "database": "Database"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -251,7 +252,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "Turn into",
     "copyMarkdown": "Copy as Markdown",
-    "markdownCopied": "Markdown copied"
+    "markdownCopied": "Markdown copied",
+    "turnIntoDatabase": "Turn into database",
+    "databaseName": "Database"
   },
   "sync": {
     "connecting": "Connecting to the document…",

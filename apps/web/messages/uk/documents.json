@@ -236,7 +236,8 @@
     "mediaInvalid": "Введіть адресу http або https.",
     "tab": "Вкладка",
     "addTab": "Додати вкладку",
-    "tabName": "Назва вкладки"
+    "tabName": "Назва вкладки",
+    "database": "База даних"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -251,7 +252,9 @@
     "copyFailed": "Could not copy the link",
     "turnInto": "Перетворити на",
     "copyMarkdown": "Копіювати як Markdown",
-    "markdownCopied": "Markdown скопійовано"
+    "markdownCopied": "Markdown скопійовано",
+    "turnIntoDatabase": "Перетворити на базу даних",
+    "databaseName": "База даних"
   },
   "sync": {
     "connecting": "Підключаємося до документа…",

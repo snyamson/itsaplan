@@ -236,7 +236,8 @@
     "mediaInvalid": "Bir http veya https adresi girin.",
     "tab": "Sekme",
     "addTab": "Sekme ekle",
-    "tabName": "Sekme adı"
+    "tabName": "Sekme adı",
+    "database": "Veritabanı"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",
@@ -251,7 +252,9 @@
     "copyFailed": "Bağlantı kopyalanamadı",
     "turnInto": "Dönüştür",
     "copyMarkdown": "Markdown olarak kopyala",
-    "markdownCopied": "Markdown kopyalandı"
+    "markdownCopied": "Markdown kopyalandı",
+    "turnIntoDatabase": "Veritabanına dönüştür",
+    "databaseName": "Veritabanı"
   },
   "sync": {
     "connecting": "Belgeye bağlanılıyor…",
