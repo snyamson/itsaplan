@@ -6,6 +6,13 @@ import { noContent } from '#shared/http';
 import { accessErrors, commonErrors } from '#shared/responses';
 import {
   DatabaseResponse,
+  DatabaseRowResponse,
+  createFieldBody,
+  createRowBody,
+  fieldParams,
+  rowParams,
+  updateFieldBody,
+  updateRowBody,
   DatabaseSummaryListResponse,
   createDatabaseBody,
   databaseParams,
@@ -18,6 +25,8 @@ import {
   listDatabases,
   updateDatabase,
 } from './service';
+import { addField, deleteField, updateField } from './fields';
+import { addRow, deleteRow, updateRow } from './rows';
 
 type User = Parameters<typeof assertPermission>[1];
 
@@ -104,5 +113,106 @@ export const databaseRoutes = new Elysia({ name: 'databases', detail: { tags: ['
       params: databaseParams,
       response: { ...commonErrors },
       detail: { summary: 'Delete a database and its rows' },
+    },
+  )
+
+  .post(
+    '/projects/:projectKey/databases/:databaseId/fields',
+    async ({ project, params, body, user, set }) => {
+      const userId = requireUser(user).id;
+      await addField(project.id, params.databaseId, userId, body);
+      set.status = 201;
+      return getDatabase(project.id, params.databaseId, userId, true);
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: databaseParams,
+      body: createFieldBody,
+      response: { 201: DatabaseResponse, ...commonErrors },
+      detail: { summary: 'Add a column to a database' },
+    },
+  )
+
+  .patch(
+    '/projects/:projectKey/databases/:databaseId/fields/:fieldId',
+    async ({ project, params, body, user }) => {
+      const userId = requireUser(user).id;
+      await updateField(project.id, params.databaseId, params.fieldId, userId, body);
+      return getDatabase(project.id, params.databaseId, userId, true);
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: fieldParams,
+      body: updateFieldBody,
+      response: { 200: DatabaseResponse, ...commonErrors },
+      detail: { summary: 'Rename, reorder or change the options of a column' },
+    },
+  )
+
+  .delete(
+    '/projects/:projectKey/databases/:databaseId/fields/:fieldId',
+    async ({ project, params, user }) => {
+      await deleteField(project.id, params.databaseId, params.fieldId, requireUser(user).id);
+      return noContent();
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: fieldParams,
+      response: { ...commonErrors },
+      detail: { summary: 'Delete a column and its cells' },
+    },
+  )
+
+  .post(
+    '/projects/:projectKey/databases/:databaseId/rows',
+    async ({ project, params, body, user, set }) => {
+      const row = await addRow(
+        project.id,
+        params.databaseId,
+        requireUser(user).id,
+        body.values ?? {},
+      );
+      set.status = 201;
+      return row;
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: databaseParams,
+      body: createRowBody,
+      response: { 201: DatabaseRowResponse, ...commonErrors },
+      detail: { summary: 'Add a row to a database' },
+    },
+  )
+
+  .patch(
+    '/projects/:projectKey/databases/:databaseId/rows/:rowId',
+    ({ project, params, body, user }) =>
+      updateRow(project.id, params.databaseId, params.rowId, requireUser(user).id, body.values),
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: rowParams,
+      body: updateRowBody,
+      response: { 200: DatabaseRowResponse, ...commonErrors },
+      detail: { summary: 'Write cells of a row' },
+    },
+  )
+
+  .delete(
+    '/projects/:projectKey/databases/:databaseId/rows/:rowId',
+    async ({ project, params, user }) => {
+      await deleteRow(project.id, params.databaseId, params.rowId, requireUser(user).id);
+      return noContent();
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: rowParams,
+      response: { ...commonErrors },
+      detail: { summary: 'Delete a row' },
     },
   );

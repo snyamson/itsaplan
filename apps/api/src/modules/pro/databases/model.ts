@@ -36,3 +36,37 @@ export const DatabaseResponse = t.Object({
   ),
   canEdit: t.Boolean(),
 });
+
+const fieldType = t.UnionEnum([
+  'text',
+  'number',
+  'select',
+  'multi_select',
+  'date',
+  'checkbox',
+  'url',
+  'member',
+]);
+const options = t.Array(
+  t.Object({ id: t.Optional(t.String()), name: t.String({ minLength: 1, maxLength: 100 }) }),
+  { maxItems: 100 },
+);
+const values = t.Record(t.String(), t.Any());
+
+export const fieldParams = t.Object({ ...databaseParams.properties, fieldId: t.Numeric() });
+export const rowParams = t.Object({ ...databaseParams.properties, rowId: t.Numeric() });
+
+export const createFieldBody = t.Object({ name, type: fieldType, options: t.Optional(options) });
+export const updateFieldBody = t.Object({
+  name: t.Optional(name),
+  options: t.Optional(options),
+  position: t.Optional(t.Integer({ minimum: 1 })),
+});
+export const createRowBody = t.Object({ values: t.Optional(values) });
+export const updateRowBody = t.Object({ values });
+
+export const DatabaseRowResponse = t.Object({
+  id: t.Integer(),
+  values,
+  position: t.Integer(),
+});
