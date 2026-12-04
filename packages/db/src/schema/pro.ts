@@ -3,14 +3,18 @@
 // core's as the build's own migrations, so the core's migration history stays upstream's.
 import {
   bigserial,
+  check,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
+  serial,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import { workspace } from './app';
+import { sql } from 'drizzle-orm';
+import { project, projectDocument, workspace } from './app';
 import { user } from './auth';
 
 // One write somebody made through the api, or one sign-in. The workspace is the one the
@@ -59,4 +63,78 @@ export const workspaceEmailDomain = pgTable(
     primaryKey({ columns: [t.workspaceId, t.domain] }),
     index('workspace_email_domain_domain_idx').on(t.domain),
   ],
+);
+
+// A database a Docs page shows. It belongs to a project; who may open it follows its home
+// page, and with no home page its owner.
+export const docDatabase = pgTable(
+  'doc_database',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    homeDocumentId: integer('home_document_id').references(() => projectDocument.id, {
+      onDelete: 'set null',
+    }),
+    ownerUserId: text('owner_user_id').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('doc_database_project_idx').on(t.projectId)],
+);
+
+export const docDatabaseField = pgTable(
+  'doc_database_field',
+  {
+    id: serial('id').primaryKey(),
+    databaseId: integer('database_id')
+      .notNull()
+      .references(() => docDatabase.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    options: jsonb('options').$type<{ id: string; name: string }[]>().notNull().default([]),
+    position: integer('position').notNull(),
+  },
+  (t) => [
+    index('doc_database_field_database_idx').on(t.databaseId),
+    check(
+      'doc_database_field_type_check',
+      sql`${t.type} IN ('text', 'number', 'select', 'multi_select', 'date', 'checkbox', 'url', 'member')`,
+    ),
+  ],
+);
+
+// A row's cells, keyed by field id. A missing key is an empty cell.
+export const docDatabaseRow = pgTable(
+  'doc_database_row',
+  {
+    id: serial('id').primaryKey(),
+    databaseId: integer('database_id')
+      .notNull()
+      .references(() => docDatabase.id, { onDelete: 'cascade' }),
+    values: jsonb('values').$type<Record<string, unknown>>().notNull().default({}),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('doc_database_row_database_idx').on(t.databaseId, t.position)],
+);
+
+// A database whose rows a page's public link shows. It holds the link it was switched on
+// for, so a new link starts with it off.
+export const docDatabaseShare = pgTable(
+  'doc_database_share',
+  {
+    documentId: integer('document_id')
+      .notNull()
+      .references(() => projectDocument.id, { onDelete: 'cascade' }),
+    databaseId: integer('database_id')
+      .notNull()
+      .references(() => docDatabase.id, { onDelete: 'cascade' }),
+    token: text('token').notNull(),
+    createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [primaryKey({ columns: [t.documentId, t.databaseId] })],
 );
