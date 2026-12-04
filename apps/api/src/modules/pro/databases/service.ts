@@ -9,6 +9,7 @@ import {
   requireHomePage,
   type DatabaseRecord,
 } from './access';
+import { assertDatabaseSize, assertRowSize, cellBytes } from './size';
 import { listViews } from './views';
 
 // Private when only some of the project may open it: its home page is private, or it has none.
@@ -81,6 +82,9 @@ export async function createDatabase(
 ) {
   const name = cleanName(input.name);
   await requireHomePage(projectId, input.documentId, userId);
+  const sizes = (input.rows ?? []).map(cellBytes);
+  sizes.forEach(assertRowSize);
+  assertDatabaseSize(sizes.reduce((total, bytes) => total + bytes, 0));
   const record = await db.transaction(async (tx) => {
     const [created] = await tx
       .insert(docDatabase)
