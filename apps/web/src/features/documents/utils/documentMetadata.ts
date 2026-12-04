@@ -45,3 +45,12 @@ export function withDocumentCover(metadata: Metadata, cover: DocumentCover | nul
   const { cover: _previous, ...rest } = metadata;
   return cover ? { ...rest, cover } : rest;
 }
+
+export function documentIsTemplate(metadata: Metadata): boolean {
+  return metadata.template === true;
+}
+
+export function withDocumentTemplate(metadata: Metadata, template: boolean): Metadata {
+  const { template: _previous, ...rest } = metadata;
+  return template ? { ...rest, template } : rest;
+}

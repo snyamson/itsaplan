@@ -8,6 +8,7 @@ import {
   FileInput,
   FileSymlink,
   Keyboard,
+  LayoutTemplate,
   Music,
   Waypoints,
   Network,
@@ -33,6 +34,7 @@ export type DocumentInsertDialog =
   | 'emoji'
   | 'linkPage'
   | 'insertPage'
+  | 'template'
   | 'database'
   | `database-${(typeof DATABASE_VIEWS)[number][1]}`;
 
@@ -40,6 +42,7 @@ type Name =
   | 'emoji'
   | 'linkPage'
   | 'insertPage'
+  | 'template'
   | 'database'
   | (typeof DATABASE_VIEWS)[number][0]
   | 'inlineMath'
@@ -139,7 +142,8 @@ export function documentSlashItems(
     ...(open
       ? [
           item('linkPage', FileSymlink, dialog('linkPage'), 'page'),
-          item('insertPage', FileInput, dialog('insertPage'), 'template'),
+          item('insertPage', FileInput, dialog('insertPage')),
+          item('template', LayoutTemplate, dialog('template'), 'template'),
           ...(databases
             ? [
                 item('database', Table2, dialog('database'), 'db'),

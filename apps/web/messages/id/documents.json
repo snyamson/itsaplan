@@ -244,7 +244,8 @@
     "databaseCalendar": "Basis data: kalender",
     "databaseChart": "Basis data: grafik",
     "graphviz": "Diagram Graphviz",
-    "abc": "Partitur (ABC)"
+    "abc": "Partitur (ABC)",
+    "template": "Sisipkan templat"
   },
   "blocks": {
     "actions": "Block actions",
@@ -521,5 +522,8 @@
   "tagsLabel": "Tag",
   "tagRemove": "Hapus tag {tag}",
   "tagInputLabel": "Tag baru",
-  "tagPlaceholder": "Tambah tag…"
+  "tagPlaceholder": "Tambah tag…",
+  "templateAdd": "Jadikan templat",
+  "templateRemove": "Berhenti jadikan templat",
+  "noTemplates": "Belum ada templat. Buka halaman lalu pilih \"Jadikan templat\" di menunya."
 }

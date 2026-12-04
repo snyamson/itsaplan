@@ -244,7 +244,8 @@
     "databaseCalendar": "Database calendar",
     "databaseChart": "Database chart",
     "graphviz": "Graphviz diagram",
-    "abc": "Music score (ABC)"
+    "abc": "Music score (ABC)",
+    "template": "Insert template"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Tags",
   "tagRemove": "Remove tag {tag}",
   "tagInputLabel": "New tag",
-  "tagPlaceholder": "Add a tag…"
+  "tagPlaceholder": "Add a tag…",
+  "templateAdd": "Use as template",
+  "templateRemove": "Stop using as template",
+  "noTemplates": "No templates yet. Open a page and choose \"Use as template\" in its menu."
 }

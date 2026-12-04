@@ -244,7 +244,8 @@
     "databaseCalendar": "Banco de dados: calendário",
     "databaseChart": "Banco de dados: gráfico",
     "graphviz": "Diagrama Graphviz",
-    "abc": "Partitura (ABC)"
+    "abc": "Partitura (ABC)",
+    "template": "Inserir modelo"
   },
   "blocks": {
     "actions": "Block actions",
@@ -521,5 +522,8 @@
   "tagsLabel": "Tags",
   "tagRemove": "Remover tag {tag}",
   "tagInputLabel": "Nova tag",
-  "tagPlaceholder": "Adicionar tag…"
+  "tagPlaceholder": "Adicionar tag…",
+  "templateAdd": "Usar como modelo",
+  "templateRemove": "Deixar de usar como modelo",
+  "noTemplates": "Ainda não há modelos. Abra uma página e escolha \"Usar como modelo\" no menu dela."
 }

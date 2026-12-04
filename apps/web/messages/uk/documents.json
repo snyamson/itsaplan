@@ -244,7 +244,8 @@
     "databaseCalendar": "База даних: календар",
     "databaseChart": "База даних: діаграма",
     "graphviz": "Діаграма Graphviz",
-    "abc": "Ноти (ABC)"
+    "abc": "Ноти (ABC)",
+    "template": "Вставити шаблон"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Теги",
   "tagRemove": "Видалити тег {tag}",
   "tagInputLabel": "Новий тег",
-  "tagPlaceholder": "Додати тег…"
+  "tagPlaceholder": "Додати тег…",
+  "templateAdd": "Використовувати як шаблон",
+  "templateRemove": "Не використовувати як шаблон",
+  "noTemplates": "Шаблонів ще немає. Відкрийте сторінку й виберіть у її меню «Використовувати як шаблон»."
 }

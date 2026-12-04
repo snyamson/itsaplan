@@ -244,7 +244,8 @@
     "databaseCalendar": "База данных: календарь",
     "databaseChart": "База данных: диаграмма",
     "graphviz": "Диаграмма Graphviz",
-    "abc": "Ноты (ABC)"
+    "abc": "Ноты (ABC)",
+    "template": "Вставить шаблон"
   },
   "recentAndFavorites": "Недавние и избранные",
   "searching": "Поиск документов…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Теги",
   "tagRemove": "Удалить тег {tag}",
   "tagInputLabel": "Новый тег",
-  "tagPlaceholder": "Добавить тег…"
+  "tagPlaceholder": "Добавить тег…",
+  "templateAdd": "Использовать как шаблон",
+  "templateRemove": "Не использовать как шаблон",
+  "noTemplates": "Шаблонов пока нет. Откройте страницу и выберите в её меню «Использовать как шаблон»."
 }

@@ -22,6 +22,7 @@ import {
   documentTags,
   withDocumentCover,
   withDocumentTags,
+  withDocumentTemplate,
   type DocumentCover,
 } from '../../utils/documentMetadata';
 import DocumentCoverDialog from '../DocumentCoverDialog';
@@ -210,6 +211,8 @@ export default function DocumentEditor({
             onStickyToolbarChange: setStickyToolbar,
             onCoverPick: () => setCoverOpen(true),
             onCoverRemove: () => changeCover(null),
+            onTemplateChange: (template) =>
+              actions.setMetadata((metadata) => withDocumentTemplate(metadata, template)),
             onCreateChild: () => onCreate(document.id, document.isPrivate),
             onDuplicate: actions.duplicate,
             onMove: actions.moveTo,

@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { documentCover } from '../../utils/documentMetadata';
+import { documentCover, documentIsTemplate } from '../../utils/documentMetadata';
 import type { DocumentPlacement } from '../../utils/documentMove';
 import DocumentExportDialog from './DocumentExportDialog';
 import DocumentIconButton from '../DocumentIconButton';
@@ -35,6 +35,7 @@ export default function DocumentOptionsMenu({
   onStickyToolbarChange,
   onCoverPick,
   onCoverRemove,
+  onTemplateChange,
   onCreateChild,
   onDuplicate,
   onMove,
@@ -59,6 +60,7 @@ export default function DocumentOptionsMenu({
   onStickyToolbarChange: (value: boolean) => void;
   onCoverPick: () => void;
   onCoverRemove: () => void;
+  onTemplateChange: (template: boolean) => void;
   onCreateChild: () => void;
   onDuplicate: () => void;
   onMove: (move: DocumentPlacement, parent: ProjectDocumentSummary | null) => void;
@@ -122,6 +124,8 @@ export default function DocumentOptionsMenu({
               hasCover={documentCover(document.metadata) !== null}
               onCoverPick={onCoverPick}
               onCoverRemove={onCoverRemove}
+              isTemplate={documentIsTemplate(document.metadata)}
+              onTemplateChange={onTemplateChange}
               onCreateChild={onCreateChild}
               onMove={() => setMoveOpen(true)}
               onLockChange={onLockChange}

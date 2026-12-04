@@ -244,7 +244,8 @@
     "databaseCalendar": "پایگاه داده: تقویم",
     "databaseChart": "پایگاه داده: نمودار",
     "graphviz": "نمودار Graphviz",
-    "abc": "نت موسیقی (ABC)"
+    "abc": "نت موسیقی (ABC)",
+    "template": "درج الگو"
   },
   "recentAndFavorites": "اخیر و موردعلاقه‌ها",
   "searching": "در حال جست‌وجوی مستندات…",
@@ -521,5 +522,8 @@
   "tagsLabel": "برچسب‌ها",
   "tagRemove": "حذف برچسب {tag}",
   "tagInputLabel": "برچسب جدید",
-  "tagPlaceholder": "افزودن برچسب…"
+  "tagPlaceholder": "افزودن برچسب…",
+  "templateAdd": "استفاده به‌عنوان الگو",
+  "templateRemove": "توقف استفاده به‌عنوان الگو",
+  "noTemplates": "هنوز الگویی نیست. صفحه‌ای را باز کنید و از منوی آن «استفاده به‌عنوان الگو» را بزنید."
 }

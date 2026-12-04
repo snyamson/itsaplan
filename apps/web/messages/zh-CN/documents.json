@@ -244,7 +244,8 @@
     "databaseCalendar": "数据库日历",
     "databaseChart": "数据库图表",
     "graphviz": "Graphviz 图",
-    "abc": "乐谱 (ABC)"
+    "abc": "乐谱 (ABC)",
+    "template": "插入模板"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -521,5 +522,8 @@
   "tagsLabel": "标签",
   "tagRemove": "移除标签 {tag}",
   "tagInputLabel": "新标签",
-  "tagPlaceholder": "添加标签…"
+  "tagPlaceholder": "添加标签…",
+  "templateAdd": "用作模板",
+  "templateRemove": "取消用作模板",
+  "noTemplates": "还没有模板。打开一个页面，在其菜单中选择“用作模板”。"
 }

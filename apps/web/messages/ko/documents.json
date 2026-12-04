@@ -244,7 +244,8 @@
     "databaseCalendar": "데이터베이스 캘린더",
     "databaseChart": "데이터베이스 차트",
     "graphviz": "Graphviz 다이어그램",
-    "abc": "악보 (ABC)"
+    "abc": "악보 (ABC)",
+    "template": "템플릿 삽입"
   },
   "recentAndFavorites": "최근 항목 및 즐겨찾기",
   "searching": "문서 검색 중…",
@@ -521,5 +522,8 @@
   "tagsLabel": "태그",
   "tagRemove": "태그 {tag} 제거",
   "tagInputLabel": "새 태그",
-  "tagPlaceholder": "태그 추가…"
+  "tagPlaceholder": "태그 추가…",
+  "templateAdd": "템플릿으로 사용",
+  "templateRemove": "템플릿 사용 해제",
+  "noTemplates": "아직 템플릿이 없습니다. 페이지를 열고 메뉴에서 \"템플릿으로 사용\"을 선택하세요."
 }

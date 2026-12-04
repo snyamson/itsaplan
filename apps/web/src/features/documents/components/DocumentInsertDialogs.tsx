@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 import { DatabasePickerDialog, useCreateDatabaseView, type ViewType } from '@/cloud';
 import { documentPath } from '@/utils/paths';
+import { documentIsTemplate } from '../utils/documentMetadata';
 import type { DocumentInsertDialog } from '../utils/documentSlashItems';
 import DocumentEmojiDialog from './DocumentEmojiDialog';
 import DocumentPickerDialog from './DocumentPickerDialog';
@@ -101,7 +102,9 @@ export default function DocumentInsertDialogs({
     <DocumentPickerDialog
       projectKey={projectKey}
       excludeIds={new Set(documentId ? [documentId] : [])}
-      title={t(dialog === 'linkPage' ? 'toolbar.linkPage' : 'toolbar.insertPage')}
+      title={t(`toolbar.${dialog as 'linkPage' | 'insertPage' | 'template'}`)}
+      emptyText={dialog === 'template' ? t('noTemplates') : undefined}
+      include={dialog === 'template' ? (page) => documentIsTemplate(page.metadata) : undefined}
       onPick={(page) => {
         onClose();
         if (dialog === 'linkPage') linkPage(page);

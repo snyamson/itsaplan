@@ -20,6 +20,7 @@ export default function DocumentPickerDialog({
   excludeIds,
   title,
   emptyText,
+  include,
   onPick,
   onClose,
 }: {
@@ -27,6 +28,7 @@ export default function DocumentPickerDialog({
   excludeIds: Set<number>;
   title?: string;
   emptyText?: string;
+  include?: (document: ProjectDocumentSummary) => boolean;
   onPick: (document: ProjectDocumentSummary) => void;
   onClose: () => void;
 }) {
@@ -34,7 +36,9 @@ export default function DocumentPickerDialog({
   const [query, setQuery] = useState('');
   const debounced = useDebouncedValue(query.trim(), 250);
   const documents = useDocumentsQuery(projectKey, debounced);
-  const choices = (documents.data ?? []).filter((document) => !excludeIds.has(document.id));
+  const choices = (documents.data ?? []).filter(
+    (document) => !excludeIds.has(document.id) && (include?.(document) ?? true),
+  );
 
   return (
     <CommandDialog

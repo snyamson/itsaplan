@@ -244,7 +244,8 @@
     "databaseCalendar": "Veritabanı takvimi",
     "databaseChart": "Veritabanı grafiği",
     "graphviz": "Graphviz diyagramı",
-    "abc": "Nota (ABC)"
+    "abc": "Nota (ABC)",
+    "template": "Şablon ekle"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Etiketler",
   "tagRemove": "{tag} etiketini kaldır",
   "tagInputLabel": "Yeni etiket",
-  "tagPlaceholder": "Etiket ekle…"
+  "tagPlaceholder": "Etiket ekle…",
+  "templateAdd": "Şablon olarak kullan",
+  "templateRemove": "Şablon olarak kullanmayı bırak",
+  "noTemplates": "Henüz şablon yok. Bir sayfa açıp menüsünden \"Şablon olarak kullan\"ı seçin."
 }

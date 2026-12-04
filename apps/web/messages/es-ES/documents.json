@@ -244,7 +244,8 @@
     "databaseCalendar": "Base de datos: calendario",
     "databaseChart": "Base de datos: gráfico",
     "graphviz": "Diagrama Graphviz",
-    "abc": "Partitura (ABC)"
+    "abc": "Partitura (ABC)",
+    "template": "Insertar plantilla"
   },
   "recentAndFavorites": "Recientes y favoritos",
   "searching": "Buscando documentos…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Etiquetas",
   "tagRemove": "Quitar etiqueta {tag}",
   "tagInputLabel": "Nueva etiqueta",
-  "tagPlaceholder": "Añadir etiqueta…"
+  "tagPlaceholder": "Añadir etiqueta…",
+  "templateAdd": "Usar como plantilla",
+  "templateRemove": "Dejar de usar como plantilla",
+  "noTemplates": "Aún no hay plantillas. Abre una página y elige «Usar como plantilla» en su menú."
 }

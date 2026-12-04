@@ -244,7 +244,8 @@
     "databaseCalendar": "資料庫行事曆",
     "databaseChart": "資料庫圖表",
     "graphviz": "Graphviz 圖",
-    "abc": "樂譜 (ABC)"
+    "abc": "樂譜 (ABC)",
+    "template": "插入範本"
   },
   "recentAndFavorites": "最近與我的最愛",
   "searching": "正在搜尋文件…",
@@ -521,5 +522,8 @@
   "tagsLabel": "標籤",
   "tagRemove": "移除標籤 {tag}",
   "tagInputLabel": "新標籤",
-  "tagPlaceholder": "新增標籤…"
+  "tagPlaceholder": "新增標籤…",
+  "templateAdd": "用作範本",
+  "templateRemove": "取消用作範本",
+  "noTemplates": "還沒有範本。開啟一個頁面，在其選單中選擇「用作範本」。"
 }

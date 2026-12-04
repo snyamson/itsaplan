@@ -244,7 +244,8 @@
     "databaseCalendar": "Database: calendario",
     "databaseChart": "Database: grafico",
     "graphviz": "Diagramma Graphviz",
-    "abc": "Spartito (ABC)"
+    "abc": "Spartito (ABC)",
+    "template": "Inserisci modello"
   },
   "recentAndFavorites": "Recenti e preferiti",
   "searching": "Ricerca nei documenti…",
@@ -521,5 +522,8 @@
   "tagsLabel": "Tag",
   "tagRemove": "Rimuovi il tag {tag}",
   "tagInputLabel": "Nuovo tag",
-  "tagPlaceholder": "Aggiungi un tag…"
+  "tagPlaceholder": "Aggiungi un tag…",
+  "templateAdd": "Usa come modello",
+  "templateRemove": "Non usare più come modello",
+  "noTemplates": "Ancora nessun modello. Apri una pagina e scegli \"Usa come modello\" dal suo menu."
 }

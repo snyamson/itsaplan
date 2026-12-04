@@ -6,12 +6,22 @@ import {
   normalizeDocumentTag,
   withDocumentCover,
   withDocumentTags,
+  documentIsTemplate,
+  withDocumentTemplate,
 } from './documentMetadata';
 
 const COVER =
   '/protected-media/projects/QP/documents/1/assets/123e4567-e89b-12d3-a456-426614174000/raw';
 
 describe('document metadata', () => {
+  it('marks a page as a template and unmarks it, keeping the rest', () => {
+    const marked = withDocumentTemplate({ tags: ['a'] }, true);
+    assert.deepEqual(marked, { tags: ['a'], template: true });
+    assert.equal(documentIsTemplate(marked), true);
+    assert.deepEqual(withDocumentTemplate(marked, false), { tags: ['a'] });
+    assert.equal(documentIsTemplate({ template: 'yes' }), false);
+  });
+
   it('reads tags and ignores invalid values', () => {
     assert.deepEqual(documentTags({ tags: ['a', '', 3, 'b'] }), ['a', 'b']);
     assert.deepEqual(documentTags({ tags: 'a' }), []);

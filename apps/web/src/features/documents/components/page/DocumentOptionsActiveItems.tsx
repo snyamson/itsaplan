@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { Archive, FilePlus2, FolderInput, ImageIcon, ImageOff, Lock, LockOpen } from 'lucide-react';
+import {
+  Archive,
+  FilePlus2,
+  FolderInput,
+  ImageIcon,
+  ImageOff,
+  LayoutTemplate,
+  Lock,
+  LockOpen,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import DocumentStickyToolbarItem from './DocumentStickyToolbarItem';
@@ -20,6 +29,8 @@ export default function DocumentOptionsActiveItems({
   hasCover,
   onCoverPick,
   onCoverRemove,
+  isTemplate,
+  onTemplateChange,
   onCreateChild,
   onMove,
   onLockChange,
@@ -39,6 +50,8 @@ export default function DocumentOptionsActiveItems({
   hasCover: boolean;
   onCoverPick: () => void;
   onCoverRemove: () => void;
+  isTemplate: boolean;
+  onTemplateChange: (template: boolean) => void;
   onCreateChild: () => void;
   onMove: () => void;
   onLockChange: (locked: boolean) => void;
@@ -81,6 +94,12 @@ export default function DocumentOptionsActiveItems({
         <DropdownMenuItem disabled={busy} onSelect={onCoverRemove}>
           <ImageOff />
           {t('coverRemove')}
+        </DropdownMenuItem>
+      )}
+      {canEdit && !locked && (
+        <DropdownMenuItem disabled={busy} onSelect={() => onTemplateChange(!isTemplate)}>
+          <LayoutTemplate />
+          {t(isTemplate ? 'templateRemove' : 'templateAdd')}
         </DropdownMenuItem>
       )}
       {pinItem}
