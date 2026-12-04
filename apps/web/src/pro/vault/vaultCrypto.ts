@@ -9,7 +9,7 @@
  *
  * The data key is generated once. Changing the master password re-wraps it;
  * the items are not re-encrypted. Everything that leaves this module as
- * storage is ciphertext — `VaultFile` is safe to hand to saveData().
+ * storage is ciphertext, so a `VaultFile` is safe to send to the server.
  */
 import { argon2id } from 'hash-wasm';
 

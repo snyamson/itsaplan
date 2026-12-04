@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { api as anonymous, authedApi } from '#tests/helpers/app';
+import { auth } from '@repo/auth';
+import { api as anonymous, apiKeyApi, authedApi } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
-import { app } from '#tests/helpers/app';
 
 const wrapped = {
   iv: 'aXZpdml2aXZpdg==',
@@ -75,16 +75,16 @@ describe('personal vault', () => {
     expect(JSON.stringify((await api.vault.get()).data)).not.toContain('oops');
   });
 
-  it('is open to a signed-in browser only', async () => {
+  it('is open to a signed-in browser only, never to an API key', async () => {
     expect((await anonymous.vault.get()).status).toBe(401);
-    const { user } = await signedIn();
-    for (const header of ['x-api-key', 'authorization']) {
-      const response = await app.handle(
-        new Request('http://localhost/vault', {
-          headers: { cookie: user.cookie, [header]: 'anything' },
-        }),
-      );
-      expect([401, 403]).toContain(response.status);
-    }
+    const { user, api } = await signedIn();
+    const created = await auth.api.createApiKey({ body: { userId: user.userId, name: 'ci' } });
+    const withKey = apiKeyApi(created.key);
+    // The key is a good one, so only the vault itself refuses it.
+    expect((await withKey.me.get()).status).toBe(200);
+
+    expect((await withKey.vault.get()).status).toBe(403);
+    expect((await withKey.vault.put({ version: 0, file: file() })).status).toBe(403);
+    expect((await api.vault.get()).data).toEqual({ version: 0, file: null });
   });
 });

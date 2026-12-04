@@ -104,6 +104,35 @@ describe('vault store', () => {
   });
 });
 
+describe('vault recovery', () => {
+  it('sets a new password with the recovery code', async () => {
+    const disk = memory();
+    const store = new VaultStore(disk.storage);
+    await store.load();
+    const code = await store.create(PASSWORD);
+    await store.update(() => ({ items: [newItem({ title: 'kept' })] }));
+    store.lock();
+
+    await store.recover(code, 'another long password');
+    assert.equal(store.contents.items[0]!.title, 'kept');
+    store.lock();
+    await assert.rejects(store.unlock(PASSWORD), WrongSecretError);
+    await store.unlock('another long password');
+  });
+
+  it('replaces the recovery code', async () => {
+    const store = new VaultStore(memory().storage);
+    await store.load();
+    const old = await store.create(PASSWORD);
+    const next = await store.newRecoveryCode(PASSWORD);
+    store.lock();
+
+    await assert.rejects(store.recover(old, 'another long password'), WrongSecretError);
+    await store.recover(next, 'another long password');
+    assert.equal(store.state, 'unlocked');
+  });
+});
+
 describe('vault items', () => {
   it('lets a deletion win a merge and hides it from search', () => {
     const item = newItem({ title: 'gone', updatedAt: 1 });
