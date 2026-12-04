@@ -5,6 +5,7 @@ import { listDocumentAccessCandidates } from '#modules/documents/access';
 import { HttpError } from '#shared/lib';
 import { requireDatabase } from './access';
 import { lockDatabase } from './fields';
+import { assertDatabaseSize, assertRowSize, cellBytes, storedBytes } from './size';
 import { parseValue, type CellValue } from './values';
 
 export const MAX_ROWS = 5_000;
@@ -46,6 +47,7 @@ export async function addRow(
 ) {
   const record = await requireDatabase(projectId, databaseId, userId);
   const { set } = await checkedCells(projectId, record.id, input);
+  assertRowSize(cellBytes(set));
   return db.transaction(async (tx) => {
     await lockDatabase(tx, record.id);
     const [found] = await tx
@@ -55,6 +57,7 @@ export async function addRow(
     if (found!.rows >= MAX_ROWS) {
       throw new HttpError(400, `A database holds at most ${MAX_ROWS} rows`);
     }
+    assertDatabaseSize((await storedBytes(tx, record.id)) + cellBytes(set));
     const [row] = await tx
       .insert(docDatabaseRow)
       .values({ databaseId: record.id, values: set, position: (found!.last ?? 0) + 1 })
@@ -83,16 +86,25 @@ export async function updateRow(
         sql`, `,
       )}]::text[]`
     : sql`'{}'::text[]`;
-  const [row] = await db
-    .update(docDatabaseRow)
-    .set({
-      values: sql`(${docDatabaseRow.values} || ${sql.param(set, docDatabaseRow.values)}) - ${removed}`,
-      updatedAt: new Date(),
-    })
-    .where(inDatabase(record.id, rowId))
-    .returning(rowColumns);
-  if (!row) throw new HttpError(404, 'Row not found');
-  return row;
+  // Throwing inside the transaction undoes the write, so the row is checked as merged.
+  return db.transaction(async (tx) => {
+    await lockDatabase(tx, record.id);
+    const [row] = await tx
+      .update(docDatabaseRow)
+      .set({
+        values: sql`(${docDatabaseRow.values} || ${sql.param(set, docDatabaseRow.values)}) - ${removed}`,
+        updatedAt: new Date(),
+      })
+      .where(inDatabase(record.id, rowId))
+      .returning(rowColumns);
+    if (!row) throw new HttpError(404, 'Row not found');
+    // Emptying cells is always allowed, so a full database can be made smaller.
+    if (Object.keys(set).length > 0) {
+      assertRowSize(cellBytes(row.values));
+      assertDatabaseSize(await storedBytes(tx, record.id));
+    }
+    return row;
+  });
 }
 
 export async function deleteRow(
