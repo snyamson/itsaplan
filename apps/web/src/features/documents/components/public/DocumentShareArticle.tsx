@@ -5,6 +5,7 @@ import { DatabaseContext } from '@/cloud';
 import type { SharedDocumentBundle } from '@/lib/api/endpoints/share';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { rewriteSharedLinks, sharedPageOf } from '../../utils/sharedLinks';
+import { DocumentEmbedContext } from '../../context/documentEmbedContext';
 import DocumentMarkdownEditor from '../DocumentMarkdownEditor';
 import DocumentShareIssues from './DocumentShareIssues';
 
@@ -70,20 +71,24 @@ export default function DocumentShareArticle({
       {!document.content.trim() && (
         <p className="text-base text-muted-foreground/70">{t('sharedPageEmpty')}</p>
       )}
-      <DatabaseContext.Provider
-        value={{ projectKey: null, documentId: document.id, shareToken: token }}
+      <DocumentEmbedContext.Provider
+        value={{ projectKey: null, share: { token, pageIds }, depth: 0 }}
       >
-        <DocumentMarkdownEditor
-          key={document.id}
-          defaultValue={document.content}
-          defaultJson={document.contentJson}
-          editable={false}
-          placeholder=""
-          onReady={onReady}
-          onChange={noop}
-          onBlur={noop}
-        />
-      </DatabaseContext.Provider>
+        <DatabaseContext.Provider
+          value={{ projectKey: null, documentId: document.id, shareToken: token }}
+        >
+          <DocumentMarkdownEditor
+            key={document.id}
+            defaultValue={document.content}
+            defaultJson={document.contentJson}
+            editable={false}
+            placeholder=""
+            onReady={onReady}
+            onChange={noop}
+            onBlur={noop}
+          />
+        </DatabaseContext.Provider>
+      </DocumentEmbedContext.Provider>
       <DocumentShareIssues
         projectKey={shared.project.key}
         issues={shared.issues}

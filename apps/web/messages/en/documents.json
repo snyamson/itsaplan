@@ -245,7 +245,8 @@
     "databaseChart": "Database chart",
     "graphviz": "Graphviz diagram",
     "abc": "Music score (ABC)",
-    "template": "Insert template"
+    "template": "Insert template",
+    "liveBlock": "Live block"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Add a tag…",
   "templateAdd": "Use as template",
   "templateRemove": "Stop using as template",
-  "noTemplates": "No templates yet. Open a page and choose \"Use as template\" in its menu."
+  "noTemplates": "No templates yet. Open a page and choose \"Use as template\" in its menu.",
+  "liveBlock": {
+    "unavailable": "This block is private or no longer exists.",
+    "nested": "A live block inside a live block is not shown.",
+    "loading": "Loading…",
+    "choose": "Choose a block",
+    "search": "Search blocks…",
+    "noBlocks": "This page has no blocks to show."
+  }
 }

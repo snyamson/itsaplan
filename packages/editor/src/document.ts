@@ -8,6 +8,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { AlignedHeading, AlignedParagraph } from './aligned-blocks';
 import { BlockId } from './block-id';
 import { Callout } from './callout';
+import { BlockEmbed } from './block-embed';
 import { DatabaseBlock } from './database';
 import { Embed } from './embed';
 import { Keyboard, Subscript, Superscript } from './formats';
@@ -36,6 +37,7 @@ export type DocumentEditorParts = {
   audio?: AnyExtension;
   tabs?: AnyExtension;
   database?: AnyExtension;
+  blockEmbed?: AnyExtension;
 };
 
 // What a page is made of. The web editor and the api's Markdown reader build their
@@ -73,6 +75,7 @@ export function documentExtensions(parts: DocumentEditorParts = {}): AnyExtensio
     parts.tabs ?? Tabs,
     Tab,
     parts.database ?? DatabaseBlock,
+    parts.blockEmbed ?? BlockEmbed,
     Superscript,
     Subscript,
     Keyboard,

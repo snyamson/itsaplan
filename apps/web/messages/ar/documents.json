@@ -245,7 +245,8 @@
     "databaseChart": "قاعدة بيانات: مخطط",
     "graphviz": "مخطط Graphviz",
     "abc": "نوتة موسيقية (ABC)",
-    "template": "إدراج قالب"
+    "template": "إدراج قالب",
+    "liveBlock": "كتلة حية"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "أضف وسمًا…",
   "templateAdd": "استخدام كقالب",
   "templateRemove": "إيقاف استخدامه كقالب",
-  "noTemplates": "لا توجد قوالب بعد. افتح صفحة واختر «استخدام كقالب» من قائمتها."
+  "noTemplates": "لا توجد قوالب بعد. افتح صفحة واختر «استخدام كقالب» من قائمتها.",
+  "liveBlock": {
+    "unavailable": "هذه الكتلة خاصة أو لم تعد موجودة.",
+    "nested": "لا تُعرض كتلة حية داخل كتلة حية.",
+    "loading": "جارٍ التحميل…",
+    "choose": "اختر كتلة",
+    "search": "ابحث في الكتل…",
+    "noBlocks": "لا توجد في هذه الصفحة كتل لعرضها."
+  }
 }

@@ -30,7 +30,9 @@ import { DocumentTableOfContents } from '../extensions/documentTableOfContents';
 import { DocumentImageUpload, trackImageUpload } from '../extensions/documentImageUpload';
 import { DocumentResizableImage } from '../extensions/documentResizableImage';
 import { DatabaseContext, databasesEnabled } from '@/cloud';
+import { DocumentBlockEmbedNode } from '../extensions/documentBlockEmbed';
 import { DocumentDatabase } from '../extensions/documentDatabase';
+import { DocumentEmbedContext } from '../context/documentEmbedContext';
 import DocumentBlockMenu from './DocumentBlockMenu';
 import DocumentInsertDialogs from './DocumentInsertDialogs';
 import { DocumentAudio, DocumentVideo } from '../extensions/documentMedia';
@@ -92,6 +94,7 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
       audio: DocumentAudio.configure(labels.mediaLabels),
       tabs: DocumentTabs.configure(labels.tabLabels),
       database: DocumentDatabase,
+      blockEmbed: DocumentBlockEmbedNode,
     }),
     Placeholder.configure({
       placeholder: ({ editor, node }) => {
@@ -375,7 +378,9 @@ export default function DocumentMarkdownEditor({
         <DatabaseContext.Provider
           value={{ projectKey, documentId: documentId ?? null, shareToken: null }}
         >
-          <EditorContent editor={editor} className="flex min-h-full flex-col" />
+          <DocumentEmbedContext.Provider value={{ projectKey, share: null, depth: 0 }}>
+            <EditorContent editor={editor} className="flex min-h-full flex-col" />
+          </DocumentEmbedContext.Provider>
         </DatabaseContext.Provider>
       ) : (
         <EditorContent editor={editor} className="flex min-h-full flex-col" />

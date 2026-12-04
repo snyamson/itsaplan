@@ -56,6 +56,7 @@ const samples = [
   'x<sup>2</sup> H<sub>2</sub>O <kbd>Ctrl</kbd>',
   '<video src="https://x.y/a.mp4"></video>\n\n<audio src="https://x.y/a.mp3"></audio>\n\n<div data-type="tabs"><div data-type="tab" data-title="One"><p>a</p></div></div>',
   '<div data-type="database" data-database-id="7"></div>',
+  '<div data-type="block-embed" data-source-document="5" data-source-block="abc"></div>',
   '<div data-type="callout"><p>note</p></div>\n\n<details><summary>More</summary><div data-type="detailsContent"><p>hidden</p></div></details>',
   '<div data-type="toc"></div>\n\n```mermaid\ngraph TD; a-->b\n```\n\n```math\nx^2\n```',
   '<a href="javascript:alert(1)">bad</a> <a href="https://ok.y" target="_top">ok</a> <script>x</script>',

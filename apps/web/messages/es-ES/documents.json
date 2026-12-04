@@ -245,7 +245,8 @@
     "databaseChart": "Base de datos: gráfico",
     "graphviz": "Diagrama Graphviz",
     "abc": "Partitura (ABC)",
-    "template": "Insertar plantilla"
+    "template": "Insertar plantilla",
+    "liveBlock": "Bloque en vivo"
   },
   "recentAndFavorites": "Recientes y favoritos",
   "searching": "Buscando documentos…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Añadir etiqueta…",
   "templateAdd": "Usar como plantilla",
   "templateRemove": "Dejar de usar como plantilla",
-  "noTemplates": "Aún no hay plantillas. Abre una página y elige «Usar como plantilla» en su menú."
+  "noTemplates": "Aún no hay plantillas. Abre una página y elige «Usar como plantilla» en su menú.",
+  "liveBlock": {
+    "unavailable": "Este bloque es privado o ya no existe.",
+    "nested": "No se muestra un bloque en vivo dentro de otro.",
+    "loading": "Cargando…",
+    "choose": "Elige un bloque",
+    "search": "Buscar bloques…",
+    "noBlocks": "Esta página no tiene bloques que mostrar."
+  }
 }

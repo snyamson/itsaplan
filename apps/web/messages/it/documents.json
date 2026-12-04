@@ -245,7 +245,8 @@
     "databaseChart": "Database: grafico",
     "graphviz": "Diagramma Graphviz",
     "abc": "Spartito (ABC)",
-    "template": "Inserisci modello"
+    "template": "Inserisci modello",
+    "liveBlock": "Blocco dinamico"
   },
   "recentAndFavorites": "Recenti e preferiti",
   "searching": "Ricerca nei documenti…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Aggiungi un tag…",
   "templateAdd": "Usa come modello",
   "templateRemove": "Non usare più come modello",
-  "noTemplates": "Ancora nessun modello. Apri una pagina e scegli \"Usa come modello\" dal suo menu."
+  "noTemplates": "Ancora nessun modello. Apri una pagina e scegli \"Usa come modello\" dal suo menu.",
+  "liveBlock": {
+    "unavailable": "Questo blocco è privato o non esiste più.",
+    "nested": "Un blocco dinamico dentro un altro non viene mostrato.",
+    "loading": "Caricamento…",
+    "choose": "Scegli un blocco",
+    "search": "Cerca blocchi…",
+    "noBlocks": "Questa pagina non ha blocchi da mostrare."
+  }
 }

@@ -4,6 +4,7 @@ import { Editor } from '@tiptap/core';
 import { JSDOM } from 'jsdom';
 import { documentEditorExtensions } from '../components/DocumentMarkdownEditor';
 import { documentSlashItems } from './documentSlashItems';
+import { writeBlocks } from './writeBlocks';
 
 const GLOBALS = [
   'window',
@@ -73,4 +74,16 @@ describe('documentSlashItems', () => {
       editor.destroy();
     });
   }
+});
+
+describe('writeBlocks', () => {
+  it('writes blocks as Markdown and as HTML', () => {
+    const blocks = [
+      { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Checklist' }] },
+      { type: 'paragraph', content: [{ type: 'text', text: 'Plot map' }] },
+    ];
+
+    assert.equal(writeBlocks(blocks, 'markdown'), '## Checklist\n\nPlot map');
+    assert.match(writeBlocks(blocks, 'html'), /<h2[^>]*>Checklist<\/h2><p[^>]*>Plot map<\/p>/);
+  });
 });

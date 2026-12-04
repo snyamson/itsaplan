@@ -245,7 +245,8 @@
     "databaseChart": "数据库图表",
     "graphviz": "Graphviz 图",
     "abc": "乐谱 (ABC)",
-    "template": "插入模板"
+    "template": "插入模板",
+    "liveBlock": "实时区块"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "添加标签…",
   "templateAdd": "用作模板",
   "templateRemove": "取消用作模板",
-  "noTemplates": "还没有模板。打开一个页面，在其菜单中选择“用作模板”。"
+  "noTemplates": "还没有模板。打开一个页面，在其菜单中选择“用作模板”。",
+  "liveBlock": {
+    "unavailable": "此区块为私有或已不存在。",
+    "nested": "实时区块内的实时区块不会显示。",
+    "loading": "加载中…",
+    "choose": "选择区块",
+    "search": "搜索区块…",
+    "noBlocks": "此页面没有可显示的区块。"
+  }
 }

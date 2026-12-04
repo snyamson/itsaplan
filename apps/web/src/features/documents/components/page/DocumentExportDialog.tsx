@@ -25,6 +25,7 @@ import {
   type DocumentPrintOptions,
 } from '../../utils/documentPrint';
 import DocumentPrintOptionsFields from '../DocumentPrintOptionsFields';
+import { useInlineBlockEmbeds } from '../../hooks/useInlineBlockEmbeds';
 
 const formats = [
   { key: 'markdown', icon: FileText },
@@ -55,6 +56,7 @@ export default function DocumentExportDialog({
 }) {
   const t = useTranslations('documents');
   const inlineDatabases = useInlineDatabases(projectKey);
+  const inlineBlockEmbeds = useInlineBlockEmbeds(projectKey);
   const [format, setFormat] = useState<ExportChoice>('markdown');
   const [printOptions, setPrintOptions] = useState<DocumentPrintOptions>(
     defaultDocumentPrintOptions,
@@ -81,8 +83,9 @@ export default function DocumentExportDialog({
     try {
       const result = await createPortableDocumentExport({
         title,
-        content: await inlineDatabases(content(), 'markdown'),
-        richHtml: await inlineDatabases(richHtml(), 'html'),
+        // Live blocks first: a database inside one is then written out too.
+        content: await inlineDatabases(await inlineBlockEmbeds(content(), 'markdown'), 'markdown'),
+        richHtml: await inlineDatabases(await inlineBlockEmbeds(richHtml(), 'html'), 'html'),
         format: format === 'pdf' ? 'html' : (format satisfies DocumentExportFormat),
         documentId,
         baseUrl: window.location.origin,

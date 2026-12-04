@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Blocks,
   Calendar,
   ChartColumn,
   LayoutGrid,
@@ -35,6 +36,7 @@ export type DocumentInsertDialog =
   | 'linkPage'
   | 'insertPage'
   | 'template'
+  | 'liveBlock'
   | 'database'
   | `database-${(typeof DATABASE_VIEWS)[number][1]}`;
 
@@ -43,6 +45,7 @@ type Name =
   | 'linkPage'
   | 'insertPage'
   | 'template'
+  | 'liveBlock'
   | 'database'
   | (typeof DATABASE_VIEWS)[number][0]
   | 'inlineMath'
@@ -144,6 +147,7 @@ export function documentSlashItems(
           item('linkPage', FileSymlink, dialog('linkPage'), 'page'),
           item('insertPage', FileInput, dialog('insertPage')),
           item('template', LayoutTemplate, dialog('template'), 'template'),
+          item('liveBlock', Blocks, dialog('liveBlock'), 'live'),
           ...(databases
             ? [
                 item('database', Table2, dialog('database'), 'db'),

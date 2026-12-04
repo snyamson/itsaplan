@@ -23,6 +23,7 @@ export const DOCUMENT_BLOCK_TYPES = [
   'audio',
   'tabs',
   'database',
+  'blockEmbed',
 ];
 
 export const isBlockId = (value: unknown): value is string =>

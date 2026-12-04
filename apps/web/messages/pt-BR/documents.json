@@ -245,7 +245,8 @@
     "databaseChart": "Banco de dados: gráfico",
     "graphviz": "Diagrama Graphviz",
     "abc": "Partitura (ABC)",
-    "template": "Inserir modelo"
+    "template": "Inserir modelo",
+    "liveBlock": "Bloco ao vivo"
   },
   "blocks": {
     "actions": "Block actions",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Adicionar tag…",
   "templateAdd": "Usar como modelo",
   "templateRemove": "Deixar de usar como modelo",
-  "noTemplates": "Ainda não há modelos. Abra uma página e escolha \"Usar como modelo\" no menu dela."
+  "noTemplates": "Ainda não há modelos. Abra uma página e escolha \"Usar como modelo\" no menu dela.",
+  "liveBlock": {
+    "unavailable": "Este bloco é privado ou não existe mais.",
+    "nested": "Um bloco ao vivo dentro de outro não é mostrado.",
+    "loading": "Carregando…",
+    "choose": "Escolha um bloco",
+    "search": "Buscar blocos…",
+    "noBlocks": "Esta página não tem blocos para mostrar."
+  }
 }

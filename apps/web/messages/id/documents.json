@@ -245,7 +245,8 @@
     "databaseChart": "Basis data: grafik",
     "graphviz": "Diagram Graphviz",
     "abc": "Partitur (ABC)",
-    "template": "Sisipkan templat"
+    "template": "Sisipkan templat",
+    "liveBlock": "Blok langsung"
   },
   "blocks": {
     "actions": "Block actions",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Tambah tag…",
   "templateAdd": "Jadikan templat",
   "templateRemove": "Berhenti jadikan templat",
-  "noTemplates": "Belum ada templat. Buka halaman lalu pilih \"Jadikan templat\" di menunya."
+  "noTemplates": "Belum ada templat. Buka halaman lalu pilih \"Jadikan templat\" di menunya.",
+  "liveBlock": {
+    "unavailable": "Blok ini privat atau sudah tidak ada.",
+    "nested": "Blok langsung di dalam blok langsung tidak ditampilkan.",
+    "loading": "Memuat…",
+    "choose": "Pilih blok",
+    "search": "Cari blok…",
+    "noBlocks": "Halaman ini tidak punya blok untuk ditampilkan."
+  }
 }

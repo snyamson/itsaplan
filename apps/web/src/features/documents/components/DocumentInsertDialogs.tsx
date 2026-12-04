@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
@@ -6,6 +7,7 @@ import { DatabasePickerDialog, useCreateDatabaseView, type ViewType } from '@/cl
 import { documentPath } from '@/utils/paths';
 import { documentIsTemplate } from '../utils/documentMetadata';
 import type { DocumentInsertDialog } from '../utils/documentSlashItems';
+import DocumentEmbedBlockDialog from './DocumentEmbedBlockDialog';
 import DocumentEmojiDialog from './DocumentEmojiDialog';
 import DocumentPickerDialog from './DocumentPickerDialog';
 
@@ -24,6 +26,8 @@ export default function DocumentInsertDialogs({
 }) {
   const t = useTranslations('documents');
   const createView = useCreateDatabaseView(projectKey ?? '');
+  // A live block takes two steps: the page, then the block in it.
+  const [liveSource, setLiveSource] = useState<number | null>(null);
   if (!dialog) return null;
 
   if (dialog === 'emoji')
@@ -68,6 +72,30 @@ export default function DocumentInsertDialogs({
     );
   }
 
+  if (dialog === 'liveBlock' && liveSource !== null) {
+    const close = () => {
+      setLiveSource(null);
+      onClose();
+    };
+    return (
+      <DocumentEmbedBlockDialog
+        projectKey={projectKey}
+        documentId={liveSource}
+        onClose={close}
+        onPick={(blockId) => {
+          close();
+          if (!editor.isEditable) return;
+          const attrs = { sourceDocumentId: liveSource, sourceBlockId: blockId };
+          editor
+            .chain()
+            .focus()
+            .insertContent([{ type: 'blockEmbed', attrs }, { type: 'paragraph' }])
+            .run();
+        }}
+      />
+    );
+  }
+
   const linkPage = (page: ProjectDocumentSummary) => {
     if (!editor.isEditable) return;
     const text = page.title.trim() || t('untitled');
@@ -102,10 +130,11 @@ export default function DocumentInsertDialogs({
     <DocumentPickerDialog
       projectKey={projectKey}
       excludeIds={new Set(documentId ? [documentId] : [])}
-      title={t(`toolbar.${dialog as 'linkPage' | 'insertPage' | 'template'}`)}
+      title={t(`toolbar.${dialog as 'linkPage' | 'insertPage' | 'template' | 'liveBlock'}`)}
       emptyText={dialog === 'template' ? t('noTemplates') : undefined}
       include={dialog === 'template' ? (page) => documentIsTemplate(page.metadata) : undefined}
       onPick={(page) => {
+        if (dialog === 'liveBlock') return setLiveSource(page.id);
         onClose();
         if (dialog === 'linkPage') linkPage(page);
         else void insertPage(page);

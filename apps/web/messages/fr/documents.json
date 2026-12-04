@@ -245,7 +245,8 @@
     "databaseChart": "Base de données : graphique",
     "graphviz": "Diagramme Graphviz",
     "abc": "Partition (ABC)",
-    "template": "Insérer un modèle"
+    "template": "Insérer un modèle",
+    "liveBlock": "Bloc en direct"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Ajouter une étiquette…",
   "templateAdd": "Utiliser comme modèle",
   "templateRemove": "Ne plus utiliser comme modèle",
-  "noTemplates": "Aucun modèle pour le moment. Ouvrez une page et choisissez « Utiliser comme modèle » dans son menu."
+  "noTemplates": "Aucun modèle pour le moment. Ouvrez une page et choisissez « Utiliser comme modèle » dans son menu.",
+  "liveBlock": {
+    "unavailable": "Ce bloc est privé ou n’existe plus.",
+    "nested": "Un bloc en direct placé dans un autre n’est pas affiché.",
+    "loading": "Chargement…",
+    "choose": "Choisir un bloc",
+    "search": "Rechercher des blocs…",
+    "noBlocks": "Cette page n’a aucun bloc à afficher."
+  }
 }

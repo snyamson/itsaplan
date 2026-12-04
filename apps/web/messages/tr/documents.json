@@ -245,7 +245,8 @@
     "databaseChart": "Veritabanı grafiği",
     "graphviz": "Graphviz diyagramı",
     "abc": "Nota (ABC)",
-    "template": "Şablon ekle"
+    "template": "Şablon ekle",
+    "liveBlock": "Canlı blok"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "Etiket ekle…",
   "templateAdd": "Şablon olarak kullan",
   "templateRemove": "Şablon olarak kullanmayı bırak",
-  "noTemplates": "Henüz şablon yok. Bir sayfa açıp menüsünden \"Şablon olarak kullan\"ı seçin."
+  "noTemplates": "Henüz şablon yok. Bir sayfa açıp menüsünden \"Şablon olarak kullan\"ı seçin.",
+  "liveBlock": {
+    "unavailable": "Bu blok gizli veya artık yok.",
+    "nested": "Canlı blok içindeki canlı blok gösterilmez.",
+    "loading": "Yükleniyor…",
+    "choose": "Blok seçin",
+    "search": "Blok ara…",
+    "noBlocks": "Bu sayfada gösterilecek blok yok."
+  }
 }

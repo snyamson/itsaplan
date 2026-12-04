@@ -844,6 +844,7 @@ const DOCUMENT_NODE_TYPES = new Set([
   'tabs',
   'tab',
   'database',
+  'blockEmbed',
 ]);
 const DOCUMENT_MARK_TYPES = new Set([
   'superscript',
@@ -1024,6 +1025,16 @@ function assertDocumentNodeAttributes(node: Record<string, unknown>): void {
         )
       ) {
         throw new HttpError(400, 'A database block must name a database.');
+      }
+      return;
+    case 'blockEmbed':
+      assertAllowedAttributes(attrs, ['sourceDocumentId', 'sourceBlockId'], 'A live block');
+      if (
+        (attrs.sourceDocumentId != null &&
+          (!Number.isInteger(attrs.sourceDocumentId) || Number(attrs.sourceDocumentId) < 1)) ||
+        (attrs.sourceBlockId != null && !isBlockId(attrs.sourceBlockId))
+      ) {
+        throw new HttpError(400, 'A live block must name a page and a block.');
       }
       return;
     case 'tab':

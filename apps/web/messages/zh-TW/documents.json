@@ -245,7 +245,8 @@
     "databaseChart": "資料庫圖表",
     "graphviz": "Graphviz 圖",
     "abc": "樂譜 (ABC)",
-    "template": "插入範本"
+    "template": "插入範本",
+    "liveBlock": "即時區塊"
   },
   "recentAndFavorites": "最近與我的最愛",
   "searching": "正在搜尋文件…",
@@ -525,5 +526,13 @@
   "tagPlaceholder": "新增標籤…",
   "templateAdd": "用作範本",
   "templateRemove": "取消用作範本",
-  "noTemplates": "還沒有範本。開啟一個頁面，在其選單中選擇「用作範本」。"
+  "noTemplates": "還沒有範本。開啟一個頁面，在其選單中選擇「用作範本」。",
+  "liveBlock": {
+    "unavailable": "此區塊為私人或已不存在。",
+    "nested": "即時區塊內的即時區塊不會顯示。",
+    "loading": "載入中…",
+    "choose": "選擇區塊",
+    "search": "搜尋區塊…",
+    "noBlocks": "此頁面沒有可顯示的區塊。"
+  }
 }
