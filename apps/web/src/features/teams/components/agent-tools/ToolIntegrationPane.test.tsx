@@ -40,10 +40,11 @@ function markup(meta: IntegrationMeta) {
   );
 }
 
-it('shows the tools of an integration of another edition with the way to it, and no selection', () => {
+it('shows the tools of an integration of another edition with no upgrade offer and no selection', () => {
   const html = markup(exa);
   assert.match(html, /Exa is available in Cloud and Pro/);
-  assert.match(html, /utm_campaign=agent-tools/);
+  // This build offers no upgrade.
+  assert.doesNotMatch(html, /utm_campaign/);
   assert.match(html, /Search/);
   assert.doesNotMatch(html, /role="checkbox"/);
   assert.doesNotMatch(html, /No Exa credential yet/);
