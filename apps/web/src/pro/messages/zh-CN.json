@@ -89,7 +89,59 @@
         "checkbox": "复选框",
         "url": "链接",
         "member": "成员"
-      }
+      },
+      "allRows": "表格",
+      "addView": "添加视图",
+      "viewName": "视图名称",
+      "viewSettings": "视图设置",
+      "deleteView": "删除视图",
+      "viewTypes": {
+        "table": "筛选表格",
+        "list": "列表",
+        "cards": "卡片",
+        "kanban": "看板",
+        "calendar": "日历",
+        "chart": "图表"
+      },
+      "filter": "筛选",
+      "addFilter": "添加筛选",
+      "sort": "排序",
+      "addSort": "添加排序",
+      "ascending": "升序",
+      "descending": "降序",
+      "column": "列",
+      "condition": "条件",
+      "value": "值",
+      "remove": "移除",
+      "ops": {
+        "contains": "包含",
+        "is": "等于",
+        "is_not": "不等于",
+        "gt": "大于",
+        "lt": "小于",
+        "empty": "为空",
+        "not_empty": "不为空"
+      },
+      "groupBy": "分组依据",
+      "dateColumn": "日期列",
+      "sumOf": "求和",
+      "countRows": "统计行数",
+      "chartType": "图表",
+      "charts": {
+        "bar": "柱状图",
+        "line": "折线图",
+        "pie": "饼图"
+      },
+      "noValue": "无值",
+      "needsColumn": "请在视图设置中选择一列。",
+      "withoutDate": "没有日期的行：{count}",
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "status": "状态",
+      "date": "日期",
+      "todo": "待办",
+      "doing": "进行中",
+      "done": "已完成"
     }
   }
 }

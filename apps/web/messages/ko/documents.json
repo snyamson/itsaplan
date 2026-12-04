@@ -237,7 +237,12 @@
     "tab": "탭",
     "addTab": "탭 추가",
     "tabName": "탭 이름",
-    "database": "데이터베이스"
+    "database": "데이터베이스",
+    "databaseList": "데이터베이스 목록",
+    "databaseCards": "데이터베이스 카드",
+    "databaseKanban": "데이터베이스 칸반",
+    "databaseCalendar": "데이터베이스 캘린더",
+    "databaseChart": "데이터베이스 차트"
   },
   "recentAndFavorites": "최근 항목 및 즐겨찾기",
   "searching": "문서 검색 중…",

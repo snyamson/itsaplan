@@ -1,5 +1,10 @@
 import {
   AudioLines,
+  Calendar,
+  ChartColumn,
+  LayoutGrid,
+  List,
+  SquareKanban,
   FileInput,
   FileSymlink,
   Keyboard,
@@ -14,10 +19,27 @@ import {
 } from 'lucide-react';
 import type { SlashItem } from '@/lib/tiptap-slash-command';
 
-export type DocumentInsertDialog = 'emoji' | 'linkPage' | 'insertPage' | 'database';
+const DATABASE_VIEWS = [
+  ['databaseList', 'list', List, 'list'],
+  ['databaseCards', 'cards', LayoutGrid, 'card'],
+  ['databaseKanban', 'kanban', SquareKanban, 'kanban'],
+  ['databaseCalendar', 'calendar', Calendar, 'calendar'],
+  ['databaseChart', 'chart', ChartColumn, 'chart'],
+] as const;
+
+export type DocumentInsertDialog =
+  | 'emoji'
+  | 'linkPage'
+  | 'insertPage'
+  | 'database'
+  | `database-${(typeof DATABASE_VIEWS)[number][1]}`;
 
 type Name =
-  | DocumentInsertDialog
+  | 'emoji'
+  | 'linkPage'
+  | 'insertPage'
+  | 'database'
+  | (typeof DATABASE_VIEWS)[number][0]
   | 'inlineMath'
   | 'mindmap'
   | 'superscript'
@@ -112,7 +134,14 @@ export function documentSlashItems(
       ? [
           item('linkPage', FileSymlink, dialog('linkPage'), 'page'),
           item('insertPage', FileInput, dialog('insertPage'), 'template'),
-          ...(databases ? [item('database', Table2, dialog('database'), 'db')] : []),
+          ...(databases
+            ? [
+                item('database', Table2, dialog('database'), 'db'),
+                ...DATABASE_VIEWS.map(([name, view, icon, keyword]) =>
+                  item(name, icon, dialog(`database-${view}`), keyword),
+                ),
+              ]
+            : []),
         ]
       : []),
   ];

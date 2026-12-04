@@ -1,5 +1,6 @@
 import { formatValue } from './formatValue';
 import type { SharedDatabase } from './types';
+import { applyView } from './viewData';
 
 const BLOCK = /<div\b[^>]*\bdata-type="database"[^>]*>\s*<\/div>/g;
 export const UNAVAILABLE = 'This database is private or no longer exists.';
@@ -46,9 +47,17 @@ export async function inlineDatabases({
   let result = content;
   for (const [block] of blocks) {
     const id = Number(/data-database-id="(\d+)"/.exec(block)?.[1]);
+    const viewId = Number(/data-view-id="(\d+)"/.exec(block)?.[1]);
     const database = id ? await load(id) : null;
+    const view = database?.views?.find((found) => found.id === viewId);
     const written = database
-      ? table(database, format, members)
+      ? table(
+          view
+            ? { ...database, rows: applyView(database.rows, database.fields, view.config, members) }
+            : database,
+          format,
+          members,
+        )
       : format === 'html'
         ? `<p>${UNAVAILABLE}</p>`
         : UNAVAILABLE;

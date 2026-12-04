@@ -237,7 +237,12 @@
     "tab": "تبويب",
     "addTab": "إضافة تبويب",
     "tabName": "اسم التبويب",
-    "database": "قاعدة بيانات"
+    "database": "قاعدة بيانات",
+    "databaseList": "قاعدة بيانات: قائمة",
+    "databaseCards": "قاعدة بيانات: بطاقات",
+    "databaseKanban": "قاعدة بيانات: كانبان",
+    "databaseCalendar": "قاعدة بيانات: تقويم",
+    "databaseChart": "قاعدة بيانات: مخطط"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

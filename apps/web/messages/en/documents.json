@@ -237,7 +237,12 @@
     "tab": "Tab",
     "addTab": "Add tab",
     "tabName": "Tab name",
-    "database": "Database"
+    "database": "Database",
+    "databaseList": "Database list",
+    "databaseCards": "Database cards",
+    "databaseKanban": "Database Kanban",
+    "databaseCalendar": "Database calendar",
+    "databaseChart": "Database chart"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

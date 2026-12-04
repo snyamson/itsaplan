@@ -31,5 +31,7 @@ export {
   createDatabaseFromTable,
   databasesEnabled,
   tableToDatabase,
+  useCreateDatabaseView,
   useInlineDatabases,
+  type ViewType,
 } from './databases';

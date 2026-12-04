@@ -9,10 +9,14 @@ import SharedDatabaseBlock from './SharedDatabaseBlock';
 
 export default function DatabaseBlock({
   databaseId,
+  viewId,
   editable,
+  onViewChange,
 }: {
   databaseId: number | null;
+  viewId: number | null;
   editable: boolean;
+  onViewChange: (viewId: number | null) => void;
 }) {
   const t = useTranslations('pro.databases');
   const { projectKey, documentId, shareToken } = useContext(DatabaseContext);
@@ -20,7 +24,12 @@ export default function DatabaseBlock({
   if (databaseId && documentId) {
     if (shareToken) {
       return (
-        <SharedDatabaseBlock token={shareToken} documentId={documentId} databaseId={databaseId} />
+        <SharedDatabaseBlock
+          token={shareToken}
+          documentId={documentId}
+          databaseId={databaseId}
+          viewId={viewId}
+        />
       );
     }
     if (projectKey) {
@@ -29,7 +38,9 @@ export default function DatabaseBlock({
           projectKey={projectKey}
           documentId={documentId}
           databaseId={databaseId}
+          viewId={viewId}
           editable={editable}
+          onViewChange={onViewChange}
         />
       );
     }

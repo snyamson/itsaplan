@@ -26,7 +26,34 @@ export type DatabaseSummary = {
   homeDocumentId: number | null;
   isPrivate: boolean;
 };
-export type Database = DatabaseSummary & { fields: Field[]; rows: Row[]; canEdit: boolean };
-export type SharedDatabase = { name: string; fields: Field[]; rows: Row[] };
+export const VIEW_TYPES = ['table', 'list', 'cards', 'kanban', 'calendar', 'chart'] as const;
+export type ViewType = (typeof VIEW_TYPES)[number];
+export const FILTER_OPS = ['contains', 'is', 'is_not', 'gt', 'lt', 'empty', 'not_empty'] as const;
+export type FilterOp = (typeof FILTER_OPS)[number];
+export type Filter = { fieldId: number; op: FilterOp; value?: string };
+export type Sort = { fieldId: number; direction: 'asc' | 'desc' };
+export type ViewConfig = {
+  filters?: Filter[];
+  sorts?: Sort[];
+  groupFieldId?: number;
+  dateFieldId?: number;
+  valueFieldId?: number;
+  chart?: 'bar' | 'line' | 'pie';
+};
+export type View = {
+  id: number;
+  name: string;
+  type: ViewType;
+  config: ViewConfig;
+  position: number;
+};
+
+export type Database = DatabaseSummary & {
+  fields: Field[];
+  rows: Row[];
+  views: View[];
+  canEdit: boolean;
+};
+export type SharedDatabase = { name: string; fields: Field[]; rows: Row[]; views?: View[] };
 
 export const PAGE_SIZE = 100;

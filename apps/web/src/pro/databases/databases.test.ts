@@ -59,6 +59,31 @@ describe('inlineDatabases', () => {
     assert.equal(out, '| text |\n| --- |\n| a\\|b <img onerror=x> |');
   });
 
+  it('writes only the rows of the view the page shows', async () => {
+    const out = await inlineDatabases({
+      content: '<div data-type="database" data-database-id="7" data-view-id="3"></div>',
+      format: 'markdown',
+      load: async () => ({
+        ...database,
+        rows: [
+          { id: 1, position: 1, values: { '1': 'Beyin' } },
+          { id: 2, position: 2, values: { '1': 'Eikwe' } },
+        ],
+        views: [
+          {
+            id: 3,
+            name: 'v',
+            type: 'list' as const,
+            position: 1,
+            config: { filters: [{ fieldId: 1, op: 'contains' as const, value: 'ei' }] },
+          },
+        ],
+      }),
+      members,
+    });
+    assert.equal(out, '| text |\n| --- |\n| Eikwe |');
+  });
+
   it('escapes HTML cells and says when a database cannot be read', async () => {
     const out = await inlineDatabases({
       content: block,

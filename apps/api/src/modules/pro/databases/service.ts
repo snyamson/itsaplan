@@ -9,6 +9,7 @@ import {
   requireHomePage,
   type DatabaseRecord,
 } from './access';
+import { listViews } from './views';
 
 // Private when only some of the project may open it: its home page is private, or it has none.
 const isPrivate = sql<boolean>`coalesce(${projectDocument.isPrivate}, true)`;
@@ -55,7 +56,7 @@ async function readDatabase(record: DatabaseRecord, canEdit: boolean) {
     .from(docDatabaseRow)
     .where(eq(docDatabaseRow.databaseId, record.id))
     .orderBy(asc(docDatabaseRow.position), asc(docDatabaseRow.id));
-  return { ...summary!, fields, rows, canEdit };
+  return { ...summary!, fields, rows, views: await listViews(record.id), canEdit };
 }
 
 export async function getDatabase(

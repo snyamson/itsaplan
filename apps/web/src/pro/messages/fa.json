@@ -89,7 +89,59 @@
         "checkbox": "کادر انتخاب",
         "url": "پیوند",
         "member": "عضو"
-      }
+      },
+      "allRows": "جدول",
+      "addView": "افزودن نما",
+      "viewName": "نام نما",
+      "viewSettings": "تنظیمات نما",
+      "deleteView": "حذف نما",
+      "viewTypes": {
+        "table": "جدول فیلترشده",
+        "list": "فهرست",
+        "cards": "کارت‌ها",
+        "kanban": "کانبان",
+        "calendar": "تقویم",
+        "chart": "نمودار"
+      },
+      "filter": "فیلتر",
+      "addFilter": "افزودن فیلتر",
+      "sort": "مرتب‌سازی",
+      "addSort": "افزودن مرتب‌سازی",
+      "ascending": "صعودی",
+      "descending": "نزولی",
+      "column": "ستون",
+      "condition": "شرط",
+      "value": "مقدار",
+      "remove": "حذف",
+      "ops": {
+        "contains": "شامل",
+        "is": "برابر است با",
+        "is_not": "برابر نیست با",
+        "gt": "بیشتر از",
+        "lt": "کمتر از",
+        "empty": "خالی است",
+        "not_empty": "خالی نیست"
+      },
+      "groupBy": "گروه‌بندی بر اساس",
+      "dateColumn": "ستون تاریخ",
+      "sumOf": "جمع",
+      "countRows": "شمارش ردیف‌ها",
+      "chartType": "نمودار",
+      "charts": {
+        "bar": "میله‌ای",
+        "line": "خطی",
+        "pie": "دایره‌ای"
+      },
+      "noValue": "بدون مقدار",
+      "needsColumn": "در تنظیمات این نما یک ستون انتخاب کنید.",
+      "withoutDate": "ردیف‌های بدون تاریخ: {count}",
+      "previousMonth": "ماه قبل",
+      "nextMonth": "ماه بعد",
+      "status": "وضعیت",
+      "date": "تاریخ",
+      "todo": "برای انجام",
+      "doing": "در حال انجام",
+      "done": "انجام‌شده"
     }
   }
 }

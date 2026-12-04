@@ -237,7 +237,12 @@
     "tab": "Aba",
     "addTab": "Adicionar aba",
     "tabName": "Nome da aba",
-    "database": "Banco de dados"
+    "database": "Banco de dados",
+    "databaseList": "Banco de dados: lista",
+    "databaseCards": "Banco de dados: cartões",
+    "databaseKanban": "Banco de dados: Kanban",
+    "databaseCalendar": "Banco de dados: calendário",
+    "databaseChart": "Banco de dados: gráfico"
   },
   "blocks": {
     "actions": "Block actions",

@@ -89,7 +89,59 @@
         "checkbox": "Case à cocher",
         "url": "Lien",
         "member": "Membre"
-      }
+      },
+      "allRows": "Tableau",
+      "addView": "Ajouter une vue",
+      "viewName": "Nom de la vue",
+      "viewSettings": "Réglages de la vue",
+      "deleteView": "Supprimer la vue",
+      "viewTypes": {
+        "table": "Tableau filtré",
+        "list": "Liste",
+        "cards": "Cartes",
+        "kanban": "Kanban",
+        "calendar": "Calendrier",
+        "chart": "Graphique"
+      },
+      "filter": "Filtrer",
+      "addFilter": "Ajouter un filtre",
+      "sort": "Trier",
+      "addSort": "Ajouter un tri",
+      "ascending": "Croissant",
+      "descending": "Décroissant",
+      "column": "Colonne",
+      "condition": "Condition",
+      "value": "Valeur",
+      "remove": "Retirer",
+      "ops": {
+        "contains": "contient",
+        "is": "est",
+        "is_not": "n’est pas",
+        "gt": "est supérieur à",
+        "lt": "est inférieur à",
+        "empty": "est vide",
+        "not_empty": "n’est pas vide"
+      },
+      "groupBy": "Grouper par",
+      "dateColumn": "Colonne de date",
+      "sumOf": "Additionner",
+      "countRows": "Compter les lignes",
+      "chartType": "Graphique",
+      "charts": {
+        "bar": "Barres",
+        "line": "Courbe",
+        "pie": "Secteurs"
+      },
+      "noValue": "Sans valeur",
+      "needsColumn": "Choisissez une colonne pour cette vue dans ses réglages.",
+      "withoutDate": "Lignes sans date : {count}",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "status": "Statut",
+      "date": "Date",
+      "todo": "À faire",
+      "doing": "En cours",
+      "done": "Terminé"
     }
   }
 }

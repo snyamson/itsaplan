@@ -237,7 +237,12 @@
     "tab": "分頁",
     "addTab": "新增分頁",
     "tabName": "分頁名稱",
-    "database": "資料庫"
+    "database": "資料庫",
+    "databaseList": "資料庫清單",
+    "databaseCards": "資料庫卡片",
+    "databaseKanban": "資料庫看板",
+    "databaseCalendar": "資料庫行事曆",
+    "databaseChart": "資料庫圖表"
   },
   "recentAndFavorites": "最近與我的最愛",
   "searching": "正在搜尋文件…",

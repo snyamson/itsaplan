@@ -237,7 +237,12 @@
     "tab": "Pestaña",
     "addTab": "Añadir pestaña",
     "tabName": "Nombre de la pestaña",
-    "database": "Base de datos"
+    "database": "Base de datos",
+    "databaseList": "Base de datos: lista",
+    "databaseCards": "Base de datos: tarjetas",
+    "databaseKanban": "Base de datos: Kanban",
+    "databaseCalendar": "Base de datos: calendario",
+    "databaseChart": "Base de datos: gráfico"
   },
   "recentAndFavorites": "Recientes y favoritos",
   "searching": "Buscando documentos…",

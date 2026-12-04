@@ -39,6 +39,27 @@ async function setup() {
 describe('docs database public sharing', () => {
   beforeEach(resetDb);
 
+  it('sends the views, with a member filter holding the name and no id', async () => {
+    const { owner, project, link, shares, databaseId, publicRead } = await setup();
+    const route = project.databases({ databaseId });
+    const member = (await route.get()).data!.fields.at(-1)!;
+    await route.views.post({
+      name: 'Mine',
+      type: 'list',
+      config: { filters: [{ fieldId: member.id, op: 'is', value: owner.userId }] },
+    });
+    const token = await link();
+    expect((await publicRead(token)).data!.views).toEqual([]);
+    await shares({ databaseId }).put({ shared: true });
+
+    const read = await publicRead(token);
+
+    expect(read.data!.views).toMatchObject([
+      { name: 'Mine', config: { filters: [{ op: 'is', value: 'Ama Owner' }] } },
+    ]);
+    expect(JSON.stringify(read.data)).not.toContain(owner.userId);
+  });
+
   it('shows no rows until switched on', async () => {
     const { link, publicRead } = await setup();
     const token = await link();

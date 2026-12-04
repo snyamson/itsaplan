@@ -237,7 +237,12 @@
     "tab": "Sekme",
     "addTab": "Sekme ekle",
     "tabName": "Sekme adı",
-    "database": "Veritabanı"
+    "database": "Veritabanı",
+    "databaseList": "Veritabanı listesi",
+    "databaseCards": "Veritabanı kartları",
+    "databaseKanban": "Veritabanı Kanban",
+    "databaseCalendar": "Veritabanı takvimi",
+    "databaseChart": "Veritabanı grafiği"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",

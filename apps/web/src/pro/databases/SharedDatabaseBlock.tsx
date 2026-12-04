@@ -2,17 +2,19 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 import DatabasePlaceholder from './DatabasePlaceholder';
-import DatabaseTable from './DatabaseTable';
+import DatabaseViews from './DatabaseViews';
 import { useSharedDatabase } from './databases.service';
 
 export default function SharedDatabaseBlock({
   token,
   documentId,
   databaseId,
+  viewId,
 }: {
   token: string;
   documentId: number;
   databaseId: number;
+  viewId: number | null;
 }) {
   const database = useSharedDatabase(token, documentId, databaseId);
   if (database.isLoading) return <Skeleton className="h-24 w-full" />;
@@ -24,7 +26,12 @@ export default function SharedDatabaseBlock({
         {database.data.name}
       </p>
       {database.data.fields.length > 0 && (
-        <DatabaseTable fields={database.data.fields} rows={database.data.rows} members={null} />
+        <DatabaseViews
+          fields={database.data.fields}
+          rows={database.data.rows}
+          view={database.data.views?.find((view) => view.id === viewId)}
+          members={null}
+        />
       )}
     </div>
   );

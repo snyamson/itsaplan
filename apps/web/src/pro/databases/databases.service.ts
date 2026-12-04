@@ -11,6 +11,9 @@ import type {
   Row,
   SharedDatabase,
   Value,
+  View,
+  ViewConfig,
+  ViewType,
 } from './types';
 
 const base = (projectKey: string) => `/projects/${encodeURIComponent(projectKey)}`;
@@ -44,6 +47,18 @@ export function useDatabase(projectKey: string, id: number) {
   });
 }
 
+export const addDatabaseView = (
+  projectKey: string,
+  id: number,
+  input: { name: string; type: ViewType; config?: ViewConfig },
+) => send<View>(`${databasePath(projectKey, id)}/views`, 'POST', input);
+
+export const addDatabaseField = (
+  projectKey: string,
+  id: number,
+  input: { name: string; type: FieldType; options?: { name: string }[] },
+) => send<Database>(`${databasePath(projectKey, id)}/fields`, 'POST', input);
+
 export function useDatabaseList(projectKey: string) {
   return useQuery({
     queryKey: databaseKeys.list(projectKey),
@@ -69,7 +84,9 @@ export type DatabaseChange =
   | { kind: 'removeField'; fieldId: number }
   | { kind: 'addRow' }
   | { kind: 'cell'; rowId: number; fieldId: number; value: Value | null }
-  | { kind: 'removeRow'; rowId: number };
+  | { kind: 'removeRow'; rowId: number }
+  | { kind: 'view'; viewId: number; name?: string; config?: ViewConfig }
+  | { kind: 'removeView'; viewId: number };
 
 function apply(path: string, change: DatabaseChange): Promise<unknown> {
   switch (change.kind) {
@@ -96,6 +113,13 @@ function apply(path: string, change: DatabaseChange): Promise<unknown> {
       });
     case 'removeRow':
       return send(`${path}/rows/${change.rowId}`, 'DELETE');
+    case 'view':
+      return send(`${path}/views/${change.viewId}`, 'PATCH', {
+        name: change.name,
+        config: change.config,
+      });
+    case 'removeView':
+      return send(`${path}/views/${change.viewId}`, 'DELETE');
   }
 }
 

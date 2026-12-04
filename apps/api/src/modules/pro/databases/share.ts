@@ -11,6 +11,7 @@ import { getSharedDocument } from '#modules/share/service';
 import { HttpError } from '#shared/lib';
 import { requireDatabase, requireHomePage } from './access';
 import { documentShowsDatabase } from './usage';
+import { listViews, type ViewConfig } from './views';
 
 // The token of the public link that reaches a page: its own, or an ancestor's that takes its
 // subpages. Null when no live link reaches it.
@@ -90,7 +91,7 @@ export async function getSharedDatabase(token: string, documentId: number, datab
     .where(
       and(eq(docDatabaseShare.documentId, documentId), eq(docDatabaseShare.databaseId, databaseId)),
     );
-  if (share?.token !== token) return { name: record.name, fields: [], rows: [] };
+  if (share?.token !== token) return { name: record.name, fields: [], rows: [], views: [] };
   const fields = await db
     .select({
       id: docDatabaseField.id,
@@ -111,13 +112,15 @@ export async function getSharedDatabase(token: string, documentId: number, datab
     .from(docDatabaseRow)
     .where(eq(docDatabaseRow.databaseId, databaseId))
     .orderBy(asc(docDatabaseRow.position), asc(docDatabaseRow.id));
-  await nameMembers(fields, rows);
-  return { name: record.name, fields, rows };
+  const views = await listViews(databaseId);
+  await nameMembers(fields, rows, views);
+  return { name: record.name, fields, rows, views };
 }
 
 async function nameMembers(
   fields: { id: number; type: string }[],
   rows: { values: Record<string, unknown> }[],
+  views: { config: Record<string, unknown> }[],
 ) {
   const keys = fields.filter((field) => field.type === 'member').map((field) => String(field.id));
   const ids = [...new Set(rows.flatMap((row) => keys.map((key) => row.values[key])))].filter(
@@ -129,6 +132,19 @@ async function nameMembers(
     .from(user)
     .where(inArray(user.id, ids));
   const names = new Map(people.map((person) => [person.id, person.name]));
+  // A filter on a member column must match the names the rows now carry, and carry no id.
+  for (const view of views) {
+    const filters = (view.config as ViewConfig).filters;
+    if (!filters) continue;
+    view.config = {
+      ...view.config,
+      filters: filters.map((filter) =>
+        keys.includes(String(filter.fieldId)) && filter.value
+          ? { ...filter, value: names.get(filter.value) ?? '' }
+          : filter,
+      ),
+    };
+  }
   for (const row of rows) {
     for (const key of keys) {
       if (row.values[key] !== undefined) {

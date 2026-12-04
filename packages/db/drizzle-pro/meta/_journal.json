@@ -29,6 +29,20 @@
       "when": 1796365601142,
       "tag": "0003_database_rev",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796375269833,
+      "tag": "0004_database_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796375270912,
+      "tag": "0005_database_view_rev",
+      "breakpoints": true
     }
   ]
 }

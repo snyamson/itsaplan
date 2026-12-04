@@ -30,7 +30,54 @@ const summary = {
 
 export const DatabaseSummaryListResponse = t.Array(t.Object(summary));
 
+const fieldRef = t.Integer();
+const viewConfig = t.Object(
+  {
+    filters: t.Optional(
+      t.Array(
+        t.Object({
+          fieldId: fieldRef,
+          op: t.UnionEnum(['contains', 'is', 'is_not', 'gt', 'lt', 'empty', 'not_empty']),
+          value: t.Optional(t.String({ maxLength: 200 })),
+        }),
+        { maxItems: 10 },
+      ),
+    ),
+    sorts: t.Optional(
+      t.Array(t.Object({ fieldId: fieldRef, direction: t.UnionEnum(['asc', 'desc']) }), {
+        maxItems: 5,
+      }),
+    ),
+    groupFieldId: t.Optional(fieldRef),
+    dateFieldId: t.Optional(fieldRef),
+    valueFieldId: t.Optional(fieldRef),
+    chart: t.Optional(t.UnionEnum(['bar', 'line', 'pie'])),
+  },
+  { additionalProperties: false },
+);
+const viewName = t.String({ minLength: 1, maxLength: 100 });
+const view = t.Object({
+  id: t.Integer(),
+  name: t.String(),
+  type: t.String(),
+  config: t.Record(t.String(), t.Any()),
+  position: t.Integer(),
+});
+
+export const viewParams = t.Object({ ...databaseParams.properties, viewId: t.Numeric() });
+export const createViewBody = t.Object({
+  name: viewName,
+  type: t.UnionEnum(['table', 'list', 'cards', 'kanban', 'calendar', 'chart']),
+  config: t.Optional(viewConfig),
+});
+export const updateViewBody = t.Object({
+  name: t.Optional(viewName),
+  config: t.Optional(viewConfig),
+});
+export const DatabaseViewResponse = view;
+
 export const DatabaseResponse = t.Object({
+  views: t.Array(view),
   ...summary,
   fields: t.Array(
     t.Object({
@@ -101,5 +148,6 @@ export const SharedDatabaseResponse = t.Object({
   name: t.String(),
   fields: DatabaseResponse.properties.fields,
   rows: DatabaseResponse.properties.rows,
+  views: DatabaseResponse.properties.views,
 });
 export const DatabaseUsageResponse = t.Object({ pages: t.Integer() });

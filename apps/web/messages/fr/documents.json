@@ -237,7 +237,12 @@
     "tab": "Onglet",
     "addTab": "Ajouter un onglet",
     "tabName": "Nom de l'onglet",
-    "database": "Base de données"
+    "database": "Base de données",
+    "databaseList": "Base de données : liste",
+    "databaseCards": "Base de données : cartes",
+    "databaseKanban": "Base de données : Kanban",
+    "databaseCalendar": "Base de données : calendrier",
+    "databaseChart": "Base de données : graphique"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

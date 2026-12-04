@@ -237,7 +237,12 @@
     "tab": "Вкладка",
     "addTab": "Добавить вкладку",
     "tabName": "Название вкладки",
-    "database": "База данных"
+    "database": "База данных",
+    "databaseList": "База данных: список",
+    "databaseCards": "База данных: карточки",
+    "databaseKanban": "База данных: канбан",
+    "databaseCalendar": "База данных: календарь",
+    "databaseChart": "База данных: диаграмма"
   },
   "recentAndFavorites": "Недавние и избранные",
   "searching": "Поиск документов…",

@@ -422,7 +422,7 @@ describe('DocumentMarkdownEditor schema attrs', () => {
       audio: ['blockId', 'src'],
       tabs: ['blockId'],
       tab: ['title'],
-      database: ['blockId', 'databaseId'],
+      database: ['blockId', 'databaseId', 'viewId'],
       details: ['blockId'],
       detailsSummary: [],
       detailsContent: [],

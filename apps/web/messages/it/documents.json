@@ -237,7 +237,12 @@
     "tab": "Scheda",
     "addTab": "Aggiungi scheda",
     "tabName": "Nome della scheda",
-    "database": "Database"
+    "database": "Database",
+    "databaseList": "Database: elenco",
+    "databaseCards": "Database: schede",
+    "databaseKanban": "Database: Kanban",
+    "databaseCalendar": "Database: calendario",
+    "databaseChart": "Database: grafico"
   },
   "recentAndFavorites": "Recenti e preferiti",
   "searching": "Ricerca nei documenti…",

@@ -8,11 +8,16 @@ import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { requireDatabase } from './access';
 import { getSharedDatabase, listDatabaseShares, setDatabaseShare } from './share';
 import { databasePageCount } from './usage';
+import { addView, deleteView, updateView } from './views';
 import {
   DatabaseResponse,
   DatabaseRowResponse,
   DatabaseSharesResponse,
   DatabaseUsageResponse,
+  DatabaseViewResponse,
+  createViewBody,
+  updateViewBody,
+  viewParams,
   SharedDatabaseResponse,
   databaseShareBody,
   documentDatabaseParams,
@@ -226,6 +231,52 @@ export const databaseRoutes = new Elysia({ name: 'databases', detail: { tags: ['
       params: rowParams,
       response: { ...commonErrors },
       detail: { summary: 'Delete a row' },
+    },
+  )
+
+  .post(
+    '/projects/:projectKey/databases/:databaseId/views',
+    async ({ project, params, body, user, set }) => {
+      const view = await addView(project.id, params.databaseId, requireUser(user).id, body);
+      set.status = 201;
+      return view;
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: databaseParams,
+      body: createViewBody,
+      response: { 201: DatabaseViewResponse, ...commonErrors },
+      detail: { summary: 'Add a view to a database' },
+    },
+  )
+
+  .patch(
+    '/projects/:projectKey/databases/:databaseId/views/:viewId',
+    ({ project, params, body, user }) =>
+      updateView(project.id, params.databaseId, params.viewId, requireUser(user).id, body),
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: viewParams,
+      body: updateViewBody,
+      response: { 200: DatabaseViewResponse, ...commonErrors },
+      detail: { summary: 'Rename a view or change its filters, sorting and columns' },
+    },
+  )
+
+  .delete(
+    '/projects/:projectKey/databases/:databaseId/views/:viewId',
+    async ({ project, params, user }) => {
+      await deleteView(project.id, params.databaseId, params.viewId, requireUser(user).id);
+      return noContent();
+    },
+    {
+      permission: ['documents', 'edit'],
+      feature: 'documents',
+      params: viewParams,
+      response: { ...commonErrors },
+      detail: { summary: 'Delete a view' },
     },
   )
 

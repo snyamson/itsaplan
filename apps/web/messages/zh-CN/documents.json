@@ -237,7 +237,12 @@
     "tab": "标签页",
     "addTab": "添加标签页",
     "tabName": "标签页名称",
-    "database": "数据库"
+    "database": "数据库",
+    "databaseList": "数据库列表",
+    "databaseCards": "数据库卡片",
+    "databaseKanban": "数据库看板",
+    "databaseCalendar": "数据库日历",
+    "databaseChart": "数据库图表"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

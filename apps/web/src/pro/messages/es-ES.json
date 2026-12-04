@@ -89,7 +89,59 @@
         "checkbox": "Casilla",
         "url": "Enlace",
         "member": "Miembro"
-      }
+      },
+      "allRows": "Tabla",
+      "addView": "Añadir vista",
+      "viewName": "Nombre de la vista",
+      "viewSettings": "Ajustes de la vista",
+      "deleteView": "Eliminar vista",
+      "viewTypes": {
+        "table": "Tabla filtrada",
+        "list": "Lista",
+        "cards": "Tarjetas",
+        "kanban": "Kanban",
+        "calendar": "Calendario",
+        "chart": "Gráfico"
+      },
+      "filter": "Filtrar",
+      "addFilter": "Añadir filtro",
+      "sort": "Ordenar",
+      "addSort": "Añadir orden",
+      "ascending": "Ascendente",
+      "descending": "Descendente",
+      "column": "Columna",
+      "condition": "Condición",
+      "value": "Valor",
+      "remove": "Quitar",
+      "ops": {
+        "contains": "contiene",
+        "is": "es",
+        "is_not": "no es",
+        "gt": "es mayor que",
+        "lt": "es menor que",
+        "empty": "está vacío",
+        "not_empty": "no está vacío"
+      },
+      "groupBy": "Agrupar por",
+      "dateColumn": "Columna de fecha",
+      "sumOf": "Sumar",
+      "countRows": "Contar filas",
+      "chartType": "Gráfico",
+      "charts": {
+        "bar": "Barras",
+        "line": "Líneas",
+        "pie": "Circular"
+      },
+      "noValue": "Sin valor",
+      "needsColumn": "Elige una columna para esta vista en sus ajustes.",
+      "withoutDate": "Filas sin fecha: {count}",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "status": "Estado",
+      "date": "Fecha",
+      "todo": "Por hacer",
+      "doing": "En curso",
+      "done": "Hecho"
     }
   }
 }

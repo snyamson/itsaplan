@@ -89,7 +89,59 @@
         "checkbox": "체크박스",
         "url": "링크",
         "member": "구성원"
-      }
+      },
+      "allRows": "표",
+      "addView": "보기 추가",
+      "viewName": "보기 이름",
+      "viewSettings": "보기 설정",
+      "deleteView": "보기 삭제",
+      "viewTypes": {
+        "table": "필터된 표",
+        "list": "목록",
+        "cards": "카드",
+        "kanban": "칸반",
+        "calendar": "캘린더",
+        "chart": "차트"
+      },
+      "filter": "필터",
+      "addFilter": "필터 추가",
+      "sort": "정렬",
+      "addSort": "정렬 추가",
+      "ascending": "오름차순",
+      "descending": "내림차순",
+      "column": "열",
+      "condition": "조건",
+      "value": "값",
+      "remove": "제거",
+      "ops": {
+        "contains": "포함",
+        "is": "같음",
+        "is_not": "같지 않음",
+        "gt": "초과",
+        "lt": "미만",
+        "empty": "비어 있음",
+        "not_empty": "비어 있지 않음"
+      },
+      "groupBy": "그룹 기준",
+      "dateColumn": "날짜 열",
+      "sumOf": "합계",
+      "countRows": "행 수 세기",
+      "chartType": "차트",
+      "charts": {
+        "bar": "막대",
+        "line": "선",
+        "pie": "원형"
+      },
+      "noValue": "값 없음",
+      "needsColumn": "보기 설정에서 열을 선택하세요.",
+      "withoutDate": "날짜 없는 행: {count}",
+      "previousMonth": "이전 달",
+      "nextMonth": "다음 달",
+      "status": "상태",
+      "date": "날짜",
+      "todo": "할 일",
+      "doing": "진행 중",
+      "done": "완료"
     }
   }
 }

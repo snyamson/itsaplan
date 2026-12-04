@@ -12,3 +12,5 @@ export { createDatabaseFromTable, databasesEnabled } from './databases/createDat
 export { DatabaseContext } from './databases/databaseContext';
 export { tableToDatabase } from './databases/tableToDatabase';
 export { useInlineDatabases } from './databases/useInlineDatabases';
+export { useCreateDatabaseView } from './databases/useCreateDatabaseView';
+export type { ViewType } from './databases/types';

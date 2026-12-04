@@ -20,3 +20,11 @@ export async function createDatabaseFromTable(
 ): Promise<number> {
   throw new Error('Databases are not available');
 }
+
+export type ViewType = 'table' | 'list' | 'cards' | 'kanban' | 'calendar' | 'chart';
+
+export function useCreateDatabaseView(_projectKey: string) {
+  return async (_databaseId: number, _type: ViewType): Promise<number> => {
+    throw new Error('Databases are not available');
+  };
+}

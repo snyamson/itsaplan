@@ -237,7 +237,12 @@
     "tab": "Tab",
     "addTab": "Tambah tab",
     "tabName": "Nama tab",
-    "database": "Basis data"
+    "database": "Basis data",
+    "databaseList": "Basis data: daftar",
+    "databaseCards": "Basis data: kartu",
+    "databaseKanban": "Basis data: Kanban",
+    "databaseCalendar": "Basis data: kalender",
+    "databaseChart": "Basis data: grafik"
   },
   "blocks": {
     "actions": "Block actions",

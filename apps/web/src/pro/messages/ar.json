@@ -89,7 +89,59 @@
         "checkbox": "خانة اختيار",
         "url": "رابط",
         "member": "عضو"
-      }
+      },
+      "allRows": "جدول",
+      "addView": "إضافة عرض",
+      "viewName": "اسم العرض",
+      "viewSettings": "إعدادات العرض",
+      "deleteView": "حذف العرض",
+      "viewTypes": {
+        "table": "جدول مُصفّى",
+        "list": "قائمة",
+        "cards": "بطاقات",
+        "kanban": "كانبان",
+        "calendar": "تقويم",
+        "chart": "مخطط"
+      },
+      "filter": "تصفية",
+      "addFilter": "إضافة مرشح",
+      "sort": "ترتيب",
+      "addSort": "إضافة ترتيب",
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "column": "العمود",
+      "condition": "الشرط",
+      "value": "القيمة",
+      "remove": "إزالة",
+      "ops": {
+        "contains": "يحتوي على",
+        "is": "هو",
+        "is_not": "ليس",
+        "gt": "أكبر من",
+        "lt": "أقل من",
+        "empty": "فارغ",
+        "not_empty": "غير فارغ"
+      },
+      "groupBy": "التجميع حسب",
+      "dateColumn": "عمود التاريخ",
+      "sumOf": "جمع",
+      "countRows": "عدّ الصفوف",
+      "chartType": "المخطط",
+      "charts": {
+        "bar": "أعمدة",
+        "line": "خطي",
+        "pie": "دائري"
+      },
+      "noValue": "بلا قيمة",
+      "needsColumn": "اختر عمودًا لهذا العرض من إعداداته.",
+      "withoutDate": "صفوف بلا تاريخ: {count}",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "status": "الحالة",
+      "date": "التاريخ",
+      "todo": "للتنفيذ",
+      "doing": "قيد التنفيذ",
+      "done": "منجز"
     }
   }
 }

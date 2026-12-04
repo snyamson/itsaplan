@@ -89,7 +89,59 @@
         "checkbox": "Casella",
         "url": "Link",
         "member": "Membro"
-      }
+      },
+      "allRows": "Tabella",
+      "addView": "Aggiungi vista",
+      "viewName": "Nome della vista",
+      "viewSettings": "Impostazioni vista",
+      "deleteView": "Elimina vista",
+      "viewTypes": {
+        "table": "Tabella filtrata",
+        "list": "Elenco",
+        "cards": "Schede",
+        "kanban": "Kanban",
+        "calendar": "Calendario",
+        "chart": "Grafico"
+      },
+      "filter": "Filtra",
+      "addFilter": "Aggiungi filtro",
+      "sort": "Ordina",
+      "addSort": "Aggiungi ordinamento",
+      "ascending": "Crescente",
+      "descending": "Decrescente",
+      "column": "Colonna",
+      "condition": "Condizione",
+      "value": "Valore",
+      "remove": "Rimuovi",
+      "ops": {
+        "contains": "contiene",
+        "is": "è",
+        "is_not": "non è",
+        "gt": "è maggiore di",
+        "lt": "è minore di",
+        "empty": "è vuoto",
+        "not_empty": "non è vuoto"
+      },
+      "groupBy": "Raggruppa per",
+      "dateColumn": "Colonna data",
+      "sumOf": "Somma",
+      "countRows": "Conta le righe",
+      "chartType": "Grafico",
+      "charts": {
+        "bar": "Barre",
+        "line": "Linee",
+        "pie": "Torta"
+      },
+      "noValue": "Nessun valore",
+      "needsColumn": "Scegli una colonna per questa vista nelle impostazioni.",
+      "withoutDate": "Righe senza data: {count}",
+      "previousMonth": "Mese precedente",
+      "nextMonth": "Mese successivo",
+      "status": "Stato",
+      "date": "Data",
+      "todo": "Da fare",
+      "doing": "In corso",
+      "done": "Fatto"
     }
   }
 }

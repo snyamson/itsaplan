@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
-import { DatabasePickerDialog } from '@/cloud';
+import { DatabasePickerDialog, useCreateDatabaseView, type ViewType } from '@/cloud';
 import { documentPath } from '@/utils/paths';
 import type { DocumentInsertDialog } from '../utils/documentSlashItems';
 import DocumentEmojiDialog from './DocumentEmojiDialog';
@@ -22,6 +22,7 @@ export default function DocumentInsertDialogs({
   onClose: () => void;
 }) {
   const t = useTranslations('documents');
+  const createView = useCreateDatabaseView(projectKey ?? '');
   if (!dialog) return null;
 
   if (dialog === 'emoji')
@@ -36,8 +37,23 @@ export default function DocumentInsertDialogs({
     );
   if (!projectKey) return null;
 
-  if (dialog === 'database') {
+  if (dialog === 'database' || dialog.startsWith('database-')) {
     if (!documentId) return null;
+    const type = dialog.split('-')[1] as ViewType | undefined;
+    const insert = async (databaseId: number) => {
+      let viewId: number | null = null;
+      try {
+        if (type) viewId = await createView(databaseId, type);
+      } catch {
+        // The api client reports the refusal; the database still goes in, as a table.
+      }
+      if (!editor.isEditable || editor.isDestroyed) return;
+      editor
+        .chain()
+        .focus()
+        .insertContent([{ type: 'database', attrs: { databaseId, viewId } }, { type: 'paragraph' }])
+        .run();
+    };
     return (
       <DatabasePickerDialog
         projectKey={projectKey}
@@ -45,12 +61,7 @@ export default function DocumentInsertDialogs({
         onClose={onClose}
         onPick={(databaseId) => {
           onClose();
-          if (!editor.isEditable) return;
-          editor
-            .chain()
-            .focus()
-            .insertContent([{ type: 'database', attrs: { databaseId } }, { type: 'paragraph' }])
-            .run();
+          void insert(databaseId);
         }}
       />
     );

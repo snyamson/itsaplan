@@ -237,7 +237,12 @@
     "tab": "زبانه",
     "addTab": "افزودن زبانه",
     "tabName": "نام زبانه",
-    "database": "پایگاه داده"
+    "database": "پایگاه داده",
+    "databaseList": "پایگاه داده: فهرست",
+    "databaseCards": "پایگاه داده: کارت‌ها",
+    "databaseKanban": "پایگاه داده: کانبان",
+    "databaseCalendar": "پایگاه داده: تقویم",
+    "databaseChart": "پایگاه داده: نمودار"
   },
   "recentAndFavorites": "اخیر و موردعلاقه‌ها",
   "searching": "در حال جست‌وجوی مستندات…",

@@ -1,9 +1,15 @@
 import { db } from '@repo/db';
-import { docDatabase, docDatabaseField, docDatabaseRow } from '@repo/db/schema/pro';
+import {
+  docDatabase,
+  docDatabaseField,
+  docDatabaseRow,
+  docDatabaseView,
+} from '@repo/db/schema/pro';
 import { and, asc, count, eq, max, sql } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
 import { requireDatabase } from './access';
 import type { Option } from './values';
+import { withoutField } from './views';
 
 export const MAX_FIELDS = 50;
 const MAX_OPTIONS = 100;
@@ -153,6 +159,16 @@ export async function deleteField(
       .where(eq(docDatabaseField.databaseId, record.id));
     if (found!.fields <= 1) throw new HttpError(400, 'A database keeps at least one column');
     await tx.delete(docDatabaseField).where(eq(docDatabaseField.id, field.id));
+    const views = await tx
+      .select({ id: docDatabaseView.id, config: docDatabaseView.config })
+      .from(docDatabaseView)
+      .where(eq(docDatabaseView.databaseId, record.id));
+    for (const view of views) {
+      await tx
+        .update(docDatabaseView)
+        .set({ config: withoutField(view.config, field.id) })
+        .where(eq(docDatabaseView.id, view.id));
+    }
     await tx
       .update(docDatabaseRow)
       .set({ values: sql`${docDatabaseRow.values} - ${String(field.id)}` })

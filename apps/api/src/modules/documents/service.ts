@@ -1017,10 +1017,11 @@ function assertDocumentNodeAttributes(node: Record<string, unknown>): void {
         throw new HttpError(400, 'A media src must be an http or https URL or a Docs asset path.');
       return;
     case 'database':
-      assertAllowedAttributes(attrs, ['databaseId'], 'A database block');
+      assertAllowedAttributes(attrs, ['databaseId', 'viewId'], 'A database block');
       if (
-        attrs.databaseId != null &&
-        (!Number.isInteger(attrs.databaseId) || Number(attrs.databaseId) < 1)
+        [attrs.databaseId, attrs.viewId].some(
+          (id) => id != null && (!Number.isInteger(id) || Number(id) < 1),
+        )
       ) {
         throw new HttpError(400, 'A database block must name a database.');
       }

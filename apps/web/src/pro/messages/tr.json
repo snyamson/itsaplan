@@ -89,7 +89,59 @@
         "checkbox": "Onay kutusu",
         "url": "Bağlantı",
         "member": "Üye"
-      }
+      },
+      "allRows": "Tablo",
+      "addView": "Görünüm ekle",
+      "viewName": "Görünüm adı",
+      "viewSettings": "Görünüm ayarları",
+      "deleteView": "Görünümü sil",
+      "viewTypes": {
+        "table": "Filtreli tablo",
+        "list": "Liste",
+        "cards": "Kartlar",
+        "kanban": "Kanban",
+        "calendar": "Takvim",
+        "chart": "Grafik"
+      },
+      "filter": "Filtrele",
+      "addFilter": "Filtre ekle",
+      "sort": "Sırala",
+      "addSort": "Sıralama ekle",
+      "ascending": "Artan",
+      "descending": "Azalan",
+      "column": "Sütun",
+      "condition": "Koşul",
+      "value": "Değer",
+      "remove": "Kaldır",
+      "ops": {
+        "contains": "içerir",
+        "is": "şudur",
+        "is_not": "şu değil",
+        "gt": "şundan büyük",
+        "lt": "şundan küçük",
+        "empty": "boş",
+        "not_empty": "boş değil"
+      },
+      "groupBy": "Gruplama ölçütü",
+      "dateColumn": "Tarih sütunu",
+      "sumOf": "Topla",
+      "countRows": "Satırları say",
+      "chartType": "Grafik",
+      "charts": {
+        "bar": "Çubuk",
+        "line": "Çizgi",
+        "pie": "Pasta"
+      },
+      "noValue": "Değer yok",
+      "needsColumn": "Bu görünüm için ayarlarından bir sütun seçin.",
+      "withoutDate": "Tarihsiz satırlar: {count}",
+      "previousMonth": "Önceki ay",
+      "nextMonth": "Sonraki ay",
+      "status": "Durum",
+      "date": "Tarih",
+      "todo": "Yapılacak",
+      "doing": "Yapılıyor",
+      "done": "Bitti"
     }
   }
 }

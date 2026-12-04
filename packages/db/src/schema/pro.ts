@@ -138,3 +138,26 @@ export const docDatabaseShare = pgTable(
   },
   (t) => [primaryKey({ columns: [t.documentId, t.databaseId] })],
 );
+
+// One way of showing a database: a table, list, cards, Kanban, calendar or chart, with its own
+// filters and sorting.
+export const docDatabaseView = pgTable(
+  'doc_database_view',
+  {
+    id: serial('id').primaryKey(),
+    databaseId: integer('database_id')
+      .notNull()
+      .references(() => docDatabase.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    config: jsonb('config').$type<Record<string, unknown>>().notNull().default({}),
+    position: integer('position').notNull(),
+  },
+  (t) => [
+    index('doc_database_view_database_idx').on(t.databaseId),
+    check(
+      'doc_database_view_type_check',
+      sql`${t.type} IN ('table', 'list', 'cards', 'kanban', 'calendar', 'chart')`,
+    ),
+  ],
+);

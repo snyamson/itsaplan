@@ -89,7 +89,59 @@
         "checkbox": "Kotak centang",
         "url": "Tautan",
         "member": "Anggota"
-      }
+      },
+      "allRows": "Tabel",
+      "addView": "Tambah tampilan",
+      "viewName": "Nama tampilan",
+      "viewSettings": "Pengaturan tampilan",
+      "deleteView": "Hapus tampilan",
+      "viewTypes": {
+        "table": "Tabel terfilter",
+        "list": "Daftar",
+        "cards": "Kartu",
+        "kanban": "Kanban",
+        "calendar": "Kalender",
+        "chart": "Grafik"
+      },
+      "filter": "Filter",
+      "addFilter": "Tambah filter",
+      "sort": "Urutkan",
+      "addSort": "Tambah urutan",
+      "ascending": "Naik",
+      "descending": "Turun",
+      "column": "Kolom",
+      "condition": "Kondisi",
+      "value": "Nilai",
+      "remove": "Hapus",
+      "ops": {
+        "contains": "berisi",
+        "is": "adalah",
+        "is_not": "bukan",
+        "gt": "lebih dari",
+        "lt": "kurang dari",
+        "empty": "kosong",
+        "not_empty": "tidak kosong"
+      },
+      "groupBy": "Kelompokkan menurut",
+      "dateColumn": "Kolom tanggal",
+      "sumOf": "Jumlahkan",
+      "countRows": "Hitung baris",
+      "chartType": "Grafik",
+      "charts": {
+        "bar": "Batang",
+        "line": "Garis",
+        "pie": "Lingkaran"
+      },
+      "noValue": "Tanpa nilai",
+      "needsColumn": "Pilih kolom untuk tampilan ini di pengaturannya.",
+      "withoutDate": "Baris tanpa tanggal: {count}",
+      "previousMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya",
+      "status": "Status",
+      "date": "Tanggal",
+      "todo": "Akan dikerjakan",
+      "doing": "Dikerjakan",
+      "done": "Selesai"
     }
   }
 }

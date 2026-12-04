@@ -89,7 +89,59 @@
         "checkbox": "核取方塊",
         "url": "連結",
         "member": "成員"
-      }
+      },
+      "allRows": "表格",
+      "addView": "新增檢視",
+      "viewName": "檢視名稱",
+      "viewSettings": "檢視設定",
+      "deleteView": "刪除檢視",
+      "viewTypes": {
+        "table": "篩選表格",
+        "list": "清單",
+        "cards": "卡片",
+        "kanban": "看板",
+        "calendar": "行事曆",
+        "chart": "圖表"
+      },
+      "filter": "篩選",
+      "addFilter": "新增篩選",
+      "sort": "排序",
+      "addSort": "新增排序",
+      "ascending": "遞增",
+      "descending": "遞減",
+      "column": "欄",
+      "condition": "條件",
+      "value": "值",
+      "remove": "移除",
+      "ops": {
+        "contains": "包含",
+        "is": "等於",
+        "is_not": "不等於",
+        "gt": "大於",
+        "lt": "小於",
+        "empty": "為空",
+        "not_empty": "不為空"
+      },
+      "groupBy": "分組依據",
+      "dateColumn": "日期欄",
+      "sumOf": "加總",
+      "countRows": "計算列數",
+      "chartType": "圖表",
+      "charts": {
+        "bar": "長條圖",
+        "line": "折線圖",
+        "pie": "圓餅圖"
+      },
+      "noValue": "無值",
+      "needsColumn": "請在檢視設定中選擇一欄。",
+      "withoutDate": "沒有日期的列：{count}",
+      "previousMonth": "上個月",
+      "nextMonth": "下個月",
+      "status": "狀態",
+      "date": "日期",
+      "todo": "待辦",
+      "doing": "進行中",
+      "done": "已完成"
     }
   }
 }
