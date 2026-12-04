@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { Ellipsis } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';

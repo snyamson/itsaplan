@@ -1,3 +1,5 @@
+'use client';
+
 import { useContext } from 'react';
 import { Table2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';

@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext } from 'react';
 
 // Where a database block is shown: in a project's page, or on a public page by its link.

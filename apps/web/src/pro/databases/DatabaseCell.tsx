@@ -1,3 +1,5 @@
+'use client';
+
 import { Checkbox } from '@/components/ui/checkbox';
 import DatabaseChoiceCell from './DatabaseChoiceCell';
 import DatabaseInputCell from './DatabaseInputCell';

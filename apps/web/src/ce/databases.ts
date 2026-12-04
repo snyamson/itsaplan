@@ -1,13 +1,6 @@
-import { createContext } from 'react';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 
 export const databasesEnabled: boolean = false;
-
-export const DatabaseContext = createContext<{
-  projectKey: string | null;
-  documentId: number | null;
-  shareToken: string | null;
-}>({ projectKey: null, documentId: null, shareToken: null });
 
 export function useInlineDatabases(_projectKey: string) {
   return async (content: string, _format: 'markdown' | 'html') => content;

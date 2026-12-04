@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { parseInput } from './parseInput';
 import type { Field, Value } from './types';

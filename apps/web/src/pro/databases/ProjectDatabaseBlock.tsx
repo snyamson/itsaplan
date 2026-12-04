@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useShell } from '@/context/shellContext';

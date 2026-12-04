@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback } from 'react';
 import { useShell } from '@/context/shellContext';
 import { getDatabase } from './databases.service';

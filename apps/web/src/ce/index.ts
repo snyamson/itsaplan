@@ -26,9 +26,9 @@ export { default as WorkspaceRailActions } from './WorkspaceRailActions';
 export { default as WorkspaceSectionExtras } from './WorkspaceSectionExtras';
 export { default as DatabaseBlock } from './DatabaseBlock';
 export { default as DatabasePickerDialog } from './DatabasePickerDialog';
+export { DatabaseContext } from './databaseContext';
 export {
   createDatabaseFromTable,
-  DatabaseContext,
   databasesEnabled,
   tableToDatabase,
   useInlineDatabases,
