@@ -242,7 +242,9 @@
     "databaseCards": "Veritabanı kartları",
     "databaseKanban": "Veritabanı Kanban",
     "databaseCalendar": "Veritabanı takvimi",
-    "databaseChart": "Veritabanı grafiği"
+    "databaseChart": "Veritabanı grafiği",
+    "graphviz": "Graphviz diyagramı",
+    "abc": "Nota (ABC)"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",

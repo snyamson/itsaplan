@@ -8,6 +8,8 @@ import {
   FileInput,
   FileSymlink,
   Keyboard,
+  Music,
+  Waypoints,
   Network,
   PanelTop,
   Radical,
@@ -42,6 +44,8 @@ type Name =
   | (typeof DATABASE_VIEWS)[number][0]
   | 'inlineMath'
   | 'mindmap'
+  | 'graphviz'
+  | 'abc'
   | 'superscript'
   | 'subscript'
   | 'keyboard'
@@ -82,6 +86,18 @@ export function documentSlashItems(
       open?.(name);
     };
 
+  const source =
+    (language: string, starter: string): SlashItem['run'] =>
+    ({ editor, range }) =>
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .setCodeBlock({ language })
+        // A string would be read as Markdown and leave the code block after its first line.
+        .insertContent({ type: 'text', text: starter })
+        .run();
+
   return [
     item('emoji', Smile, dialog('emoji')),
     item(
@@ -98,19 +114,9 @@ export function documentSlashItems(
           .run(),
       'formula',
     ),
-    item(
-      'mindmap',
-      Network,
-      ({ editor, range }) =>
-        editor
-          .chain()
-          .focus()
-          .deleteRange(range)
-          .setCodeBlock({ language: 'mermaid' })
-          .insertContent('mindmap\n  root((Topic))\n    Idea')
-          .run(),
-      'mind',
-    ),
+    item('mindmap', Network, source('mermaid', 'mindmap\n  root((Topic))\n    Idea'), 'mind'),
+    item('graphviz', Waypoints, source('graphviz', 'digraph {\n  a -> b\n}'), 'dot'),
+    item('abc', Music, source('abc', 'X:1\nT:Tune\nM:4/4\nK:C\nCDEF GABc|'), 'abc'),
     item('superscript', Superscript, format('superscript'), 'sup'),
     item('subscript', Subscript, format('subscript'), 'sub'),
     item('keyboard', Keyboard, format('kbd'), 'kbd'),

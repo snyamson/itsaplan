@@ -242,7 +242,9 @@
     "databaseCards": "Basis data: kartu",
     "databaseKanban": "Basis data: Kanban",
     "databaseCalendar": "Basis data: kalender",
-    "databaseChart": "Basis data: grafik"
+    "databaseChart": "Basis data: grafik",
+    "graphviz": "Diagram Graphviz",
+    "abc": "Partitur (ABC)"
   },
   "blocks": {
     "actions": "Block actions",

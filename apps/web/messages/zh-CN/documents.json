@@ -242,7 +242,9 @@
     "databaseCards": "数据库卡片",
     "databaseKanban": "数据库看板",
     "databaseCalendar": "数据库日历",
-    "databaseChart": "数据库图表"
+    "databaseChart": "数据库图表",
+    "graphviz": "Graphviz 图",
+    "abc": "乐谱 (ABC)"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

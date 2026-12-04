@@ -242,7 +242,9 @@
     "databaseCards": "پایگاه داده: کارت‌ها",
     "databaseKanban": "پایگاه داده: کانبان",
     "databaseCalendar": "پایگاه داده: تقویم",
-    "databaseChart": "پایگاه داده: نمودار"
+    "databaseChart": "پایگاه داده: نمودار",
+    "graphviz": "نمودار Graphviz",
+    "abc": "نت موسیقی (ABC)"
   },
   "recentAndFavorites": "اخیر و موردعلاقه‌ها",
   "searching": "در حال جست‌وجوی مستندات…",

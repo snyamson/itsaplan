@@ -2,11 +2,12 @@ import { Extension } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { drawDiagram } from '../utils/documentDiagrams';
 import { inlineMath } from '../utils/inlineMath';
 
-// A code block marked "math" or "mermaid" shows what it draws under the source, so the
+// A code block marked with one of these shows what it draws under the source, so the
 // page and its Markdown hold only the source. The libraries load when first needed.
-const LANGUAGES = ['math', 'mermaid'];
+const LANGUAGES = ['math', 'mermaid', 'graphviz', 'abc'];
 const MAX_SOURCE = 10_000;
 let diagrams = 0;
 
@@ -14,6 +15,10 @@ async function draw(target: HTMLElement, language: string, source: string) {
   if (language === 'math') {
     const { default: katex } = await import('katex');
     katex.render(source, target, { displayMode: true, throwOnError: true, trust: false });
+    return;
+  }
+  if (language === 'graphviz' || language === 'abc') {
+    target.innerHTML = await drawDiagram(language, source);
     return;
   }
   const { default: mermaid } = await import('mermaid');

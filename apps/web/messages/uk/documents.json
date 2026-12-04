@@ -242,7 +242,9 @@
     "databaseCards": "База даних: картки",
     "databaseKanban": "База даних: канбан",
     "databaseCalendar": "База даних: календар",
-    "databaseChart": "База даних: діаграма"
+    "databaseChart": "База даних: діаграма",
+    "graphviz": "Діаграма Graphviz",
+    "abc": "Ноти (ABC)"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

@@ -242,7 +242,9 @@
     "databaseCards": "Banco de dados: cartões",
     "databaseKanban": "Banco de dados: Kanban",
     "databaseCalendar": "Banco de dados: calendário",
-    "databaseChart": "Banco de dados: gráfico"
+    "databaseChart": "Banco de dados: gráfico",
+    "graphviz": "Diagrama Graphviz",
+    "abc": "Partitura (ABC)"
   },
   "blocks": {
     "actions": "Block actions",

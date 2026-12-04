@@ -242,7 +242,9 @@
     "databaseCards": "قاعدة بيانات: بطاقات",
     "databaseKanban": "قاعدة بيانات: كانبان",
     "databaseCalendar": "قاعدة بيانات: تقويم",
-    "databaseChart": "قاعدة بيانات: مخطط"
+    "databaseChart": "قاعدة بيانات: مخطط",
+    "graphviz": "مخطط Graphviz",
+    "abc": "نوتة موسيقية (ABC)"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

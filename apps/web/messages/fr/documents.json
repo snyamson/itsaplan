@@ -242,7 +242,9 @@
     "databaseCards": "Base de données : cartes",
     "databaseKanban": "Base de données : Kanban",
     "databaseCalendar": "Base de données : calendrier",
-    "databaseChart": "Base de données : graphique"
+    "databaseChart": "Base de données : graphique",
+    "graphviz": "Diagramme Graphviz",
+    "abc": "Partition (ABC)"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

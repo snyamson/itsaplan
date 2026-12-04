@@ -242,7 +242,9 @@
     "databaseCards": "Database cards",
     "databaseKanban": "Database Kanban",
     "databaseCalendar": "Database calendar",
-    "databaseChart": "Database chart"
+    "databaseChart": "Database chart",
+    "graphviz": "Graphviz diagram",
+    "abc": "Music score (ABC)"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",
