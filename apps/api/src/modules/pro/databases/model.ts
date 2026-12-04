@@ -137,7 +137,10 @@ export const documentDatabaseParams = t.Object({
   databaseId: t.Numeric(),
 });
 export const databaseShareBody = t.Object({ shared: t.Boolean() });
-export const sharedDatabaseParams = t.Object({ token: t.String(), databaseId: t.Numeric() });
+export const sharedDatabaseParams = t.Object({
+  token: t.String({ format: 'uuid' }),
+  databaseId: t.Numeric(),
+});
 export const sharedDatabaseQuery = t.Object({ documentId: t.Numeric() });
 
 export const DatabaseSharesResponse = t.Object({

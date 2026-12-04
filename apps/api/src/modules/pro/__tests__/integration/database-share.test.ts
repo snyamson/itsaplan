@@ -171,6 +171,12 @@ describe('docs database public sharing', () => {
     expect((await publicRead(token)).data).toMatchObject({ rows: [] });
   });
 
+  it('refuses a link code that is not one', async () => {
+    const { publicRead } = await setup();
+
+    expect((await publicRead('none')).status).toBe(400);
+  });
+
   it('needs a public link to switch on', async () => {
     const { shares, databaseId } = await setup();
 
