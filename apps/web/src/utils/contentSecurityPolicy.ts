@@ -12,22 +12,22 @@ function apiOrigin(): string {
   }
 }
 
-// Inline scripts stay allowed: Next's own flight payload, the next-themes bootstrap
-// and RuntimeEnvScript are inline and carry no nonce. A nonce policy is the step
-// after this one. Inline styles are what tiptap, Radix, recharts and Scalar emit.
-// Images and media come from anywhere: markdown embeds by URL, OAuth profile
-// pictures, and the /media proxy on this origin. blob: is fetched too: the image
-// annotator reads a file picked in the new issue modal through its blob: URL. React
-// evals in development only, to rebuild server error stacks in the browser.
+// A script runs only with the nonce of its request (src/proxy.ts), or when a script that has
+// it loads it, so text injected into a page cannot run. Inline styles are what tiptap, Radix,
+// recharts and Scalar emit. Images and media come from anywhere: markdown embeds by URL, OAuth
+// profile pictures, and the /media proxy on this origin. blob: is fetched too: the image
+// annotator reads a file picked in the new issue modal through its blob: URL. React evals in
+// development only, to rebuild server error stacks in the browser.
 // The attachment previews run WebAssembly engines: 'wasm-unsafe-eval' lets them
 // compile and allows no JavaScript eval. The PDF engine starts its worker from a
 // blob: URL, and a document's embedded fonts are loaded from blob: URLs.
 // `frameAncestors` are the sites that may show the page in a frame; none by default.
-export function contentSecurityPolicy(frameAncestors: string[] = []): string {
-  const scriptSources =
-    process.env.NODE_ENV === 'development'
-      ? "'self' 'unsafe-inline' 'unsafe-eval'"
-      : "'self' 'unsafe-inline' 'wasm-unsafe-eval'";
+export function contentSecurityPolicy(frameAncestors: string[] = [], nonce?: string): string {
+  const scriptSources = [
+    "'self'",
+    ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : []),
+    process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : "'wasm-unsafe-eval'",
+  ].join(' ');
   return [
     "default-src 'self'",
     `script-src ${scriptSources}`,

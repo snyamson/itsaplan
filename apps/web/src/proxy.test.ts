@@ -26,6 +26,29 @@ function run(path: string, cookie?: string) {
 }
 
 describe('proxy', () => {
+  const nonceOf = (value: string | null) => /'nonce-([^']+)'/.exec(value ?? '')?.[1];
+
+  it('gives every request a nonce of its own, to the page and to the browser alike', async () => {
+    const first = await run('/mkt/MKT', COOKIE);
+    const second = await run('/mkt/MKT', COOKIE);
+    const nonce = nonceOf(first.headers.get('content-security-policy'));
+
+    assert.ok(nonce);
+    assert.notEqual(nonceOf(second.headers.get('content-security-policy')), nonce);
+    // Next hands these on to the render, which stamps the nonce on its own scripts.
+    assert.equal(first.headers.get('x-middleware-request-x-nonce'), nonce);
+    assert.equal(
+      first.headers.get('x-middleware-request-content-security-policy'),
+      first.headers.get('content-security-policy'),
+    );
+  });
+
+  it('gives the public pages a nonce as well', async () => {
+    const res = await run('/share/document/token');
+    assert.ok(nonceOf(res.headers.get('content-security-policy')));
+    assert.ok(res.headers.get('x-middleware-request-x-nonce'));
+  });
+
   it('keeps a stale session on the expired screen instead of bouncing it back', async () => {
     const res = await run('/login?expired=1', COOKIE);
     assert.equal(res.headers.get('location'), null);

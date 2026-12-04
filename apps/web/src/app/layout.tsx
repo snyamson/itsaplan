@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { ThemeProvider } from 'next-themes';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -52,6 +52,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const { palette, custom } = parseColorThemeCookie(
     (await cookies()).get(COLOR_THEME_COOKIE)?.value,
   );
@@ -65,8 +66,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased">
-        <RuntimeEnvScript />
+        <RuntimeEnvScript nonce={nonce} />
         <ThemeProvider
+          nonce={nonce}
           attribute="class"
           defaultTheme="system"
           enableSystem

@@ -7,8 +7,10 @@ import { serverRuntimeEnv } from '@/utils/runtimeEnv';
 // would carry the building machine's environment into the HTML.
 // `<` is escaped because the JSON is written into an inline script, where a
 // `</script>` inside a value would end the element.
-export default async function RuntimeEnvScript() {
+export default async function RuntimeEnvScript({ nonce }: { nonce?: string }) {
   await connection();
   const json = JSON.stringify(serverRuntimeEnv()).replace(/</g, '\\u003c');
-  return <script dangerouslySetInnerHTML={{ __html: `window.__ITSAPLAN_ENV__=${json}` }} />;
+  return (
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `window.__ITSAPLAN_ENV__=${json}` }} />
+  );
 }

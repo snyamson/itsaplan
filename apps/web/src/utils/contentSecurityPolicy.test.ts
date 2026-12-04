@@ -24,6 +24,15 @@ describe('contentSecurityPolicy', () => {
     assert.match(contentSecurityPolicy(), /connect-src 'self' blob:;/);
   });
 
+  it('runs only the scripts that carry the nonce, never an inline one without it', () => {
+    const policy = contentSecurityPolicy([], 'abc123');
+    const scripts = /script-src ([^;]*)/.exec(policy)![1]!;
+    assert.match(scripts, /'nonce-abc123'/);
+    assert.match(scripts, /'strict-dynamic'/);
+    assert.doesNotMatch(scripts, /'unsafe-inline'/);
+    assert.doesNotMatch(/script-src ([^;]*)/.exec(contentSecurityPolicy())![1]!, /'unsafe-inline'/);
+  });
+
   // Without these the attachment previews stay blank: the engines cannot compile,
   // the PDF worker cannot start, and a document's own fonts do not load.
   it('lets the document engines compile, start a worker and load fonts', () => {

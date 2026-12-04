@@ -35,8 +35,8 @@ function matcher(pathname: string) {
 
 // Expires every better-auth cookie the request carries. A `__Secure-` name is only
 // accepted back with `secure`, so the deletion carries it too.
-function clearSession(request: NextRequest): NextResponse {
-  const response = NextResponse.next();
+function clearSession(request: NextRequest, next: () => NextResponse): NextResponse {
+  const response = next();
   for (const { name } of request.cookies.getAll()) {
     if (!name.includes('better-auth.')) continue;
     // A __Secure- or __Host- name is only accepted back with `secure`.
@@ -47,17 +47,21 @@ function clearSession(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
-  const response = gate(request);
   const matches = matcher(request.nextUrl.pathname);
-  if (MEDIA_PATHS.some(matches)) return response;
-  if (!EMBEDDABLE_PATHS.some(matches)) {
-    response.headers.set('Content-Security-Policy', contentSecurityPolicy());
-    return response;
-  }
-  const sites = await readEmbedSites();
-  response.headers.set('Content-Security-Policy', contentSecurityPolicy(["'self'", ...sites]));
+  if (MEDIA_PATHS.some(matches)) return gate(request, () => NextResponse.next());
+
+  const embeddable = EMBEDDABLE_PATHS.some(matches);
+  const sites = embeddable ? await readEmbedSites() : [];
+  const nonce = btoa(crypto.randomUUID());
+  const policy = contentSecurityPolicy(embeddable ? ["'self'", ...sites] : [], nonce);
+  // Next reads the nonce from the request's policy and puts it on the scripts it renders.
+  const headers = new Headers(request.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('Content-Security-Policy', policy);
+  const response = gate(request, () => NextResponse.next({ request: { headers } }));
+  response.headers.set('Content-Security-Policy', policy);
   // X-Frame-Options names one origin at most; with other sites the policy above decides.
-  if (sites.length === 0) response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  if (embeddable && sites.length === 0) response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   return response;
 }
 
@@ -68,7 +72,7 @@ export async function proxy(request: NextRequest) {
 // A cookie the API no longer accepts passes this check, so the client handles that
 // case: `apiFailure` in `lib/api/core/client.ts` signs out on a 401 and lands on
 // `/login?expired=1`, where the cookie is cleared for good.
-function gate(request: NextRequest): NextResponse {
+function gate(request: NextRequest, next: () => NextResponse): NextResponse {
   const { pathname } = request.nextUrl;
   // Over HTTPS the api names the session cookie with the __Host- prefix, which
   // getSessionCookie only finds when told the prefix.
@@ -77,7 +81,7 @@ function gate(request: NextRequest): NextResponse {
       getSessionCookie(request, { cookiePrefix: '__Host-better-auth' })) != null;
   const matches = matcher(pathname);
 
-  if (OPEN_PATHS.some(matches)) return NextResponse.next();
+  if (OPEN_PATHS.some(matches)) return next();
 
   const isPublic = PUBLIC_PATHS.some(matches);
 
@@ -86,12 +90,12 @@ function gate(request: NextRequest): NextResponse {
     // cookie written under attributes the api no longer sets, and that one passes the
     // check below and bounces the browser back into the app, where the next 401 starts
     // the cycle over.
-    if (request.nextUrl.searchParams.get('expired') === '1') return clearSession(request);
+    if (request.nextUrl.searchParams.get('expired') === '1') return clearSession(request, next);
     // An error the api could not hand back to the page that asked (an MCP client it
     // does not know, a provider callback that failed) has only this screen to say so.
     const showsError = request.nextUrl.searchParams.has('error');
     if (hasSession && !showsError) return NextResponse.redirect(new URL('/', request.url));
-    return NextResponse.next();
+    return next();
   }
 
   if (!hasSession) {
@@ -99,7 +103,7 @@ function gate(request: NextRequest): NextResponse {
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next();
+  return next();
 }
 
 export const config = {
