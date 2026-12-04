@@ -72,6 +72,13 @@ describe('image-tags.sh', () => {
     });
   });
 
+  // The Desk images workflow publishes every commit on main under its full sha.
+  test('tags a commit build with its sha and latest', () => {
+    const sha = '574e9107'.padEnd(40, 'a');
+    expect(resolveTags([sha])).toEqual({ exitCode: 0, tags: [sha, 'latest'], stderr: '' });
+    expect(resolveTags([sha.slice(0, 8)]).exitCode).toBe(1);
+  });
+
   test('rejects missing, empty, or non-semver tags', () => {
     for (const args of [
       [],

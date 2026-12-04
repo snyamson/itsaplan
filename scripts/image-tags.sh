@@ -11,6 +11,13 @@ if [ "$#" -ne 1 ] || [ -z "$1" ]; then
 fi
 
 tag="$1"
+
+# A build of one commit, named by its full sha, moves latest with it.
+if [[ "$tag" =~ ^[0-9a-f]{40}$ ]]; then
+  printf '%s\n' "$tag" latest
+  exit 0
+fi
+
 semver_re='^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
 if [[ "$tag" == *$'\n'* ]] || [[ ! "$tag" =~ $semver_re ]]; then
