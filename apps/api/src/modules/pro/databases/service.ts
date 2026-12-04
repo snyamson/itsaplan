@@ -76,7 +76,7 @@ function cleanName(name: string): string {
 export async function createDatabase(
   projectId: number,
   userId: string,
-  input: { name: string; documentId: number },
+  input: { name: string; documentId: number; fields?: { name: string }[]; rows?: string[][] },
 ) {
   const name = cleanName(input.name);
   await requireHomePage(projectId, input.documentId, userId);
@@ -85,9 +85,32 @@ export async function createDatabase(
       .insert(docDatabase)
       .values({ projectId, name, homeDocumentId: input.documentId, ownerUserId: userId })
       .returning();
-    await tx
+    const named = input.fields ?? [{ name: 'Name' }];
+    const fields = await tx
       .insert(docDatabaseField)
-      .values({ databaseId: created!.id, name: 'Name', type: 'text', position: 1 });
+      .values(
+        named.map((field, index) => ({
+          databaseId: created!.id,
+          name: field.name.trim() || `Column ${index + 1}`,
+          type: 'text',
+          position: index + 1,
+        })),
+      )
+      .returning({ id: docDatabaseField.id, position: docDatabaseField.position });
+    fields.sort((a, b) => a.position - b.position);
+    const rows = (input.rows ?? []).map((cells, index) => ({
+      databaseId: created!.id,
+      position: index + 1,
+      values: Object.fromEntries(
+        fields.flatMap((field, column) =>
+          cells[column] ? [[String(field.id), cells[column]]] : [],
+        ),
+      ),
+    }));
+    // In batches: one insert of thousands of rows passes the driver's parameter limit.
+    for (let at = 0; at < rows.length; at += 1000) {
+      await tx.insert(docDatabaseRow).values(rows.slice(at, at + 1000));
+    }
     return created!;
   });
   return readDatabase(record, true);

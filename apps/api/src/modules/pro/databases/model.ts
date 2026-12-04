@@ -4,7 +4,17 @@ const name = t.String({ minLength: 1, maxLength: 100 });
 
 export const databaseParams = t.Object({ projectKey: t.String(), databaseId: t.Numeric() });
 
-export const createDatabaseBody = t.Object({ name, documentId: t.Integer() });
+export const createDatabaseBody = t.Object({
+  name,
+  documentId: t.Integer(),
+  // A simple table turned into a database: its header row and the text of its cells.
+  fields: t.Optional(
+    t.Array(t.Object({ name: t.String({ maxLength: 100 }) }), { minItems: 1, maxItems: 50 }),
+  ),
+  rows: t.Optional(
+    t.Array(t.Array(t.String({ maxLength: 10_000 }), { maxItems: 50 }), { maxItems: 5_000 }),
+  ),
+});
 
 export const updateDatabaseBody = t.Object({
   name: t.Optional(name),

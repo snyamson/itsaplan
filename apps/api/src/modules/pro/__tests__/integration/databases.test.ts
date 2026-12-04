@@ -163,6 +163,40 @@ describe('docs databases', () => {
     expect((await databases(owner).post({ name: '  ', documentId })).status).toBe(400);
   });
 
+  it('creates columns and rows from a table in one go', async () => {
+    const owner = await setupOwner();
+    const documentId = await createPage(owner);
+
+    const created = await databases(owner).post({
+      name: 'Farms',
+      documentId,
+      fields: [{ name: 'Farm' }, { name: ' ' }],
+      rows: [['Beyin', '2.4'], ['Eikwe']],
+    });
+
+    const [farm, second] = created.data!.fields;
+    expect([farm!.name, second!.name]).toEqual(['Farm', 'Column 2']);
+    expect(created.data!.rows.map((row) => row.values)).toEqual([
+      { [farm!.id]: 'Beyin', [second!.id]: '2.4' },
+      { [farm!.id]: 'Eikwe' },
+    ]);
+  });
+
+  it('creates nothing when a row is too long for a cell', async () => {
+    const owner = await setupOwner();
+    const documentId = await createPage(owner);
+
+    const created = await databases(owner).post({
+      name: 'Farms',
+      documentId,
+      fields: [{ name: 'Farm' }],
+      rows: [['x'.repeat(10_001)]],
+    });
+
+    expect(created.status).toBe(400);
+    expect(await listedIds(owner)).toEqual([]);
+  });
+
   it('refuses a role without Docs create', async () => {
     const owner = await setupOwner();
     const role = await createRole(owner, 'MKT', {
