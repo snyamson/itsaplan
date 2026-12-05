@@ -5,6 +5,8 @@ import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { requireBrowser } from '../browser-only';
 import { downloadAttachment } from './blobs';
+import { BROWSER_ONLY } from './browser-message';
+import { mailComposeRoutes } from './compose-routes';
 import { getThread, listMessages } from './read';
 import { organiseMessages } from './organise';
 import { MailActionResponse, mailActionBody } from './organise-model';
@@ -24,12 +26,11 @@ import {
 } from './model';
 import { getMailStatus, linkMailbox, listMailFolders, unlinkMailbox } from './service';
 
-const BROWSER_ONLY = 'Mail opens in a signed-in browser only';
-
 // The instance owner's own mail, until members have mailboxes of their own. No route takes
 // another person's id, and none is an MCP tool.
 export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'] } })
   .use(authContext)
+  .use(mailComposeRoutes)
 
   .get(
     '/mail/status',

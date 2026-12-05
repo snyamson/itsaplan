@@ -7,6 +7,13 @@ const NOT_FOUND_ERRORS = new Set(['invalidArguments', 'notFound']);
 
 export const unavailable = () => new HttpError(502, 'The mail service is not available');
 
+export interface EngineOptions {
+  // Longer than usual for a call that hands mail to a provider.
+  timeoutMs?: number;
+  // What to answer when no reply arrives at all.
+  noReply?: () => Error;
+}
+
 // The address is the operator's own, on the private network, so it is not SSRF-guarded.
 // `userId` is the engine user to act for; the address lookup acts for nobody.
 export async function engineFetch(
@@ -14,6 +21,7 @@ export async function engineFetch(
   userId: string | null,
   path: string,
   init: RequestInit = {},
+  options: EngineOptions = {},
 ): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set('authorization', `Bridge ${config.secret}`);
@@ -22,9 +30,9 @@ export async function engineFetch(
     ...init,
     headers,
     redirect: 'error',
-    signal: AbortSignal.timeout(config.timeoutMs),
+    signal: AbortSignal.timeout(options.timeoutMs ?? config.timeoutMs),
   }).catch(() => {
-    throw unavailable();
+    throw (options.noReply ?? unavailable)();
   });
   if (response.status === 401 || response.status === 403 || response.status >= 500) {
     throw unavailable();
@@ -76,4 +84,33 @@ export async function jmapCall<T>(
 ): Promise<T> {
   const [result] = await jmapRequest(config, userId, [[method, args]]);
   return result as T;
+}
+
+// One of the engine's web routes. A refusal comes back as the engine worded it.
+export async function engineJson<T>(
+  config: MailConfig,
+  userId: string,
+  path: string,
+  init: RequestInit & { json?: unknown } = {},
+  options: EngineOptions = {},
+): Promise<T> {
+  const { json, ...rest } = init;
+  const response = await engineFetch(
+    config,
+    userId,
+    path,
+    json === undefined
+      ? rest
+      : { ...rest, headers: { 'content-type': 'application/json' }, body: JSON.stringify(json) },
+    options,
+  );
+  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+  if (response.ok && body) return body as T;
+  const reason =
+    typeof body?.error === 'string' ? body.error : 'The mail service refused the request';
+  if (response.status === 404) throw new HttpError(404, reason);
+  if (response.status === 413) throw new HttpError(413, reason);
+  if (response.status === 400) throw new HttpError(400, reason);
+  if (response.status >= 400) throw new HttpError(409, reason);
+  throw unavailable();
 }
