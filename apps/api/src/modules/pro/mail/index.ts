@@ -6,6 +6,8 @@ import { errors } from '#shared/responses';
 import { requireBrowser } from '../browser-only';
 import { downloadAttachment } from './blobs';
 import { getThread, listMessages } from './read';
+import { organiseMessages } from './organise';
+import { MailActionResponse, mailActionBody } from './organise-model';
 import {
   attachmentParams,
   attachmentQuery,
@@ -114,5 +116,18 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
       params: attachmentParams,
       query: attachmentQuery,
       detail: { summary: 'Download an attachment of your mail' },
+    },
+  )
+
+  .post(
+    '/mail/messages/actions',
+    ({ user, request, body }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      return organiseMessages(requireGod(user).id, body);
+    },
+    {
+      body: mailActionBody,
+      response: { 200: MailActionResponse, ...errors(400, 401, 403, 404, 409, 502) },
+      detail: { summary: 'Mark, move or delete your mail' },
     },
   );
