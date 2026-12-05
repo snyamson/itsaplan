@@ -7,6 +7,7 @@ import { requireBrowser } from '../browser-only';
 import { downloadAttachment } from './blobs';
 import { BROWSER_ONLY } from './browser-message';
 import { mailComposeRoutes } from './compose-routes';
+import { mailRuleRoutes } from './rules-routes';
 import { getThread, listMessages } from './read';
 import { organiseMessages } from './organise';
 import { MailActionResponse, mailActionBody } from './organise-model';
@@ -31,6 +32,7 @@ import { getMailStatus, linkMailbox, listMailFolders, unlinkMailbox } from './se
 export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'] } })
   .use(authContext)
   .use(mailComposeRoutes)
+  .use(mailRuleRoutes)
 
   .get(
     '/mail/status',
