@@ -73,38 +73,34 @@ takes longer and needs more memory than pulling them.
 To keep a Public Repository resource and pull the published images instead of building, set
 **Custom build command** in **Configuration → General** to `docker compose pull` and redeploy.
 
-## 6. Offsite backups
+## 6. Backups
 
 The three Coolify compose files carry a `backup` service. Each night it dumps the database
-and copies the RustFS attachments volume to a Cloudflare R2 bucket with
-[restic](https://restic.net), which encrypts the data on the server before upload. It keeps 7
-daily, 4 weekly and 6 monthly snapshots. The first backup runs when the service starts.
+and packs the RustFS attachments volume into two dated files in the `nightly-backups`
+volume, and removes files older than 14 days. The first backup runs when the service
+starts. Nothing has to be set.
 
-Create an R2 bucket (for example `snyamson-desk-backup`) and an API token with
-**Object Read & Write** on that bucket, then set these in **Environment Variables**. The
-stack does not deploy while one of the first four is missing.
+| Variable           | Value                                         |
+| ------------------ | --------------------------------------------- |
+| `BACKUP_HOUR_UTC`  | Hour of the nightly backup, 0–23. Default `3` |
+| `BACKUP_KEEP_DAYS` | Days a backup is kept. Default `14`           |
 
-| Variable               | Value                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `RESTIC_REPOSITORY`    | `s3:https://<account-id>.r2.cloudflarestorage.com/<bucket>`                            |
-| `RESTIC_PASSWORD`      | Encrypts the backups. Keep a copy outside this stack: without it they cannot be read.  |
-| `R2_ACCESS_KEY_ID`     | Access key ID of the R2 token                                                          |
-| `R2_SECRET_ACCESS_KEY` | Secret access key of the R2 token                                                      |
-| `BACKUP_HOUR_UTC`      | Hour of the nightly backup, 0–23. Default `3`                                          |
+The files stay on the same server, so they do not survive its loss: copy one elsewhere now
+and then, and keep the two `SERVICE_PASSWORD_64_*` values outside the server too, since
+saved credentials cannot be read without them.
 
 The attachments volume is copied while RustFS is running. Each object is its own file, so a
 nightly copy is consistent per file, but an upload in progress at that moment can be missing
-or partial in that night's snapshot.
+or partial in that night's copy.
 
 The `backup` container turns unhealthy when no backup has succeeded for two days, so
 Coolify shows a failing backup. Restoring is described in
-[self-hosting.md](self-hosting.md#restoring-from-an-offsite-backup).
+[self-hosting.md](self-hosting.md#restoring-from-a-nightly-backup).
 
 ## 7. Deploy checks
 
 Before the stack starts, Coolify refuses to deploy while a required variable is empty and
-prints which one, as it does for the backup variables above. The `backup` service also stops
-with a message when `RESTIC_REPOSITORY` still contains a `<placeholder>`.
+prints which one.
 
 After a deploy, `scripts/smoke-test.sh <web-url> <api-url>` requests the sign-in page, the api
 root and the auth endpoint from outside and exits non-zero when one of them does not answer.
