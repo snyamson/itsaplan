@@ -3,7 +3,7 @@ import { mailLink } from '@repo/db/schema/pro';
 import { eq } from 'drizzle-orm';
 import { HttpError, pgErrorCode } from '#shared/lib';
 import { mailConfig, type MailConfig } from './config';
-import { engineFetch, jmapCall } from './engine';
+import { engineFetch, jmapCall, unavailable } from './engine';
 
 interface Mailbox {
   id: string;
@@ -45,8 +45,18 @@ export async function getMailStatus(userId: string) {
 export async function linkMailbox(userId: string, email: string) {
   const config = requireConfig();
   const response = await engineFetch(config, null, lookupPath(email));
-  if (!response.ok) throw new HttpError(404, 'No mailbox has that address');
-  const found = (await response.json()) as { id: string; email: string };
+  const found = (await response.json().catch(() => null)) as {
+    id?: unknown;
+    email?: unknown;
+    error?: unknown;
+  } | null;
+  // A service without this address route also answers 404, with a page of its own.
+  if (response.status === 404 && found?.error === 'Not found') {
+    throw new HttpError(404, 'No mailbox has that address');
+  }
+  if (!response.ok || typeof found?.id !== 'string' || typeof found.email !== 'string') {
+    throw unavailable();
+  }
   const values = { userId, engineUserId: found.id, engineEmail: found.email };
   try {
     await db
@@ -74,6 +84,7 @@ export async function listMailFolders(userId: string) {
   const { list } = await jmapCall<{ list: Mailbox[] }>(config, link.engineUserId, 'Mailbox/get', {
     ids: null,
   });
+  if (!Array.isArray(list)) throw unavailable();
   return list.map((box) => ({
     id: box.id,
     name: box.name,

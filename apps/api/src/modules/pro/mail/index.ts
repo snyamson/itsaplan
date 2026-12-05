@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia';
-import { requireGod, requireUser } from '#shared/access';
+import { requireGod } from '#shared/access';
 import { authContext } from '#shared/auth-context';
 import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
@@ -14,7 +14,8 @@ import { getMailStatus, linkMailbox, listMailFolders, unlinkMailbox } from './se
 
 const BROWSER_ONLY = 'Mail opens in a signed-in browser only';
 
-// The caller's own mail. No route takes another person's id, and none is an MCP tool.
+// The instance owner's own mail, until members have mailboxes of their own. No route takes
+// another person's id, and none is an MCP tool.
 export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'] } })
   .use(authContext)
 
@@ -22,7 +23,7 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
     '/mail/status',
     ({ user, request }) => {
       requireBrowser(request, BROWSER_ONLY);
-      return getMailStatus(requireUser(user).id);
+      return getMailStatus(requireGod(user).id);
     },
     {
       response: { 200: MailStatusResponse, ...errors(401, 403) },
@@ -49,17 +50,17 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
     '/mail/link',
     async ({ user, request }) => {
       requireBrowser(request, BROWSER_ONLY);
-      await unlinkMailbox(requireUser(user).id);
+      await unlinkMailbox(requireGod(user).id);
       return noContent();
     },
-    { detail: { summary: 'Disconnect your mailbox' } },
+    { response: { ...errors(401, 403) }, detail: { summary: 'Disconnect your mailbox' } },
   )
 
   .get(
     '/mail/folders',
     ({ user, request }) => {
       requireBrowser(request, BROWSER_ONLY);
-      return listMailFolders(requireUser(user).id);
+      return listMailFolders(requireGod(user).id);
     },
     {
       response: { 200: MailFolderListResponse, ...errors(401, 403, 404, 502) },

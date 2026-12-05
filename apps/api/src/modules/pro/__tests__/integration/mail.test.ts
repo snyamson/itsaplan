@@ -1,7 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'bun:test';
 import { auth } from '@repo/auth';
 import { db } from '@repo/db';
+import { user as userTable } from '@repo/db/schema';
 import { mailLink } from '@repo/db/schema/pro';
+import { eq } from 'drizzle-orm';
 import { api as anonymous, apiKeyApi, authedApi } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
@@ -13,6 +15,8 @@ const before = Object.fromEntries(ENV.map((name) => [name, process.env[name]]));
 // Stands in for the mail engine: the address lookup and Mailbox/get, behind the bridge secret.
 const seen: { path: string; user: string | null }[] = [];
 let silent = false;
+// What the fake answers instead of its normal reply, to stand for a different service.
+let broken: (() => Response) | null = null;
 let engine: ReturnType<typeof Bun.serve>;
 
 const people: Record<string, string> = { 'me@mail.test': 'usr_me', 'other@mail.test': 'usr_other' };
@@ -21,6 +25,7 @@ async function answer(request: Request): Promise<Response> {
   const url = new URL(request.url);
   seen.push({ path: url.pathname, user: request.headers.get('x-bridge-user') });
   if (silent) await Bun.sleep(1_000);
+  if (broken) return broken();
   if (request.headers.get('authorization') !== `Bridge ${SECRET}`) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -71,6 +76,7 @@ describe('mail connection', () => {
     await resetDb();
     seen.length = 0;
     silent = false;
+    broken = null;
     configure();
   });
   afterEach(() => {
@@ -139,10 +145,44 @@ describe('mail connection', () => {
     const other = await signedIn();
     await owner.api.mail.link.post({ email: 'me@mail.test' });
 
-    expect((await other.api.mail.status.get()).data!.linked).toBeNull();
-    expect((await other.api.mail.folders.get()).status).toBe(404);
+    expect((await other.api.mail.status.get()).status).toBe(403);
+    expect((await other.api.mail.folders.get()).status).toBe(403);
+    expect((await other.api.mail.link.delete()).status).toBe(403);
     expect((await other.api.mail.link.post({ email: 'other@mail.test' })).status).toBe(403);
     expect((await anonymous.mail.folders.get()).status).toBe(401);
+  });
+
+  it('stops answering once the person is no longer the instance owner', async () => {
+    const owner = await signedIn();
+    await owner.api.mail.link.post({ email: 'me@mail.test' });
+    // No route changes the instance role, so the row is written directly.
+    await db.update(userTable).set({ role: 'user' }).where(eq(userTable.id, owner.user.userId));
+
+    expect((await owner.api.mail.folders.get()).status).toBe(403);
+    expect((await owner.api.mail.status.get()).status).toBe(403);
+  });
+
+  it('tells a service without the bridge apart from an unknown address', async () => {
+    const { api } = await signedIn();
+    for (const reply of [
+      () => new Response('<h1>Not found</h1>', { status: 404 }),
+      () => new Response('not json', { status: 200 }),
+      () => Response.json({ email: 'me@mail.test' }),
+      () => Response.json({ error: 'Too many requests' }, { status: 429 }),
+    ]) {
+      broken = reply;
+      expect((await api.mail.link.post({ email: 'me@mail.test' })).status).toBe(502);
+    }
+    broken = null;
+    await api.mail.link.post({ email: 'me@mail.test' });
+    broken = () => Response.json({ methodResponses: [['Mailbox/get', {}, '0']] });
+    expect((await api.mail.folders.get()).status).toBe(502);
+  });
+
+  it('keeps the default time limit when the setting is not a positive number', async () => {
+    const { api } = await signedIn();
+    process.env.MAIL_ENGINE_TIMEOUT_MS = '-5';
+    expect((await api.mail.link.post({ email: 'me@mail.test' })).status).toBe(201);
   });
 
   it('is open to a signed-in browser only, never to an API key', async () => {

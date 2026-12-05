@@ -3,7 +3,7 @@ import type { MailConfig } from './config';
 
 const JMAP_USING = ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'];
 
-const unavailable = () => new HttpError(502, 'The mail service is not available');
+export const unavailable = () => new HttpError(502, 'The mail service is not available');
 
 // The address is the operator's own, on the private network, so it is not SSRF-guarded.
 // `userId` is the engine user to act for; the address lookup acts for nobody.
