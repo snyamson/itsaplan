@@ -231,6 +231,13 @@
       "noCopies": "아직 이전 사본이 없습니다.",
       "restore": "복원",
       "confirmRestore": "복원하려면 한 번 더"
+    },
+    "website": {
+      "title": "웹사이트",
+      "openInTab": "새 탭에서 열기",
+      "signInHint": "로그인하려면 새 탭에서 연 뒤 여기에서 새로고침을 누르세요.",
+      "unavailable": "웹사이트 편집기는 설정 후 인스턴스 소유자가 사용할 수 있습니다.",
+      "reload": "새로고침"
     }
   }
 }

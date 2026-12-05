@@ -231,6 +231,13 @@
       "noCopies": "Henüz önceki kopya yok.",
       "restore": "Geri yükle",
       "confirmRestore": "Geri yüklemek için tekrar basın"
+    },
+    "website": {
+      "title": "Web sitesi",
+      "openInTab": "Yeni sekmede aç",
+      "signInHint": "Giriş yapmak için yeni sekmede açın, sonra burada Yeniden yükle’ye basın.",
+      "unavailable": "Site düzenleyicisi kurulduktan sonra sunucu sahibine açıktır.",
+      "reload": "Yeniden yükle"
     }
   }
 }

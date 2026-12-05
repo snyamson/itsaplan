@@ -243,6 +243,7 @@ services:
       # Legal document URLs shown on the logged-out screens; empty hides the notice.
       - PRIVACY_URL=${PRIVACY_URL:-}
       - TERMS_URL=${TERMS_URL:-}
+      - WEBSITE_STUDIO_URL=${WEBSITE_STUDIO_URL:-https://snyamson.com/studio}
     # /login renders without a session, and without reaching the api.
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3001/login']

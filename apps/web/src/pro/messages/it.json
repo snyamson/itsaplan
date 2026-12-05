@@ -231,6 +231,13 @@
       "noCopies": "Ancora nessuna copia precedente.",
       "restore": "Ripristina",
       "confirmRestore": "Premi di nuovo per ripristinare"
+    },
+    "website": {
+      "title": "Sito web",
+      "openInTab": "Apri in una nuova scheda",
+      "signInHint": "Per accedere, aprilo in una nuova scheda, poi premi Ricarica qui.",
+      "unavailable": "L’editor del sito è disponibile al proprietario dell’istanza dopo la configurazione.",
+      "reload": "Ricarica"
     }
   }
 }

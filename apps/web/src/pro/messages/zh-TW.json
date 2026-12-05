@@ -231,6 +231,13 @@
       "noCopies": "還沒有較早的副本。",
       "restore": "還原",
       "confirmRestore": "再按一次還原"
+    },
+    "website": {
+      "title": "網站",
+      "openInTab": "在新分頁中開啟",
+      "signInHint": "若要登入，請在新分頁中開啟，然後在此按「重新載入」。",
+      "unavailable": "網站編輯器設定後僅執行個體擁有者可用。",
+      "reload": "重新載入"
     }
   }
 }

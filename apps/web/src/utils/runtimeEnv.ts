@@ -7,6 +7,8 @@ export interface RuntimeEnv {
   apiUrl: string;
   privacyUrl: string;
   termsUrl: string;
+  // The editing screen of the owner's website, shown inside the app. Empty for none.
+  websiteStudioUrl?: string;
 }
 
 declare global {
@@ -23,11 +25,22 @@ function readOrigin(name: string): string {
   return process.env[name] || process.env[`NEXT_PUBLIC_${name}`] || '';
 }
 
+// Only an https address is ever framed.
+function secureUrl(value: string | undefined): string {
+  try {
+    const url = new URL(value ?? '');
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function serverRuntimeEnv(): RuntimeEnv {
   return {
     apiUrl: readOrigin('API_URL'),
     privacyUrl: readOrigin('PRIVACY_URL'),
     termsUrl: readOrigin('TERMS_URL'),
+    websiteStudioUrl: secureUrl(process.env.WEBSITE_STUDIO_URL),
   };
 }
 

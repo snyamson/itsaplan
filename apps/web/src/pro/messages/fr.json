@@ -231,6 +231,13 @@
       "noCopies": "Aucune copie antérieure pour le moment.",
       "restore": "Restaurer",
       "confirmRestore": "Appuyez encore pour restaurer"
+    },
+    "website": {
+      "title": "Site web",
+      "openInTab": "Ouvrir dans un nouvel onglet",
+      "signInHint": "Pour vous connecter, ouvrez-le dans un nouvel onglet, puis cliquez ici sur Recharger.",
+      "unavailable": "L’éditeur du site est accessible au propriétaire de l’instance une fois configuré.",
+      "reload": "Recharger"
     }
   }
 }

@@ -41,3 +41,4 @@ data:
   DO_NOT_TRACK: {{ .Values.worker.env.DO_NOT_TRACK | default "1" | quote }}
   PRIVACY_URL: {{ .Values.web.env.PRIVACY_URL | quote }}
   TERMS_URL: {{ .Values.web.env.TERMS_URL | quote }}
+  WEBSITE_STUDIO_URL: {{ .Values.web.env.WEBSITE_STUDIO_URL | quote }}

@@ -79,5 +79,6 @@
     "noHiddenProjects": "No hidden projects",
     "hiddenTag": "Hidden"
   },
-  "vault": "Vault"
+  "vault": "Vault",
+  "website": "Website"
 }

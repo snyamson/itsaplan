@@ -5,6 +5,13 @@ import type { MessageTree } from '@/i18n/messages';
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
   pro: {
+    website: {
+      title: 'Website',
+      openInTab: 'Open in a new tab',
+      signInHint: 'To sign in, open it in a new tab, then press Reload here.',
+      reload: 'Reload',
+      unavailable: 'The website editor is available to the instance owner once it is set up.',
+    },
     vault: {
       codeHidden:
         'Your recovery code was hidden when the vault locked. Make a new one in the vault settings.',

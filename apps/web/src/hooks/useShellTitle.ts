@@ -15,6 +15,7 @@ const SECTION_LABELS = {
   docs: 'documents',
   notes: 'notes',
   vault: 'vault',
+  website: 'website',
   members: 'members',
   public: 'public',
   api: 'apiDocs',

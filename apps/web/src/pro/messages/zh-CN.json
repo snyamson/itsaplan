@@ -231,6 +231,13 @@
       "noCopies": "还没有早期副本。",
       "restore": "恢复",
       "confirmRestore": "再按一次恢复"
+    },
+    "website": {
+      "title": "网站",
+      "openInTab": "在新标签页中打开",
+      "signInHint": "要登录，请在新标签页中打开，然后在此点击“重新加载”。",
+      "unavailable": "网站编辑器配置后仅实例所有者可用。",
+      "reload": "重新加载"
     }
   }
 }

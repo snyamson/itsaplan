@@ -231,6 +231,13 @@
       "noCopies": "Aún no hay copias anteriores.",
       "restore": "Restaurar",
       "confirmRestore": "Pulsa otra vez para restaurar"
+    },
+    "website": {
+      "title": "Sitio web",
+      "openInTab": "Abrir en una pestaña nueva",
+      "signInHint": "Para iniciar sesión, ábrelo en una pestaña nueva y pulsa Recargar aquí.",
+      "unavailable": "El editor del sitio está disponible para el propietario de la instancia una vez configurado.",
+      "reload": "Recargar"
     }
   }
 }

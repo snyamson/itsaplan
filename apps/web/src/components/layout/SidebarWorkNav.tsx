@@ -9,6 +9,7 @@ import {
   SquareKanban,
   StickyNote,
   KeyRound,
+  Globe2,
   Target,
 } from 'lucide-react';
 import {
@@ -20,10 +21,11 @@ import {
   initiativesPath,
   notesPath,
   vaultPath,
+  websitePath,
   projectPath,
   viewPath,
 } from '@/utils/paths';
-import { vaultEnabled } from '@/cloud';
+import { useWebsiteStudio, vaultEnabled } from '@/cloud';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useProjectFeatures } from '@/hooks/useProjectFeatures';
 import { useInboxUnread } from '@/hooks/useInboxUnread';
@@ -44,6 +46,7 @@ export default function SidebarWorkNav({
   projectId: number | null;
 }) {
   const t = useTranslations('nav');
+  const websiteStudio = useWebsiteStudio();
   const pathname = usePathname();
   const routeSub = useShellRoute().sub;
   const { can } = usePermissions();
@@ -202,6 +205,15 @@ export default function SidebarWorkNav({
               icon={KeyRound}
               label={t('vault')}
               active={pathname.endsWith('/vault')}
+              disabled={disabled}
+            />
+          )}
+          {websiteStudio && (
+            <SidebarNavItem
+              href={projectKey ? websitePath(projectKey) : '#'}
+              icon={Globe2}
+              label={t('website')}
+              active={pathname.endsWith('/website')}
               disabled={disabled}
             />
           )}

@@ -231,6 +231,13 @@
       "noCopies": "Belum ada salinan sebelumnya.",
       "restore": "Pulihkan",
       "confirmRestore": "Tekan lagi untuk memulihkan"
+    },
+    "website": {
+      "title": "Situs web",
+      "openInTab": "Buka di tab baru",
+      "signInHint": "Untuk masuk, buka di tab baru, lalu tekan Muat ulang di sini.",
+      "unavailable": "Editor situs tersedia bagi pemilik instans setelah disiapkan.",
+      "reload": "Muat ulang"
     }
   }
 }

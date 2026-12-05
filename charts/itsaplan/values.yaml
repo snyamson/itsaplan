@@ -96,6 +96,7 @@ web:
     HOSTNAME: "0.0.0.0"
     PRIVACY_URL: ""
     TERMS_URL: ""
+    WEBSITE_STUDIO_URL: ""
   resources: {}
   nodeSelector: {}
   tolerations: []

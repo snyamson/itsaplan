@@ -231,6 +231,7 @@ god mode, under **License**.
 | `web.env.HOSTNAME`                    | Bind address                         | `0.0.0.0`                        |
 | `web.env.PRIVACY_URL`                 | Privacy policy URL                   | `""`                             |
 | `web.env.TERMS_URL`                   | Terms of service URL                 | `""`                             |
+| `web.env.WEBSITE_STUDIO_URL` | `""` | Editing screen of your website, shown to the instance owner. |
 | `web.resources`                       | CPU/memory requests and limits       | `{}`                             |
 | `web.nodeSelector`                    | Node selector                        | `{}`                             |
 | `web.tolerations`                     | Tolerations                          | `[]`                             |

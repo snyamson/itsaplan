@@ -189,3 +189,5 @@ export const inviteLink = (origin: string, token: string) => `${origin}/invite/$
 export const godPath = (section: string) => `/god/${section}`;
 
 export const vaultPath = (ref: string) => `${projectPath(ref)}/vault`;
+
+export const websitePath = (ref: string) => `${projectPath(ref)}/website`;

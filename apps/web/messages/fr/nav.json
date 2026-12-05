@@ -79,5 +79,6 @@
     "noHiddenProjects": "Aucun projet masqué",
     "hiddenTag": "Masqué"
   },
-  "vault": "Coffre-fort"
+  "vault": "Coffre-fort",
+  "website": "Site web"
 }

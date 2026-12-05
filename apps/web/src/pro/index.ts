@@ -18,3 +18,5 @@ export { default as VaultPage } from './vault/VaultPage';
 export const vaultEnabled = true;
 // Keeps the welcome tour from linking to a Pro purchase.
 export const proEdition = true;
+export { default as WebsitePage } from './website/WebsitePage';
+export { useWebsiteStudio } from './website/useWebsiteStudio';

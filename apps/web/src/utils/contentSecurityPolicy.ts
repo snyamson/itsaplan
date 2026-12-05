@@ -22,6 +22,12 @@ function apiOrigin(): string {
 // compile and allows no JavaScript eval. The PDF engine starts its worker from a
 // blob: URL, and a document's embedded fonts are loaded from blob: URLs.
 // `frameAncestors` are the sites that may show the page in a frame; none by default.
+// The owner's website studio, when one is configured, may be shown in a frame.
+function studioOrigin(): string {
+  const url = serverRuntimeEnv().websiteStudioUrl;
+  return url ? new URL(url).origin : '';
+}
+
 export function contentSecurityPolicy(frameAncestors: string[] = [], nonce?: string): string {
   const scriptSources = [
     "'self'",
@@ -38,7 +44,7 @@ export function contentSecurityPolicy(frameAncestors: string[] = [], nonce?: str
     "font-src 'self' data: blob:",
     `connect-src 'self' blob: ${apiOrigin()}`.trimEnd(),
     // The video sites a Docs page may embed; isEmbedSrc in @repo/editor names the same three.
-    "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com",
+    `frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com ${studioOrigin()}`.trimEnd(),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
