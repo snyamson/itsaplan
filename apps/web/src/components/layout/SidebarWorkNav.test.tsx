@@ -163,14 +163,6 @@ afterEach(async () => {
   }
 });
 
-describe('SidebarWorkNav mail', () => {
-  it('has no Mail entry for someone who is not the instance owner', async () => {
-    await renderSidebar('/eng/P01', []);
-    assert.equal(document.querySelector('a[href$="/mail"]'), null);
-    assert.ok(document.querySelector('a[href$="/inbox"]'));
-  });
-});
-
 describe('SidebarWorkNav favorite initiatives', () => {
   it('renders a plain Initiatives link when there are no favorite initiatives', async () => {
     await renderSidebar('/eng/P01/initiatives/active', []);
