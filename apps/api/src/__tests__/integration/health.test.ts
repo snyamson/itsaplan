@@ -9,7 +9,7 @@ describe('health', () => {
     const { data, status } = await api.get();
 
     expect(status).toBe(200);
-    expect(data).toEqual({ name: 'Snyamson Desk api', status: 'ok' });
+    expect(data).toEqual({ name: 'Snyamson Workspace api', status: 'ok' });
   });
 
   it('GET /me without a session reports unauthenticated', async () => {

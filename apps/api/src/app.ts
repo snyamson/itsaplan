@@ -403,7 +403,7 @@ export const app = new Elysia()
     },
   })
   // Root doubles as the liveness/health endpoint.
-  .get('/', () => ({ name: 'Snyamson Desk api', status: 'ok' }), {
+  .get('/', () => ({ name: 'Snyamson Workspace api', status: 'ok' }), {
     detail: {
       tags: ['System'],
       summary: 'Check that the api is up',

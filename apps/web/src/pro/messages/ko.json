@@ -219,7 +219,7 @@
       "imported": "추가한 항목: {count}",
       "importFailed": "파일에서 항목을 찾지 못했습니다.",
       "backup": "백업",
-      "backupHint": "백업은 암호화된 상태입니다. 이전 Desk의 백업도 열 수 있습니다.",
+      "backupHint": "백업은 암호화된 상태입니다. 이전 보관함 백업도 열 수 있습니다.",
       "downloadBackup": "암호화된 백업 내려받기",
       "removeAll": "모든 항목 삭제",
       "removeAllHint": "비밀번호와 복구 코드는 유지됩니다. 되돌릴 수 없습니다.",

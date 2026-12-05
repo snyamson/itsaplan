@@ -98,7 +98,7 @@ export const cloudMessages = {
       imported: 'Entries added: {count}',
       importFailed: 'No entries were found in that file.',
       backup: 'Backup',
-      backupHint: 'The backup stays encrypted. Backups made by the old Desk open here too.',
+      backupHint: 'The backup stays encrypted. Older vault backups open here too.',
       downloadBackup: 'Download encrypted backup',
       removeAll: 'Delete all entries',
       removeAllHint: 'Your password and recovery code stay. This cannot be undone.',

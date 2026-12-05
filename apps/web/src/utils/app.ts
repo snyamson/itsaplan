@@ -2,7 +2,7 @@ import { runtimeEnv } from './runtimeEnv';
 
 // The product name shown to users: the login panel, the passkey label in the OS
 // picker, and the account page. It is defined once, so a rebrand is one edit.
-export const APP_NAME = 'Snyamson Desk';
+export const APP_NAME = 'Snyamson Workspace';
 
 // The source of this build, linked from the sidebar and the public share pages.
 export const APP_SITE_URL = 'https://github.com/snyamson/itsaplan';

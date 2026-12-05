@@ -219,7 +219,7 @@
       "imported": "Entradas adicionadas: {count}",
       "importFailed": "Nenhuma entrada encontrada no arquivo.",
       "backup": "Backup",
-      "backupHint": "O backup continua criptografado. Os do antigo Desk também abrem aqui.",
+      "backupHint": "O backup continua criptografado. Backups antigos do cofre também abrem aqui.",
       "downloadBackup": "Baixar backup criptografado",
       "removeAll": "Excluir todas as entradas",
       "removeAllHint": "A senha e o código permanecem. Não dá para desfazer.",

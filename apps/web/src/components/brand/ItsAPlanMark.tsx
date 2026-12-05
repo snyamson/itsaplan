@@ -1,4 +1,4 @@
-// The Snyamson Desk brand mark: the Snyamson tile and S over a sand rule, the same
+// The Snyamson Workspace brand mark: the Snyamson tile and S over a sand rule, the same
 // shapes as the favicon in `app/icon.svg`. It keeps its own colours on every background.
 // Decorative — the caller sets the size via className.
 export default function ItsAPlanMark({ className }: { className?: string }) {

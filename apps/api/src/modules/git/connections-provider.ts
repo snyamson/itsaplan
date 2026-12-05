@@ -830,7 +830,7 @@ function providerWebhookApi(
       url: (hook) => text(hook?.url),
       id: (hook) => text(hook?.uuid),
       body: () => ({
-        description: 'Snyamson Desk',
+        description: 'Snyamson Workspace',
         url: payloadUrl,
         active: true,
         secret,

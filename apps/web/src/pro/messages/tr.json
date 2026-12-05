@@ -219,7 +219,7 @@
       "imported": "Eklenen kayıt: {count}",
       "importFailed": "Dosyada kayıt bulunamadı.",
       "backup": "Yedek",
-      "backupHint": "Yedek şifreli kalır. Eski Desk yedekleri de burada açılır.",
+      "backupHint": "Yedek şifreli kalır. Eski kasa yedekleri de burada açılır.",
       "downloadBackup": "Şifreli yedeği indir",
       "removeAll": "Tüm kayıtları sil",
       "removeAllHint": "Parola ve kurtarma kodu kalır. Geri alınamaz.",

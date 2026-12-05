@@ -219,7 +219,7 @@
     "linkPreview": "Bağlantı önizlemesi",
     "loadingPreview": "Önizleme yükleniyor…",
     "previewUnavailable": "Önizleme mevcut değil. Sayfayı görüntülemek için bağlantıyı açın.",
-    "internalPage": "Snyamson Desk sayfası",
+    "internalPage": "Snyamson Workspace sayfası",
     "internalPreviewUnavailable": "Bu sayfa mevcut değil veya erişiminiz yok.",
     "previewNoteCount": "{count, plural, one {# not} other {# not}}",
     "previewCustomField": "Özel alan",

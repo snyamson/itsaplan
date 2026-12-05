@@ -219,7 +219,7 @@
       "imported": "已新增項目：{count}",
       "importFailed": "檔案中沒有找到項目。",
       "backup": "備份",
-      "backupHint": "備份維持加密。舊版 Desk 的備份也能在此開啟。",
+      "backupHint": "備份維持加密。舊的保管庫備份也能在此開啟。",
       "downloadBackup": "下載加密備份",
       "removeAll": "刪除所有項目",
       "removeAllHint": "密碼與復原代碼保留。此操作無法復原。",

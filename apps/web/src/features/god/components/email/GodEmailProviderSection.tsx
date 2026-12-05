@@ -42,7 +42,7 @@ export default function GodEmailProviderSection({ form }: { form: GodEmailForm }
             id="email-from"
             value={form.from}
             onChange={(e) => form.setFrom(e.target.value)}
-            placeholder="Snyamson Desk <noreply@example.com>"
+            placeholder="Snyamson Workspace <noreply@example.com>"
           />
           <p className="text-xs text-muted-foreground">{t('fromHint')}</p>
         </div>

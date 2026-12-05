@@ -219,7 +219,7 @@
       "imported": "Entradas añadidas: {count}",
       "importFailed": "No se encontraron entradas en ese archivo.",
       "backup": "Copia de seguridad",
-      "backupHint": "La copia sigue cifrada. Las del antiguo Desk también se abren aquí.",
+      "backupHint": "La copia sigue cifrada. Las copias antiguas de la caja fuerte también se abren aquí.",
       "downloadBackup": "Descargar copia cifrada",
       "removeAll": "Eliminar todas las entradas",
       "removeAllHint": "La contraseña y el código se mantienen. No se puede deshacer.",

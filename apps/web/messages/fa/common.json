@@ -219,7 +219,7 @@
     "linkPreview": "پیش‌نمایش پیوند",
     "loadingPreview": "در حال بارگذاری پیش‌نمایش…",
     "previewUnavailable": "پیش‌نمایش در دسترس نیست. پیوند را باز کنید تا این صفحه را ببینید.",
-    "internalPage": "صفحه Snyamson Desk",
+    "internalPage": "صفحه Snyamson Workspace",
     "internalPreviewUnavailable": "این صفحه در دسترس نیست یا شما دسترسی ندارید.",
     "previewNoteCount": "{count, plural, one {# یادداشت} other {# یادداشت}}",
     "previewCustomField": "فیلد سفارشی",

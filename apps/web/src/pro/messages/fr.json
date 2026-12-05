@@ -219,7 +219,7 @@
       "imported": "Entrées ajoutées : {count}",
       "importFailed": "Aucune entrée trouvée dans ce fichier.",
       "backup": "Sauvegarde",
-      "backupHint": "La sauvegarde reste chiffrée. Celles de l’ancien Desk s’ouvrent aussi ici.",
+      "backupHint": "La sauvegarde reste chiffrée. Les anciennes sauvegardes du coffre s’ouvrent aussi ici.",
       "downloadBackup": "Télécharger la sauvegarde chiffrée",
       "removeAll": "Supprimer toutes les entrées",
       "removeAllHint": "Le mot de passe et le code sont conservés. Action irréversible.",

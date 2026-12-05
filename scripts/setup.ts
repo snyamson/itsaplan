@@ -214,7 +214,7 @@ const walk = async (env: EnvFile, fields: Record<string, string>) => {
   }
 };
 
-p.intro('Snyamson Desk setup');
+p.intro('Snyamson Workspace setup');
 
 const mode = answer(
   await p.select({

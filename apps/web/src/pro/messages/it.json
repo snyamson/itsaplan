@@ -219,7 +219,7 @@
       "imported": "Voci aggiunte: {count}",
       "importFailed": "Nessuna voce trovata nel file.",
       "backup": "Backup",
-      "backupHint": "Il backup resta cifrato. Anche quelli del vecchio Desk si aprono qui.",
+      "backupHint": "Il backup resta cifrato. Anche i vecchi backup della cassaforte si aprono qui.",
       "downloadBackup": "Scarica backup cifrato",
       "removeAll": "Elimina tutte le voci",
       "removeAllHint": "Password e codice restano. L’azione è irreversibile.",

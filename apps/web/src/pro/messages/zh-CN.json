@@ -219,7 +219,7 @@
       "imported": "已添加条目：{count}",
       "importFailed": "文件中没有找到条目。",
       "backup": "备份",
-      "backupHint": "备份保持加密。旧版 Desk 的备份也可在此打开。",
+      "backupHint": "备份保持加密。旧的保险库备份也可在此打开。",
       "downloadBackup": "下载加密备份",
       "removeAll": "删除所有条目",
       "removeAllHint": "密码和恢复代码保留。此操作无法撤销。",
