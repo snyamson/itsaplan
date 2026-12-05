@@ -142,6 +142,7 @@ export default function SidebarWorkNav({
               label={t('mail')}
               active={pathname.endsWith('/mail')}
               disabled={disabled}
+              badge={mail.unread}
             />
           )}
           {features.dashboards && can('dashboards', 'read') && (
