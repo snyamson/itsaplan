@@ -33,6 +33,7 @@ export interface ReplyDraft {
 }
 
 const QUOTE = '<blockquote data-quote';
+const MAX_QUOTE = 600_000;
 
 export const formatAddress = ({ name, email }: MailAddress) =>
   name ? `"${name.replace(/"/g, '')}" <${email}>` : email;
@@ -60,12 +61,19 @@ function recipients(source: ReplySource, kind: ReplyKind, own: string) {
   return { to, cc };
 }
 
+// A draft may take at most 1 MB, so a very large original is quoted as shortened text.
+function quote({ html, text }: ReplySource): string {
+  if (html && html.length <= MAX_QUOTE) {
+    return sanitiseMail(html, { showRemote: true, inline: {} });
+  }
+  const plain = escapeHtml((text ?? '').slice(0, MAX_QUOTE / 6));
+  return `<pre style="white-space:pre-wrap">${plain}</pre>`;
+}
+
 export function replyDraft(source: ReplySource, kind: ReplyKind, own: string): ReplyDraft {
   const bare = source.subject.replace(/^(\s*(re|fwd|fw):)+\s*/i, '');
   const { to, cc } = recipients(source, kind, own);
-  const original = source.html
-    ? sanitiseMail(source.html, { showRemote: true, inline: {} })
-    : `<pre style="white-space:pre-wrap">${escapeHtml(source.text ?? '')}</pre>`;
+  const original = quote(source);
   const draft = {
     to: to.map(formatAddress).join(', '),
     cc: cc.map(formatAddress).join(', '),

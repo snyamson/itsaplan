@@ -69,4 +69,14 @@ describe('replying', () => {
     });
     assert.deepEqual(splitDraft(composeHtml('x', '')), { quoted: '' });
   });
+
+  it('quotes a very large message as shortened text, so the draft still saves', () => {
+    const draft = replyDraft(
+      { ...message, html: `<p>${'x'.repeat(900_000)}</p>`, text: 'y'.repeat(300_000) },
+      'reply',
+      'me@mail.test',
+    );
+    assert.ok(draft.quoted.length < 120_000);
+    assert.ok(draft.quoted.includes('yyy'));
+  });
 });

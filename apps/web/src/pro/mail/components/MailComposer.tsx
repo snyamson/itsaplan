@@ -1,0 +1,96 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useMailComposer } from '../hooks/useMailComposer';
+import type { MailDraftSeed } from '../services/mailCompose.service';
+import { mailDocument } from '../utils/mailDocument';
+import MailComposerFiles from './MailComposerFiles';
+import MailFrame from './MailFrame';
+import MailRecipients from './MailRecipients';
+import MailSchedule from './MailSchedule';
+
+export default function MailComposer({
+  seed,
+  onClose,
+}: {
+  seed: MailDraftSeed;
+  onClose: () => void;
+}) {
+  const t = useTranslations('pro.mail');
+  const { fields, files, saved, send, discard, attach, detach, set } = useMailComposer(
+    seed,
+    onClose,
+  );
+  const busy = send.isPending || discard.isPending;
+  const addressed = !!(fields.to + fields.cc + fields.bcc).trim();
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
+      <div className="flex items-center justify-between">
+        <p aria-live="polite" className="text-xs text-muted-foreground">
+          {saved === 'saving' ? t('saving') : saved === 'saved' ? t('draftSaved') : ''}
+        </p>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={t('close')}
+          disabled={busy}
+          onClick={onClose}
+        >
+          <X />
+        </Button>
+      </div>
+      <MailRecipients fields={fields} disabled={busy} onChange={set} />
+      <Textarea
+        dir="auto"
+        aria-label={t('message')}
+        placeholder={t('message')}
+        className="min-h-48"
+        disabled={busy}
+        value={fields.text}
+        onChange={(event) => set({ text: event.target.value })}
+      />
+      {seed.quoted && (
+        <MailFrame
+          title={t('message')}
+          className="h-40 shrink-0"
+          document={mailDocument(seed.quoted, { showRemote: false, inline: {} })}
+        />
+      )}
+      <MailComposerFiles
+        files={files}
+        busy={busy || attach.isPending}
+        onAttach={(added) => attach.mutate(added)}
+        onDetach={(id) => detach.mutate(id)}
+      />
+      {send.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {send.error.message}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          disabled={busy || attach.isPending || !addressed}
+          onClick={() => send.mutate(undefined)}
+        >
+          {t('send')}
+        </Button>
+        <MailSchedule
+          disabled={busy || attach.isPending || !addressed}
+          onSchedule={(at) => send.mutate(at)}
+        />
+        <Button
+          variant="ghost"
+          className="ms-auto"
+          disabled={busy}
+          onClick={() => discard.mutate()}
+        >
+          {t('discard')}
+        </Button>
+      </div>
+    </section>
+  );
+}

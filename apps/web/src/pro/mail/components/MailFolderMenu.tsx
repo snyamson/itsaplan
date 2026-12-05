@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Clock, FolderPlus, ListFilter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { MailFolder } from '../services/mail.service';
+import { folderKey, sortFolders } from '../utils/mailFolders';
+import MailFolderForm from './MailFolderForm';
+
+export type MailView = 'scheduled' | 'rules';
+
+export default function MailFolderMenu({
+  folders,
+  current,
+  onFolder,
+  onView,
+}: {
+  folders: MailFolder[];
+  current: string;
+  onFolder: (id: string) => void;
+  onView: (view: MailView) => void;
+}) {
+  const t = useTranslations('pro.mail');
+  const [adding, setAdding] = useState(false);
+  const row = (id: string) =>
+    cn(
+      'flex w-full shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted',
+      current === id && 'bg-muted font-medium',
+    );
+  return (
+    <nav className="flex gap-1 overflow-x-auto p-2 md:w-48 md:shrink-0 md:flex-col md:overflow-y-auto md:border-e">
+      {sortFolders(folders).map((folder) => {
+        const key = folderKey(folder.role);
+        return (
+          <button
+            key={folder.id}
+            type="button"
+            className={row(folder.id)}
+            onClick={() => onFolder(folder.id)}
+          >
+            <span dir="auto" className="truncate">
+              {key ? t(key) : folder.name}
+            </span>
+            {folder.unread > 0 && (
+              <span className="ms-auto text-xs text-muted-foreground">{folder.unread}</span>
+            )}
+          </button>
+        );
+      })}
+      <button type="button" className={row('scheduled')} onClick={() => onView('scheduled')}>
+        <Clock aria-hidden className="size-4" />
+        {t('scheduled')}
+      </button>
+      <button type="button" className={row('rules')} onClick={() => onView('rules')}>
+        <ListFilter aria-hidden className="size-4" />
+        {t('rules')}
+      </button>
+      {adding ? (
+        <MailFolderForm onDone={() => setAdding(false)} />
+      ) : (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 justify-start"
+          onClick={() => setAdding(true)}
+        >
+          <FolderPlus aria-hidden />
+          {t('newFolder')}
+        </Button>
+      )}
+    </nav>
+  );
+}

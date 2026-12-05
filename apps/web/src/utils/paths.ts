@@ -59,6 +59,8 @@ export const runnerQueuePath = (ref: string) => aiTeamPath(ref, 'queue');
 
 export const inboxPath = (ref: string) => `${projectPath(ref)}/inbox`;
 
+export const mailPath = (ref: string) => `${projectPath(ref)}/mail`;
+
 export const aiAgentsPath = (ref: string) => `${projectPath(ref)}/agents`;
 
 export const mcpServerPath = (ref: string) => `${projectPath(ref)}/mcp`;
