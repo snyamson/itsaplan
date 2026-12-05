@@ -188,3 +188,13 @@ export const userVaultHistory = pgTable(
   },
   (t) => [index('user_vault_history_user_idx').on(t.userId, t.version)],
 );
+
+// Which mail engine user a member's mail is. Only one member may hold a mailbox.
+export const mailLink = pgTable('mail_link', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  engineUserId: text('engine_user_id').notNull().unique(),
+  engineEmail: text('engine_email').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

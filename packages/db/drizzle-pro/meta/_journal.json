@@ -57,6 +57,13 @@
       "when": 1796386515120,
       "tag": "0007_user_vault_history",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796499131640,
+      "tag": "0008_mail_link",
+      "breakpoints": true
     }
   ]
 }

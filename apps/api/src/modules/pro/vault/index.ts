@@ -1,9 +1,8 @@
 import { Elysia } from 'elysia';
 import { requireUser } from '#shared/access';
 import { authContext } from '#shared/auth-context';
-import { HttpError } from '#shared/lib';
-import { getMcpClientRequest, getMcpOAuthToken } from '#shared/mcp-request';
 import { errors } from '#shared/responses';
+import { requireBrowser } from '../browser-only';
 import {
   saveVaultBody,
   vaultCopyParams,
@@ -14,17 +13,7 @@ import {
 } from './model';
 import { getVault, getVaultCopy, listVaultCopies, saveVault } from './service';
 
-// A leaked API key or an assistant's token must not reach, replace or wipe a vault.
-function requireBrowser(request: Request) {
-  if (
-    request.headers.has('x-api-key') ||
-    request.headers.has('authorization') ||
-    getMcpClientRequest(request) ||
-    getMcpOAuthToken(request)
-  ) {
-    throw new HttpError(403, 'The vault opens in a signed-in browser only');
-  }
-}
+const BROWSER_ONLY = 'The vault opens in a signed-in browser only';
 
 // The caller's own vault. No route takes another person's id, and none is an MCP tool.
 export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vault'] } })
@@ -33,7 +22,7 @@ export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vau
   .get(
     '/vault',
     ({ user, request }) => {
-      requireBrowser(request);
+      requireBrowser(request, BROWSER_ONLY);
       return getVault(requireUser(user).id);
     },
     {
@@ -45,7 +34,7 @@ export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vau
   .get(
     '/vault/history',
     ({ user, request }) => {
-      requireBrowser(request);
+      requireBrowser(request, BROWSER_ONLY);
       return listVaultCopies(requireUser(user).id);
     },
     {
@@ -57,7 +46,7 @@ export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vau
   .get(
     '/vault/history/:version',
     ({ user, request, params }) => {
-      requireBrowser(request);
+      requireBrowser(request, BROWSER_ONLY);
       return getVaultCopy(requireUser(user).id, params.version);
     },
     {
@@ -70,7 +59,7 @@ export const vaultRoutes = new Elysia({ name: 'pro-vault', detail: { tags: ['Vau
   .put(
     '/vault',
     ({ user, request, body }) => {
-      requireBrowser(request);
+      requireBrowser(request, BROWSER_ONLY);
       return saveVault(requireUser(user).id, body.version, body.file);
     },
     {
