@@ -41,8 +41,23 @@ async function answer(request: Request): Promise<Response> {
     };
     const [, args, callId] = body.methodCalls[0]!;
     const list = [
-      { id: 'mbx_in', name: 'Inbox', role: 'inbox', unreadEmails: 2, totalEmails: 9 },
-      { id: 'mbx_x', name: 'Projects', role: null, unreadEmails: 0, totalEmails: 4 },
+      { id: 'mbx', name: 'me@mail.test', parentId: null, role: null },
+      {
+        id: 'mbx_in',
+        name: 'Inbox',
+        parentId: 'mbx',
+        role: 'inbox',
+        unreadEmails: 2,
+        totalEmails: 9,
+      },
+      {
+        id: 'mbx_x',
+        name: 'Projects',
+        parentId: 'mbx',
+        role: null,
+        unreadEmails: 0,
+        totalEmails: 4,
+      },
     ];
     return Response.json({
       methodResponses: [['Mailbox/get', { accountId: args.accountId, list }, callId]],
@@ -110,7 +125,7 @@ describe('mail connection', () => {
     });
 
     const folders = await owner.api.mail.folders.get();
-    expect(folders.data).toEqual([
+    expect(folders.data!.folders).toEqual([
       { id: 'mbx_in', name: 'Inbox', role: 'inbox', unread: 2, total: 9 },
       { id: 'mbx_x', name: 'Projects', role: null, unread: 0, total: 4 },
     ]);

@@ -13,12 +13,16 @@ export const MailStatusResponse = t.Object({
   reachable: t.Boolean(),
 });
 
-export const MailFolderListResponse = t.Array(
-  t.Object({
-    id: t.String(),
-    name: t.String(),
-    role: t.Union([t.String(), t.Null()]),
-    unread: t.Number(),
-    total: t.Number(),
-  }),
-);
+export const MailFolderListResponse = t.Object({
+  address: t.String(),
+  name: t.String(),
+  folders: t.Array(
+    t.Object({
+      id: t.String(),
+      name: t.String(),
+      role: t.Union([t.String(), t.Null()]),
+      unread: t.Number(),
+      total: t.Number(),
+    }),
+  ),
+});

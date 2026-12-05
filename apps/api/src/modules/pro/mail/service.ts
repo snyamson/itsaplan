@@ -2,27 +2,9 @@ import { db } from '@repo/db';
 import { mailLink } from '@repo/db/schema/pro';
 import { eq } from 'drizzle-orm';
 import { HttpError, pgErrorCode } from '#shared/lib';
-import { mailConfig, type MailConfig } from './config';
-import { engineFetch, jmapCall, unavailable } from './engine';
-
-interface Mailbox {
-  id: string;
-  name: string;
-  role: string | null;
-  unreadEmails: number;
-  totalEmails: number;
-}
-
-function requireConfig(): MailConfig {
-  const config = mailConfig();
-  if (!config) throw new HttpError(404, 'Mail is not set up on this instance');
-  return config;
-}
-
-async function findLink(userId: string) {
-  const [link] = await db.select().from(mailLink).where(eq(mailLink.userId, userId));
-  return link ?? null;
-}
+import { mailConfig } from './config';
+import { engineFetch, unavailable } from './engine';
+import { findLink, readFolders, requireConfig, requireMailbox } from './mailbox';
 
 const lookupPath = (email: string) => `/api/bridge/user?email=${encodeURIComponent(email)}`;
 
@@ -78,18 +60,6 @@ export async function unlinkMailbox(userId: string): Promise<void> {
 }
 
 export async function listMailFolders(userId: string) {
-  const config = requireConfig();
-  const link = await findLink(userId);
-  if (!link) throw new HttpError(404, 'Mail is not connected');
-  const { list } = await jmapCall<{ list: Mailbox[] }>(config, link.engineUserId, 'Mailbox/get', {
-    ids: null,
-  });
-  if (!Array.isArray(list)) throw unavailable();
-  return list.map((box) => ({
-    id: box.id,
-    name: box.name,
-    role: box.role,
-    unread: box.unreadEmails,
-    total: box.totalEmails,
-  }));
+  const { address, name, folders } = await readFolders(await requireMailbox(userId));
+  return { address, name, folders };
 }

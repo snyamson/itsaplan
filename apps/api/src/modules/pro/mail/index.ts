@@ -4,6 +4,16 @@ import { authContext } from '#shared/auth-context';
 import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { requireBrowser } from '../browser-only';
+import { downloadAttachment } from './blobs';
+import { getThread, listMessages } from './read';
+import {
+  attachmentParams,
+  attachmentQuery,
+  listMessagesQuery,
+  MailMessagePageResponse,
+  MailThreadResponse,
+  threadParams,
+} from './read-model';
 import {
   linkMailBody,
   MailFolderListResponse,
@@ -65,5 +75,44 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
     {
       response: { 200: MailFolderListResponse, ...errors(401, 403, 404, 502) },
       detail: { summary: 'List your mail folders' },
+    },
+  )
+
+  .get(
+    '/mail/messages',
+    ({ user, request, query }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      return listMessages(requireGod(user).id, query);
+    },
+    {
+      query: listMessagesQuery,
+      response: { 200: MailMessagePageResponse, ...errors(400, 401, 403, 404, 502) },
+      detail: { summary: 'List or search your mail' },
+    },
+  )
+
+  .get(
+    '/mail/threads/:threadId',
+    ({ user, request, params }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      return getThread(requireGod(user).id, params.threadId);
+    },
+    {
+      params: threadParams,
+      response: { 200: MailThreadResponse, ...errors(401, 403, 404, 502) },
+      detail: { summary: 'Read a conversation' },
+    },
+  )
+
+  .get(
+    '/mail/attachments/:blobId',
+    ({ user, request, params, query }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      return downloadAttachment(requireGod(user).id, params.blobId, query.name);
+    },
+    {
+      params: attachmentParams,
+      query: attachmentQuery,
+      detail: { summary: 'Download an attachment of your mail' },
     },
   );
