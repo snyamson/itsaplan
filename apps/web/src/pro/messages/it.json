@@ -244,7 +244,7 @@
       "notSetUp": "La posta non è ancora configurata su questo server.",
       "unavailable": "Il servizio di posta non è disponibile.",
       "retry": "Riprova",
-      "connectHint": "Inserisci l’indirizzo della tua casella per collegarla.",
+      "connectHint": "Inserisci l’indirizzo con cui accedi alla posta per collegarla.",
       "address": "Indirizzo email",
       "connect": "Collega",
       "search": "Cerca nella posta",

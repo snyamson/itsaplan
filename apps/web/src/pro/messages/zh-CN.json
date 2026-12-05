@@ -244,7 +244,7 @@
       "notSetUp": "此服务器尚未设置邮件。",
       "unavailable": "邮件服务不可用。",
       "retry": "重试",
-      "connectHint": "输入邮箱地址以连接。",
+      "connectHint": "输入您登录邮件所用的地址以连接。",
       "address": "邮件地址",
       "connect": "连接",
       "search": "搜索邮件",

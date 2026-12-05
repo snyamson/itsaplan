@@ -244,7 +244,7 @@
       "notSetUp": "Surat belum disiapkan di server ini.",
       "unavailable": "Layanan surat tidak tersedia.",
       "retry": "Coba lagi",
-      "connectHint": "Masukkan alamat kotak surat Anda untuk menghubungkannya.",
+      "connectHint": "Masukkan alamat yang Anda pakai untuk masuk ke surat guna menghubungkannya.",
       "address": "Alamat surat",
       "connect": "Hubungkan",
       "search": "Cari surat",

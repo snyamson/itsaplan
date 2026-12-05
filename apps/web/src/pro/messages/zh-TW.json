@@ -244,7 +244,7 @@
       "notSetUp": "此伺服器尚未設定郵件。",
       "unavailable": "郵件服務無法使用。",
       "retry": "重試",
-      "connectHint": "輸入信箱地址以連接。",
+      "connectHint": "輸入您登入郵件所用的地址以連接。",
       "address": "郵件地址",
       "connect": "連接",
       "search": "搜尋郵件",

@@ -10,7 +10,7 @@ export const cloudMessages = {
       notSetUp: 'Mail is not set up on this server yet.',
       unavailable: 'The mail service is not available.',
       retry: 'Try again',
-      connectHint: 'Enter the address of your mailbox to connect it.',
+      connectHint: 'Enter the address you sign in to mail with to connect it.',
       address: 'Mail address',
       connect: 'Connect',
       search: 'Search mail',

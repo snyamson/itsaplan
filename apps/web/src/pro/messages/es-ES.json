@@ -244,7 +244,7 @@
       "notSetUp": "El correo aún no está configurado en este servidor.",
       "unavailable": "El servicio de correo no está disponible.",
       "retry": "Reintentar",
-      "connectHint": "Escribe la dirección de tu buzón para conectarlo.",
+      "connectHint": "Escribe la dirección con la que inicias sesión en el correo para conectarlo.",
       "address": "Dirección de correo",
       "connect": "Conectar",
       "search": "Buscar en el correo",

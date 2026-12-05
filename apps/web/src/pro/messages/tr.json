@@ -244,7 +244,7 @@
       "notSetUp": "Bu sunucuda posta henüz kurulmadı.",
       "unavailable": "Posta hizmeti kullanılamıyor.",
       "retry": "Yeniden dene",
-      "connectHint": "Bağlamak için posta kutunuzun adresini girin.",
+      "connectHint": "Bağlamak için postaya giriş yaptığınız adresi girin.",
       "address": "E-posta adresi",
       "connect": "Bağlan",
       "search": "Postada ara",

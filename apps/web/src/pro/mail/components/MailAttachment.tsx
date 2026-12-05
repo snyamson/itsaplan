@@ -15,26 +15,32 @@ export default function MailAttachment({ file }: { file: MailFile }) {
 
   useEffect(() => () => void (picture && URL.revokeObjectURL(picture)), [picture]);
 
+  const download = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+  };
+
   // The type is set here, never taken from the answer, so a view can only be a picture
   // or a PDF.
   const open = async (view: boolean) => {
+    // A tab opened after the download would be blocked as a pop-up.
+    const tab = view && isPdf ? window.open('', '_blank') : null;
+    if (tab) tab.opener = null;
     try {
       const blob = await fetchMailFile(file);
       if (view && isPicture) {
         setPicture(URL.createObjectURL(new Blob([blob], { type: file.type })));
         return;
       }
-      const type = view ? 'application/pdf' : 'application/octet-stream';
+      const type = tab ? 'application/pdf' : 'application/octet-stream';
       const url = URL.createObjectURL(new Blob([blob], { type }));
-      const link = document.createElement('a');
-      link.href = url;
-      if (view) {
-        link.target = '_blank';
-        link.rel = 'noopener';
-      } else link.download = file.name;
-      link.click();
+      if (tab) tab.location.href = url;
+      else download(url);
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
+      tab?.close();
       toast.error(t('attachmentFailed'));
     }
   };

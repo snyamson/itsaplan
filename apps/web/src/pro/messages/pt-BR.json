@@ -244,7 +244,7 @@
       "notSetUp": "O e-mail ainda não está configurado neste servidor.",
       "unavailable": "O serviço de e-mail está indisponível.",
       "retry": "Tentar novamente",
-      "connectHint": "Informe o endereço da sua caixa para conectá-la.",
+      "connectHint": "Informe o endereço com que você entra no e-mail para conectá-lo.",
       "address": "Endereço de e-mail",
       "connect": "Conectar",
       "search": "Pesquisar e-mail",

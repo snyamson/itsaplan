@@ -244,7 +244,7 @@
       "notSetUp": "Le courrier n’est pas encore configuré sur ce serveur.",
       "unavailable": "Le service de courrier est indisponible.",
       "retry": "Réessayer",
-      "connectHint": "Saisissez l’adresse de votre boîte pour la connecter.",
+      "connectHint": "Saisissez l’adresse avec laquelle vous vous connectez au courrier pour la relier.",
       "address": "Adresse e-mail",
       "connect": "Connecter",
       "search": "Rechercher",
