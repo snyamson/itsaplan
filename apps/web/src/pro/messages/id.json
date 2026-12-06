@@ -400,7 +400,10 @@
       "insertTemplate": "Sisipkan balasan",
       "saveTemplate": "Simpan sebagai balasan",
       "templateTitle": "Nama balasan",
-      "noTemplates": "Belum ada balasan tersimpan."
+      "noTemplates": "Belum ada balasan tersimpan.",
+      "newMessage": "Pesan baru",
+      "showQuoted": "Tampilkan teks kutipan",
+      "hideQuoted": "Sembunyikan teks kutipan"
     }
   }
 }

@@ -400,7 +400,10 @@
       "insertTemplate": "درج پاسخ",
       "saveTemplate": "ذخیره به‌عنوان پاسخ",
       "templateTitle": "نام پاسخ",
-      "noTemplates": "هنوز پاسخ ذخیره‌شده‌ای نیست."
+      "noTemplates": "هنوز پاسخ ذخیره‌شده‌ای نیست.",
+      "newMessage": "پیام جدید",
+      "showQuoted": "نمایش متن نقل‌شده",
+      "hideQuoted": "پنهان کردن متن نقل‌شده"
     }
   }
 }

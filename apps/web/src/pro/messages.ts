@@ -167,6 +167,9 @@ export const cloudMessages = {
       saveTemplate: 'Save as reply',
       templateTitle: 'Reply name',
       noTemplates: 'No saved replies yet.',
+      newMessage: 'New message',
+      showQuoted: 'Show quoted text',
+      hideQuoted: 'Hide quoted text',
     },
     website: {
       title: 'Website',

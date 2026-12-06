@@ -400,7 +400,10 @@
       "insertTemplate": "插入回覆",
       "saveTemplate": "存為回覆",
       "templateTitle": "回覆名稱",
-      "noTemplates": "尚無已存回覆。"
+      "noTemplates": "尚無已存回覆。",
+      "newMessage": "新郵件",
+      "showQuoted": "顯示引用內容",
+      "hideQuoted": "隱藏引用內容"
     }
   }
 }

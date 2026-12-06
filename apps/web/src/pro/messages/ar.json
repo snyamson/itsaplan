@@ -400,7 +400,10 @@
       "insertTemplate": "إدراج رد",
       "saveTemplate": "حفظ كرد",
       "templateTitle": "اسم الرد",
-      "noTemplates": "لا توجد ردود محفوظة بعد."
+      "noTemplates": "لا توجد ردود محفوظة بعد.",
+      "newMessage": "رسالة جديدة",
+      "showQuoted": "عرض النص المقتبس",
+      "hideQuoted": "إخفاء النص المقتبس"
     }
   }
 }

@@ -400,7 +400,10 @@
       "insertTemplate": "插入回复",
       "saveTemplate": "存为回复",
       "templateTitle": "回复名称",
-      "noTemplates": "还没有已存回复。"
+      "noTemplates": "还没有已存回复。",
+      "newMessage": "新邮件",
+      "showQuoted": "显示引用内容",
+      "hideQuoted": "隐藏引用内容"
     }
   }
 }

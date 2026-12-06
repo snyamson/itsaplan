@@ -400,7 +400,10 @@
       "insertTemplate": "Inserisci una risposta",
       "saveTemplate": "Salva come risposta",
       "templateTitle": "Nome della risposta",
-      "noTemplates": "Ancora nessuna risposta salvata."
+      "noTemplates": "Ancora nessuna risposta salvata.",
+      "newMessage": "Nuovo messaggio",
+      "showQuoted": "Mostra il testo citato",
+      "hideQuoted": "Nascondi il testo citato"
     }
   }
 }

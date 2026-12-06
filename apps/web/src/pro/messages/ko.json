@@ -400,7 +400,10 @@
       "insertTemplate": "답장 삽입",
       "saveTemplate": "답장으로 저장",
       "templateTitle": "답장 이름",
-      "noTemplates": "저장된 답장이 없습니다."
+      "noTemplates": "저장된 답장이 없습니다.",
+      "newMessage": "새 메일",
+      "showQuoted": "인용 표시",
+      "hideQuoted": "인용 숨기기"
     }
   }
 }

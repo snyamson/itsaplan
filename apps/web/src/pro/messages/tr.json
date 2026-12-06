@@ -400,7 +400,10 @@
       "insertTemplate": "Yanıt ekle",
       "saveTemplate": "Yanıt olarak kaydet",
       "templateTitle": "Yanıt adı",
-      "noTemplates": "Henüz kayıtlı yanıt yok."
+      "noTemplates": "Henüz kayıtlı yanıt yok.",
+      "newMessage": "Yeni ileti",
+      "showQuoted": "Alıntıyı göster",
+      "hideQuoted": "Alıntıyı gizle"
     }
   }
 }

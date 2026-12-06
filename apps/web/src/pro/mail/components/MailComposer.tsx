@@ -2,18 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useMailComposer } from '../hooks/useMailComposer';
 import type { MailDraftSeed } from '../services/mailCompose.service';
-import { mailDocument } from '../utils/mailDocument';
 import MailComposerFiles from './MailComposerFiles';
-import MailFrame from './MailFrame';
+import MailComposerFooter from './MailComposerFooter';
+import MailComposerHeader from './MailComposerHeader';
+import MailQuotedOriginal from './MailQuotedOriginal';
 import MailRecipients from './MailRecipients';
-import MailTemplatePicker from './MailTemplatePicker';
-import MailSchedule from './MailSchedule';
 
+// A page for writing: a card with room for the message, centred in the space it is given.
 export default function MailComposer({
   seed,
   onClose,
@@ -36,95 +34,50 @@ export default function MailComposer({
   const filing = attach.isPending || detach.isPending;
   const original = seed.quoted || (fields.text === seed.text ? seed.kept : '');
   const addressed = !!(fields.to + fields.cc + fields.bcc).trim();
+  const title = seed.forwardOf ? t('forward') : seed.inReplyTo ? t('reply') : t('newMessage');
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
-      <div className="flex items-center justify-between">
-        <p aria-live="polite" className="text-xs text-muted-foreground">
-          {saved === 'saving' ? t('saving') : saved === 'saved' ? t('draftSaved') : ''}
-        </p>
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label={t('close')}
+    <section className="flex min-h-0 flex-1 justify-center overflow-y-auto p-3 md:p-6">
+      <div className="flex min-h-[32rem] w-full max-w-4xl flex-col rounded-xl border bg-card shadow-sm">
+        <MailComposerHeader title={title} saved={saved} disabled={busy} onClose={onClose} />
+        <MailRecipients fields={fields} disabled={busy} onChange={set} />
+        <Textarea
+          ref={body}
+          dir="auto"
+          aria-label={t('message')}
+          placeholder={t('message')}
+          className="min-h-80 flex-1 resize-none rounded-none border-0 bg-transparent px-5 py-4 text-base leading-7 shadow-none focus-visible:ring-0"
           disabled={busy}
-          onClick={onClose}
-        >
-          <X />
-        </Button>
-      </div>
-      <MailRecipients fields={fields} disabled={busy} onChange={set} />
-      <Textarea
-        ref={body}
-        dir="auto"
-        aria-label={t('message')}
-        placeholder={t('message')}
-        className="min-h-48"
-        disabled={busy}
-        value={fields.text}
-        onChange={(event) => set({ text: event.target.value })}
-      />
-      <MailTemplatePicker
-        text={fields.text}
-        disabled={busy}
-        onInsert={(template) => {
-          const at = body.current?.selectionStart ?? fields.text.length;
-          const after = fields.text.slice(at);
-          const gap = after && !after.startsWith('\n') ? '\n' : '';
-          set({ text: fields.text.slice(0, at) + template + gap + after });
-        }}
-      />
-      {original && (
-        <MailFrame
-          title={t('message')}
-          className="h-40 shrink-0"
-          document={mailDocument(original, { showRemote: false, inline: {} })}
+          value={fields.text}
+          onChange={(event) => set({ text: event.target.value })}
         />
-      )}
-      <MailComposerFiles
-        files={files}
-        busy={busy || filing}
-        onAttach={(added) => attach.mutate(added)}
-        onDetach={(id) => detach.mutate(id)}
-      />
-      {send.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {send.error.message}
-        </p>
-      )}
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        {t('remindAfter')}
-        <select
-          name="followUp"
-          value={followUp ?? ''}
-          disabled={busy}
-          onChange={(event) => setFollowUp(event.target.value ? Number(event.target.value) : null)}
-          className="h-9 rounded-md border bg-background px-2 text-sm"
-        >
-          <option value="">{t('remindNone')}</option>
-          {[1, 3, 7].map((days) => (
-            <option key={days} value={days}>
-              {days}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button disabled={busy || filing || !addressed} onClick={() => send.mutate(undefined)}>
-          {t('send')}
-        </Button>
-        <MailSchedule
-          disabled={busy || filing || !addressed}
-          onSchedule={(at) => send.mutate(at)}
+        {original && <MailQuotedOriginal html={original} />}
+        <MailComposerFiles
+          files={files}
+          busy={busy || filing}
+          onDetach={(id) => detach.mutate(id)}
         />
-        <Button
-          variant="ghost"
-          className="ms-auto"
-          disabled={busy}
-          onClick={() => discard.mutate()}
-        >
-          {t('discard')}
-        </Button>
+        {send.error && (
+          <p role="alert" className="border-t px-5 py-2 text-sm text-destructive">
+            {send.error.message}
+          </p>
+        )}
+        <MailComposerFooter
+          text={fields.text}
+          busy={busy || filing}
+          cannotSend={!addressed}
+          followUp={followUp}
+          onFollowUp={setFollowUp}
+          onInsert={(template) => {
+            const at = body.current?.selectionStart ?? fields.text.length;
+            const after = fields.text.slice(at);
+            const gap = after && !after.startsWith('\n') ? '\n' : '';
+            set({ text: fields.text.slice(0, at) + template + gap + after });
+          }}
+          onAttach={(added) => attach.mutate(added)}
+          onSend={(at) => send.mutate(at)}
+          onDiscard={() => discard.mutate()}
+        />
       </div>
     </section>
   );

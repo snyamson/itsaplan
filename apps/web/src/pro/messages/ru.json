@@ -400,7 +400,10 @@
       "insertTemplate": "Вставить ответ",
       "saveTemplate": "Сохранить как шаблон",
       "templateTitle": "Название шаблона",
-      "noTemplates": "Шаблонов пока нет."
+      "noTemplates": "Шаблонов пока нет.",
+      "newMessage": "Новое письмо",
+      "showQuoted": "Показать цитируемый текст",
+      "hideQuoted": "Скрыть цитируемый текст"
     }
   }
 }

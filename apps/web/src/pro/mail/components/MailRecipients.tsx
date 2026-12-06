@@ -3,6 +3,9 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { MailDraftFields } from '../services/mailCompose.service';
+import MailRecipientRow from './MailRecipientRow';
+
+const FIELD = 'h-12 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0';
 
 export default function MailRecipients({
   fields,
@@ -15,30 +18,43 @@ export default function MailRecipients({
 }) {
   const t = useTranslations('pro.mail');
   const [copies, setCopies] = useState(!!(fields.cc || fields.bcc));
-  const input = (name: 'to' | 'cc' | 'bcc' | 'subject') => (
-    <Input
-      name={name}
-      dir={name === 'subject' ? 'auto' : 'ltr'}
-      aria-label={t(name)}
-      placeholder={t(name)}
-      disabled={disabled}
-      value={fields[name]}
-      onChange={(event) => onChange({ [name]: event.target.value })}
-    />
+  const row = (name: 'to' | 'cc' | 'bcc', extra?: React.ReactNode) => (
+    <MailRecipientRow label={t(name)}>
+      <Input
+        name={name}
+        dir="ltr"
+        aria-label={t(name)}
+        disabled={disabled}
+        className={FIELD}
+        value={fields[name]}
+        onChange={(event) => onChange({ [name]: event.target.value })}
+      />
+      {extra}
+    </MailRecipientRow>
   );
   return (
     <>
-      <div className="flex gap-2">
-        {input('to')}
-        {!copies && (
-          <Button type="button" variant="ghost" onClick={() => setCopies(true)}>
+      {row(
+        'to',
+        !copies && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setCopies(true)}>
             {t('cc')} / {t('bcc')}
           </Button>
-        )}
-      </div>
-      {copies && input('cc')}
-      {copies && input('bcc')}
-      {input('subject')}
+        ),
+      )}
+      {copies && row('cc')}
+      {copies && row('bcc')}
+      <MailRecipientRow label={t('subject')}>
+        <Input
+          name="subject"
+          dir="auto"
+          aria-label={t('subject')}
+          disabled={disabled}
+          className={`${FIELD} text-base font-medium`}
+          value={fields.subject}
+          onChange={(event) => onChange({ subject: event.target.value })}
+        />
+      </MailRecipientRow>
     </>
   );
 }

@@ -133,6 +133,21 @@ describe('MailComposer', () => {
     );
   });
 
+  it('says what you are writing, and keeps the quoted original out of the way until asked', async () => {
+    await render({ quoted: '<blockquote data-quote><p>Original</p></blockquote>', inReplyTo: 'x' });
+    assert.equal(document.querySelector('h2')!.textContent, words.reply);
+    assert.equal(document.querySelector('iframe'), null);
+    page.click(page.button(words.showQuoted));
+    assert.ok(document.querySelector('iframe')!.getAttribute('srcdoc')!.includes('Original'));
+    page.click(page.button(words.hideQuoted));
+    assert.equal(document.querySelector('iframe'), null);
+  });
+
+  it('is headed "New message" when it starts from nothing', async () => {
+    await render({ inReplyTo: undefined });
+    assert.equal(document.querySelector('h2')!.textContent, words.newMessage);
+  });
+
   it('stays open and says why when sending fails', async () => {
     await render();
     page.click(page.button(words.send));

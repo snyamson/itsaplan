@@ -100,7 +100,7 @@ export default function MailScreen({
             key={folderId}
             folderId={folderId}
             selected={open?.threadId ?? null}
-            hidden={reading}
+            hide={writing ? 'all' : open ? 'phone' : 'none'}
             onWrite={() => write(BLANK)}
             onOpen={openMessage}
           />
