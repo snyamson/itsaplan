@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clock, FolderPlus, ListFilter } from 'lucide-react';
+import { Clock, FolderPlus, ListFilter, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MailFolder } from '../services/mail.service';
 import { folderKey, sortFolders } from '../utils/mailFolders';
 import MailFolderForm from './MailFolderForm';
 
-export type MailView = 'scheduled' | 'rules';
+export type MailView = 'scheduled' | 'rules' | 'settings';
 
 export default function MailFolderMenu({
   folders,
@@ -54,6 +54,10 @@ export default function MailFolderMenu({
       <button type="button" className={row('rules')} onClick={() => onView('rules')}>
         <ListFilter aria-hidden className="size-4" />
         {t('rules')}
+      </button>
+      <button type="button" className={row('settings')} onClick={() => onView('settings')}>
+        <Settings aria-hidden className="size-4" />
+        {t('settings')}
       </button>
       {adding ? (
         <MailFolderForm onDone={() => setAdding(false)} />

@@ -19,6 +19,11 @@ beforeEach(async () => {
       const inbox = { id: 'i', name: 'Inbox', role: 'inbox', unread: 0, total: 0 };
       return Response.json({ address: 'a@mail.test', name: 'A', folders: [inbox] });
     }
+    if (path === '/mail/settings') {
+      return Response.json({
+        mailbox: { id: 'i', address: 'a@mail.test', displayName: null, signature: null },
+      });
+    }
     return Response.json({ items: [], nextCursor: null });
   }) as typeof fetch;
 });

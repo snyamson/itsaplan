@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,13 @@ export default function MailComposer({
     onClose,
   );
   const busy = send.isPending || discard.isPending;
+  const body = useRef<HTMLTextAreaElement>(null);
+  // A new message starts at the top, above its signature.
+  useEffect(() => {
+    if (seed.draftId) return;
+    body.current?.focus();
+    body.current?.setSelectionRange(0, 0);
+  }, [seed.draftId]);
   // Sending while a file is still going or coming would send the wrong set.
   const filing = attach.isPending || detach.isPending;
   const original = seed.quoted || (fields.text === seed.text ? seed.kept : '');
@@ -48,6 +56,7 @@ export default function MailComposer({
       </div>
       <MailRecipients fields={fields} disabled={busy} onChange={set} />
       <Textarea
+        ref={body}
         dir="auto"
         aria-label={t('message')}
         placeholder={t('message')}
