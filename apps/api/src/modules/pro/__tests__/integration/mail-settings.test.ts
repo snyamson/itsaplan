@@ -39,6 +39,10 @@ function engineSettings() {
               autoReplyEnabled: true,
               autoReplySubject: 'Away',
               autoReplyBody: 'Back soon',
+              autoReplyHtml: '<p><strong>Back soon</strong></p>',
+              autoReplyStart: '2026-07-01T00:00:00.000Z',
+              autoReplyEnd: '2026-07-10T23:59:59.000Z',
+              autoReplyContactsOnly: true,
             },
           ],
         });
@@ -150,13 +154,22 @@ describe('mail settings', () => {
     const { api } = await linkedOwner();
     const { data, status } = await api.mail.settings.get();
     expect(status).toBe(200);
-    expect(data).toEqual({
+    // The test client turns date strings into dates; the wire carries strings.
+    expect(JSON.parse(JSON.stringify(data))).toEqual({
       mailbox: {
         id: 'mbx1',
         address: 'me@mail.test',
         displayName: 'Me',
         signature: 'Best,\nMe',
-        autoReply: { enabled: true, subject: 'Away', body: 'Back soon' },
+        autoReply: {
+          enabled: true,
+          subject: 'Away',
+          body: 'Back soon',
+          html: '<p><strong>Back soon</strong></p>',
+          start: '2026-07-01T00:00:00.000Z',
+          end: '2026-07-10T23:59:59.000Z',
+          contactsOnly: true,
+        },
       },
       aliases: [{ id: 'al1', address: 'hello@mail.test' }],
       aliasDomains: [{ id: 'd1', hostname: 'mail.test' }],
@@ -190,6 +203,58 @@ describe('mail settings', () => {
       },
     ]);
     expect(sent('PATCH', '/api/mailboxes/mbx2')).toEqual([]);
+  });
+
+  it('sends the first and last day, the formatted message and the contacts choice of an auto-reply, and can clear them', async () => {
+    const { api } = await linkedOwner();
+    const reply = {
+      enabled: true,
+      subject: 'Away',
+      body: 'Back soon',
+      html: '<p>Back soon</p>',
+      start: '2026-07-01T00:00:00.000Z',
+      end: '2026-07-10T23:59:59.999+02:00',
+      contactsOnly: true,
+    };
+    expect((await api.mail.settings.mailbox.patch({ autoReply: reply })).status).toBe(200);
+    await api.mail.settings.mailbox.patch({
+      autoReply: { ...reply, html: null, start: null, end: null, contactsOnly: false },
+    });
+    expect(sent('PATCH', '/api/mailboxes/mbx1').map((call) => call.json)).toEqual([
+      {
+        autoReplyEnabled: true,
+        autoReplySubject: 'Away',
+        autoReplyBody: 'Back soon',
+        autoReplyHtml: '<p>Back soon</p>',
+        autoReplyStart: '2026-07-01T00:00:00.000Z',
+        autoReplyEnd: '2026-07-10T23:59:59.999+02:00',
+        autoReplyContactsOnly: true,
+      },
+      {
+        autoReplyEnabled: true,
+        autoReplySubject: 'Away',
+        autoReplyBody: 'Back soon',
+        autoReplyHtml: null,
+        autoReplyStart: null,
+        autoReplyEnd: null,
+        autoReplyContactsOnly: false,
+      },
+    ]);
+  });
+
+  it('refuses an auto-reply date that is not a date, or an end before the start', async () => {
+    const { api } = await linkedOwner();
+    const base = { enabled: true, subject: 'S', body: 'B' };
+    for (const dates of [
+      { start: 'tomorrow' },
+      { end: '2026-13-45' },
+      { start: '2026-07-10T00:00:00.000Z', end: '2026-07-01T00:00:00.000Z' },
+    ]) {
+      expect(
+        (await api.mail.settings.mailbox.patch({ autoReply: { ...base, ...dates } })).status,
+      ).toBe(400);
+    }
+    expect(sent('PATCH', '/api/mailboxes/mbx1')).toEqual([]);
   });
 
   it('refuses a signature or auto-reply that is too long', async () => {

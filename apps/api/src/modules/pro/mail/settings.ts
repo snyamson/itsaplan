@@ -5,7 +5,15 @@ import { readFolders, requireMailbox, type Mailbox } from './mailbox';
 export interface MailboxInput {
   displayName?: string;
   signature?: string;
-  autoReply?: { enabled: boolean; subject: string; body: string };
+  autoReply?: {
+    enabled: boolean;
+    subject: string;
+    body: string;
+    html?: string | null;
+    start?: string | null;
+    end?: string | null;
+    contactsOnly?: boolean;
+  };
 }
 
 export interface PreferencesInput {
@@ -23,6 +31,10 @@ interface EngineMailbox {
   autoReplyEnabled?: boolean | number | null;
   autoReplySubject?: string | null;
   autoReplyBody?: string | null;
+  autoReplyHtml?: string | null;
+  autoReplyStart?: string | null;
+  autoReplyEnd?: string | null;
+  autoReplyContactsOnly?: boolean | number | null;
 }
 
 const read = <T>(mailbox: Mailbox, path: string) =>
@@ -66,6 +78,10 @@ export async function readSettings(userId: string) {
         enabled: !!own.autoReplyEnabled,
         subject: own.autoReplySubject ?? '',
         body: own.autoReplyBody ?? '',
+        html: own.autoReplyHtml ?? null,
+        start: own.autoReplyStart ?? null,
+        end: own.autoReplyEnd ?? null,
+        contactsOnly: !!own.autoReplyContactsOnly,
       },
     },
     aliases: aliases.aliases.map((alias) => ({
@@ -95,10 +111,23 @@ export async function updateMailbox(userId: string, input: MailboxInput): Promis
           autoReplyEnabled: autoReply.enabled,
           autoReplySubject: autoReply.subject,
           autoReplyBody: autoReply.body,
+          ...(autoReply.html !== undefined ? { autoReplyHtml: autoReply.html } : {}),
+          ...(autoReply.start !== undefined ? { autoReplyStart: autoReply.start } : {}),
+          ...(autoReply.end !== undefined ? { autoReplyEnd: autoReply.end } : {}),
+          ...(autoReply.contactsOnly !== undefined
+            ? { autoReplyContactsOnly: autoReply.contactsOnly }
+            : {}),
         }
       : {}),
   };
   if (!Object.keys(body).length) throw new HttpError(400, 'Nothing to change');
+  if (
+    autoReply?.start &&
+    autoReply.end &&
+    Date.parse(autoReply.end) < Date.parse(autoReply.start)
+  ) {
+    throw new HttpError(400, 'The last day is before the first day');
+  }
   const { mailbox, path } = await linked(userId);
   await change(mailbox, path, 'PATCH', body);
 }
