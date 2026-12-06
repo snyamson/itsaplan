@@ -24,7 +24,12 @@ export const draftFileParams = t.Object({ draftId: engineId, attachmentId: engin
 export const draftFileBody = t.Object({ file: t.File() });
 export const scheduledParams = t.Object({ messageId: engineId });
 export const sendBody = t.Object(
-  { draftId: engineId, scheduledAt: t.Optional(t.String({ maxLength: 40 })) },
+  {
+    draftId: engineId,
+    scheduledAt: t.Optional(t.String({ maxLength: 40 })),
+    // Remind me if nobody has replied after this many days.
+    followUpDays: t.Optional(t.Integer({ minimum: 1, maximum: 30 })),
+  },
   { additionalProperties: false },
 );
 

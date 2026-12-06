@@ -8,6 +8,7 @@ import { downloadAttachment } from './blobs';
 import { BROWSER_ONLY } from './browser-message';
 import { mailComposeRoutes } from './compose-routes';
 import { mailRuleRoutes } from './rules-routes';
+import { mailExtraRoutes } from './extras-routes';
 import { mailSettingsRoutes } from './settings-routes';
 import { getThread, listMessages } from './read';
 import { organiseMessages } from './organise';
@@ -35,6 +36,7 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
   .use(mailComposeRoutes)
   .use(mailRuleRoutes)
   .use(mailSettingsRoutes)
+  .use(mailExtraRoutes)
 
   .get(
     '/mail/status',

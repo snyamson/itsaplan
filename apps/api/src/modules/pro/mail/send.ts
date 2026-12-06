@@ -40,7 +40,12 @@ async function once<T>(key: string, run: () => Promise<T>): Promise<T> {
   });
 }
 
-async function deliver(mailbox: Mailbox, draftId: string, scheduledAt: string | undefined) {
+async function deliver(
+  mailbox: Mailbox,
+  draftId: string,
+  scheduledAt: string | undefined,
+  followUpDays: number | undefined,
+) {
   const draft = await readDraft(mailbox, draftId);
   if (!draft.toAddr?.trim()) throw new HttpError(400, 'Add a recipient');
   if (!draft.subject?.trim()) throw new HttpError(400, 'Add a subject');
@@ -53,6 +58,7 @@ async function deliver(mailbox: Mailbox, draftId: string, scheduledAt: string | 
     references: draft.references,
     threadId: draft.threadId,
     scheduledAt,
+    followUpDays,
   };
   const result = await engineJson<{ messageId: string; scheduled?: boolean }>(
     mailbox.config,
@@ -78,11 +84,14 @@ async function deliver(mailbox: Mailbox, draftId: string, scheduledAt: string | 
   return { id: result.messageId, scheduled: !!result.scheduled };
 }
 
-export async function sendDraft(userId: string, input: { draftId: string; scheduledAt?: string }) {
+export async function sendDraft(
+  userId: string,
+  input: { draftId: string; scheduledAt?: string; followUpDays?: number },
+) {
   const scheduledAt = scheduleTime(input.scheduledAt);
   const mailbox = await requireMailbox(userId);
   return once(`mail-send:${mailbox.userId}:${input.draftId}`, () =>
-    deliver(mailbox, input.draftId, scheduledAt),
+    deliver(mailbox, input.draftId, scheduledAt, input.followUpDays),
   );
 }
 
