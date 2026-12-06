@@ -1,100 +1,71 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Forward, Reply, ReplyAll } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useMailInline } from '../hooks/useMailInline';
+import { cn } from '@/lib/utils';
 import type { MailMessage } from '../services/mail.service';
-import { hasRemoteContent, mailDocument, textDocument } from '../utils/mailDocument';
-import { formatAddress, type ReplyKind } from '../utils/mailReply';
-import MailAttachments from './MailAttachments';
-import MailFrame from './MailFrame';
+import { personName } from '../utils/mailPeople';
+import MailAvatar from './MailAvatar';
+import MailMessageBody from './MailMessageBody';
+import MailMessageHeader from './MailMessageHeader';
 
+// One message of a conversation. An earlier one folds to a line; open, it says who wrote it
+// and shows what they wrote.
 export default function MailThreadMessage({
   message,
   initiallyOpen,
-  onReply,
   onEditDraft,
 }: {
   message: MailMessage;
   initiallyOpen: boolean;
-  onReply: (message: MailMessage, kind: ReplyKind) => void;
   onEditDraft: (id: string) => void;
 }) {
   const t = useTranslations('pro.mail');
   const format = useFormatter();
   const [open, setOpen] = useState(initiallyOpen);
-  const [showRemote, setShowRemote] = useState(false);
-  const inline = useMailInline(message);
-  const { html, text } = message;
-  const page = useMemo(
-    () => (html ? mailDocument(html, { showRemote, inline }) : textDocument(text ?? '')),
-    [html, text, showRemote, inline],
-  );
-  const people = (label: string, list: MailMessage['to']) =>
-    list.length > 0 && (
-      <p className="truncate">
-        {label}: <bdi>{list.map(formatAddress).join(', ')}</bdi>
-      </p>
-    );
 
-  return (
-    <article className="space-y-2 rounded-md border p-3">
+  if (!open) {
+    return (
       <button
         type="button"
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 text-start text-sm"
-        onClick={() => setOpen(!open)}
+        aria-expanded={false}
+        className="flex w-full items-center gap-3 rounded-lg border bg-card px-4 py-3 text-start hover:bg-muted/50"
+        onClick={() => setOpen(true)}
       >
-        <span dir="auto" className="truncate font-medium">
-          {message.from?.name || message.from?.email}
+        <MailAvatar person={message.from} />
+        <span dir="auto" className="w-40 shrink-0 truncate text-sm font-semibold">
+          {personName(message.from)}
         </span>
-        {message.draft && <span className="text-destructive">{t('draft')}</span>}
-        <time className="ms-auto shrink-0 text-xs text-muted-foreground">
-          {format.dateTime(new Date(message.receivedAt), {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}
+        {message.draft && <span className="text-sm text-destructive">{t('draft')}</span>}
+        <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+          {message.preview}
+        </span>
+        <time className="shrink-0 text-xs text-muted-foreground">
+          {format.dateTime(new Date(message.receivedAt), { dateStyle: 'medium' })}
         </time>
       </button>
-      {open && (
-        <>
-          <div className="text-xs text-muted-foreground">
-            {people(t('from'), message.from ? [message.from] : [])}
-            {people(t('to'), message.to)}
-            {people(t('cc'), message.cc)}
-            {people(t('bcc'), message.bcc)}
-          </div>
-          {html && !showRemote && hasRemoteContent(html) && (
-            <div className="flex items-center gap-2 text-xs">
-              <span>{t('picturesHidden')}</span>
-              <Button size="sm" variant="outline" onClick={() => setShowRemote(true)}>
-                {t('showPictures')}
-              </Button>
-            </div>
-          )}
-          <MailFrame title={message.subject || t('noSubject')} document={page} />
-          <MailAttachments files={message.attachments} />
-          {message.draft ? (
-            <Button size="sm" onClick={() => onEditDraft(message.id)}>
-              {t('edit')}
-            </Button>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => onReply(message, 'reply')}>
-                <Reply aria-hidden />
-                {t('reply')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onReply(message, 'replyAll')}>
-                <ReplyAll aria-hidden />
-                {t('replyAll')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onReply(message, 'forward')}>
-                <Forward aria-hidden />
-                {t('forward')}
-              </Button>
-            </div>
-          )}
-        </>
+    );
+  }
+  return (
+    <article
+      className={cn(
+        'space-y-4 rounded-lg border bg-card p-4',
+        message.draft && 'border-destructive/40',
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded
+        className="block w-full text-start"
+        onClick={() => setOpen(false)}
+      >
+        <MailMessageHeader message={message} />
+      </button>
+      {message.draft && <p className="text-sm font-medium text-destructive">{t('draft')}</p>}
+      <MailMessageBody message={message} />
+      {message.draft && (
+        <Button size="sm" onClick={() => onEditDraft(message.id)}>
+          {t('edit')}
+        </Button>
       )}
     </article>
   );

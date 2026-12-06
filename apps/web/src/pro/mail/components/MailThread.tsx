@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   useMailAction,
@@ -11,15 +9,17 @@ import {
   type MailFolder,
   type MailMessage,
 } from '../services/mail.service';
+import { useSnoozeMail } from '../services/mailExtras.service';
 import type { ReplyKind } from '../utils/mailReply';
 import { mailTargets } from '../utils/mailTargets';
-import { useSnoozeMail } from '../services/mailExtras.service';
-import MailActions from './MailActions';
+import MailReadingToolbar from './MailReadingToolbar';
+import MailReplyBar from './MailReplyBar';
 import MailThreadMessage from './MailThreadMessage';
 
 // After these the conversation is no longer where you opened it from.
 const LEAVES: MailAction[] = ['archive', 'trash', 'junk', 'inbox', 'move', 'delete', 'unread'];
 
+// A conversation: what can be done with it above, its messages, and how to answer below.
 export default function MailThread({
   threadId,
   folders,
@@ -54,6 +54,8 @@ export default function MailThread({
   if (!messages) return <Skeleton className="m-4 h-64 flex-1" />;
 
   const targets = mailTargets(messages, folder?.id ?? null);
+  // The answer goes to the latest message that is not a draft of your own.
+  const answerTo = messages.findLast((message) => !message.draft);
   const onAction = (action: MailAction, to?: string) =>
     act.mutate(
       { ids: targets, action, folder: to },
@@ -64,44 +66,47 @@ export default function MailThread({
         },
       },
     );
+  const reply = (kind: ReplyKind) => answerTo && onReply(answerTo, kind);
 
   return (
-    <section className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon" variant="ghost" aria-label={t('back')} onClick={onClose}>
-          <ArrowLeft className="rtl:rotate-180" />
-        </Button>
-        <MailActions
-          folders={folders}
-          folder={folder}
-          starred={messages.some((message) => message.starred)}
-          disabled={act.isPending || snooze.isPending || !targets.length}
-          onAction={onAction}
-          onSnooze={(until) =>
-            snooze.mutate(
-              { ids: targets, until },
-              {
-                onSuccess: ({ failed }) => {
-                  if (failed.length) toast.error(t('error'));
-                  else onClose();
-                },
+    <section className="flex min-h-0 flex-1 flex-col">
+      <MailReadingToolbar
+        folders={folders}
+        folder={folder}
+        starred={messages.some((message) => message.starred)}
+        canReply={!!answerTo}
+        disabled={act.isPending || snooze.isPending || !targets.length}
+        onBack={onClose}
+        onAction={onAction}
+        onReply={reply}
+        onSnooze={(until) =>
+          snooze.mutate(
+            { ids: targets, until },
+            {
+              onSuccess: ({ failed }) => {
+                if (failed.length) toast.error(t('error'));
+                else onClose();
               },
-            )
-          }
-        />
+            },
+          )
+        }
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-4xl space-y-4 px-4 py-5 md:px-6">
+          <h2 dir="auto" className="text-xl font-semibold">
+            {messages[0]!.subject || t('noSubject')}
+          </h2>
+          {messages.map((message, index) => (
+            <MailThreadMessage
+              key={message.id}
+              message={message}
+              initiallyOpen={index === messages.length - 1 || message.unread}
+              onEditDraft={onEditDraft}
+            />
+          ))}
+          {answerTo && <MailReplyBar onReply={reply} />}
+        </div>
       </div>
-      <h2 dir="auto" className="text-lg font-semibold">
-        {messages[0]!.subject || t('noSubject')}
-      </h2>
-      {messages.map((message, index) => (
-        <MailThreadMessage
-          key={message.id}
-          message={message}
-          initiallyOpen={index === messages.length - 1 || message.unread}
-          onReply={onReply}
-          onEditDraft={onEditDraft}
-        />
-      ))}
     </section>
   );
 }

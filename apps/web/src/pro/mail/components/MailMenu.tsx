@@ -12,6 +12,7 @@ export default function MailMenu({
   active = false,
   disabled = false,
   variant = 'ghost',
+  placement = 'up',
   className,
   children,
 }: {
@@ -20,6 +21,8 @@ export default function MailMenu({
   active?: boolean;
   disabled?: boolean;
   variant?: ComponentProps<typeof Button>['variant'];
+  // Which side of the button the list opens on.
+  placement?: 'up' | 'down';
   className?: string;
   children: (close: () => void) => ReactNode;
 }) {
@@ -59,7 +62,10 @@ export default function MailMenu({
       {open && (
         <div
           role="menu"
-          className="absolute start-0 bottom-full z-50 mb-1 min-w-52 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+          className={cn(
+            'absolute start-0 z-50 min-w-52 rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
+            placement === 'up' ? 'bottom-full mb-1' : 'top-full mt-1',
+          )}
         >
           {children(() => setOpen(false))}
         </div>
