@@ -64,6 +64,13 @@
       "when": 1796499131640,
       "tag": "0008_mail_link",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796555347685,
+      "tag": "0009_mail_signatures",
+      "breakpoints": true
     }
   ]
 }

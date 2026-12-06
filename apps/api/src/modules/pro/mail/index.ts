@@ -10,6 +10,7 @@ import { mailComposeRoutes } from './compose-routes';
 import { mailRuleRoutes } from './rules-routes';
 import { mailExtraRoutes } from './extras-routes';
 import { mailSettingsRoutes } from './settings-routes';
+import { mailSignatureRoutes } from './signatures-routes';
 import { getThread, listMessages } from './read';
 import { organiseMessages } from './organise';
 import { MailActionResponse, mailActionBody } from './organise-model';
@@ -37,6 +38,7 @@ export const mailRoutes = new Elysia({ name: 'pro-mail', detail: { tags: ['Mail'
   .use(mailRuleRoutes)
   .use(mailSettingsRoutes)
   .use(mailExtraRoutes)
+  .use(mailSignatureRoutes)
 
   .get(
     '/mail/status',
