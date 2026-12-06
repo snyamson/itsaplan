@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "hiçbir şey"
+      "providerNone": "hiçbir şey",
+      "snooze": "Ertele",
+      "snoozeLater": "Bugün daha sonra",
+      "snoozeTomorrow": "Yarın sabah",
+      "snoozeWeek": "Gelecek hafta",
+      "snoozePick": "Zaman seç",
+      "snoozed": "Ertelenenler",
+      "noSnoozed": "Ertelenen bir şey yok.",
+      "unsnooze": "Şimdi geri getir",
+      "snoozedUntilAt": "{time} geri gelir",
+      "followUps": "Takipler",
+      "followUpHint": "Henüz kimsenin yanıtlamadığı gönderilmiş postalar.",
+      "noFollowUps": "Gecikmiş yanıt yok.",
+      "dismiss": "Yoksay",
+      "remindAgain": "3 gün sonra yine hatırlat",
+      "sentOn": "{time} tarihinde gönderildi",
+      "remindAfter": "Yanıt gelmezse şu kadar gün sonra hatırlat",
+      "remindNone": "Hatırlatma yok",
+      "templates": "Kayıtlı yanıtlar",
+      "templatesHint": "Sık kullandığınız, ileti içine ekleyeceğiniz metinler.",
+      "insertTemplate": "Yanıt ekle",
+      "saveTemplate": "Yanıt olarak kaydet",
+      "templateTitle": "Yanıt adı",
+      "noTemplates": "Henüz kayıtlı yanıt yok."
     }
   }
 }

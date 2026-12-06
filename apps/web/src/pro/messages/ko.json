@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "없음"
+      "providerNone": "없음",
+      "snooze": "다시 알림",
+      "snoozeLater": "오늘 나중에",
+      "snoozeTomorrow": "내일 아침",
+      "snoozeWeek": "다음 주",
+      "snoozePick": "시간 선택",
+      "snoozed": "보류됨",
+      "noSnoozed": "보류된 메일이 없습니다.",
+      "unsnooze": "지금 되돌리기",
+      "snoozedUntilAt": "{time}에 돌아옴",
+      "followUps": "후속 알림",
+      "followUpHint": "아직 아무도 답하지 않은 보낸 메일입니다.",
+      "noFollowUps": "지연된 답장이 없습니다.",
+      "dismiss": "닫기",
+      "remindAgain": "3일 후에 다시 알림",
+      "sentOn": "{time}에 보냄",
+      "remindAfter": "답장이 없으면 알림 (일 후)",
+      "remindNone": "알림 없음",
+      "templates": "저장된 답장",
+      "templatesHint": "자주 쓰는 문구를 메시지에 넣을 수 있습니다.",
+      "insertTemplate": "답장 삽입",
+      "saveTemplate": "답장으로 저장",
+      "templateTitle": "답장 이름",
+      "noTemplates": "저장된 답장이 없습니다."
     }
   }
 }

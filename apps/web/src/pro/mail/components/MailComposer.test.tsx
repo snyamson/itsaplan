@@ -31,6 +31,10 @@ beforeEach(async () => {
     if (path.includes('/attachments/') && init?.method === 'DELETE') {
       return new Promise<Response>((resolve) => (answerDetach = resolve));
     }
+    if (path === '/mail/templates' && (init?.method ?? 'GET') === 'GET') {
+      return Response.json([{ id: 't1', title: 'Thanks', text: 'Thank you for your mail.' }]);
+    }
+    if (path === '/mail/templates') return Response.json({ id: 't2' }, { status: 201 });
     if (path === '/mail/send') return new Promise<Response>((resolve) => (answerSend = resolve));
     return Response.json({ id: 'd1', attachments: [] });
   }) as typeof fetch;
@@ -78,7 +82,10 @@ describe('MailComposer', () => {
     page.click(page.button(words.send));
     await settle();
     assert.deepEqual(
-      calls.map((call) => `${call.method} ${call.path}`),
+      // Reading the saved replies is not part of saving and sending.
+      calls
+        .filter((call) => call.path !== '/mail/templates')
+        .map((call) => `${call.method} ${call.path}`),
       ['POST /mail/drafts', 'POST /mail/send'],
     );
     assert.equal(calls[0]!.body.inReplyTo, 'a@mail.test');
@@ -89,6 +96,41 @@ describe('MailComposer', () => {
     answerSend(Response.json({ id: 'm1', scheduled: false }));
     await until(() => closed > 0);
     assert.equal(closed, 1);
+  });
+
+  it('asks for a reminder when no reply comes, only if you chose one', async () => {
+    await render();
+    page.choose(document.querySelector<HTMLSelectElement>('select[name="followUp"]')!, '3');
+    page.click(page.button(words.send));
+    await until(sent);
+    assert.equal(calls.find((call) => call.path === '/mail/send')!.body.followUpDays, 3);
+  });
+
+  it('puts a saved reply into the message and saves the message as a reply', async () => {
+    await render({ text: 'Hi\n' });
+    await until(() => !!document.querySelector('select[name="template"] option[value="t1"]'));
+    page.choose(document.querySelector<HTMLSelectElement>('select[name="template"]')!, 't1');
+    assert.equal(document.querySelector('textarea')!.value, 'Thank you for your mail.\nHi\n');
+    page.click(page.button(words.saveTemplate));
+    const input = document.querySelector<HTMLInputElement>('input[name="templateTitle"]')!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'Greeting',
+      );
+      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+    page.click(page.button(words.save));
+    await until(() =>
+      calls.some((call) => call.method === 'POST' && call.path === '/mail/templates'),
+    );
+    assert.deepEqual(
+      calls.find((call) => call.method === 'POST' && call.path === '/mail/templates')!.body,
+      {
+        title: 'Greeting',
+        text: 'Thank you for your mail.\nHi\n',
+      },
+    );
   });
 
   it('stays open and says why when sending fails', async () => {

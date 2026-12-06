@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "لا شيء"
+      "providerNone": "لا شيء",
+      "snooze": "تأجيل",
+      "snoozeLater": "لاحقًا اليوم",
+      "snoozeTomorrow": "صباح الغد",
+      "snoozeWeek": "الأسبوع القادم",
+      "snoozePick": "اختر وقتًا",
+      "snoozed": "مؤجلة",
+      "noSnoozed": "لا شيء مؤجل.",
+      "unsnooze": "أعده الآن",
+      "snoozedUntilAt": "يعود {time}",
+      "followUps": "المتابعات",
+      "followUpHint": "رسائل مرسلة لم يردّ عليها أحد بعد.",
+      "noFollowUps": "لا ردود متأخرة.",
+      "dismiss": "تجاهل",
+      "remindAgain": "ذكّرني بعد 3 أيام",
+      "sentOn": "أُرسلت {time}",
+      "remindAfter": "ذكّرني إن لم يصل رد بعد (أيام)",
+      "remindNone": "بلا تذكير",
+      "templates": "الردود المحفوظة",
+      "templatesHint": "نصوص تستخدمها كثيرًا لإدراجها في رسالة.",
+      "insertTemplate": "إدراج رد",
+      "saveTemplate": "حفظ كرد",
+      "templateTitle": "اسم الرد",
+      "noTemplates": "لا توجد ردود محفوظة بعد."
     }
   }
 }

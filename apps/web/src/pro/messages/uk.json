@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "нічого"
+      "providerNone": "нічого",
+      "snooze": "Відкласти",
+      "snoozeLater": "Пізніше сьогодні",
+      "snoozeTomorrow": "Завтра зранку",
+      "snoozeWeek": "Наступного тижня",
+      "snoozePick": "Вибрати час",
+      "snoozed": "Відкладені",
+      "noSnoozed": "Немає відкладених листів.",
+      "unsnooze": "Повернути зараз",
+      "snoozedUntilAt": "Повернеться {time}",
+      "followUps": "Нагадування",
+      "followUpHint": "Надіслані листи, на які ще ніхто не відповів.",
+      "noFollowUps": "Немає прострочених відповідей.",
+      "dismiss": "Сховати",
+      "remindAgain": "Нагадати знову через 3 дні",
+      "sentOn": "Надіслано {time}",
+      "remindAfter": "Нагадати, якщо немає відповіді через (днів)",
+      "remindNone": "Без нагадування",
+      "templates": "Збережені відповіді",
+      "templatesHint": "Тексти, які ви часто використовуєте, щоб вставити в лист.",
+      "insertTemplate": "Вставити відповідь",
+      "saveTemplate": "Зберегти як відповідь",
+      "templateTitle": "Назва відповіді",
+      "noTemplates": "Збережених відповідей ще немає."
     }
   }
 }

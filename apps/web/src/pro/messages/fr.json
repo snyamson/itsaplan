@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "rien"
+      "providerNone": "rien",
+      "snooze": "Reporter",
+      "snoozeLater": "Plus tard aujourd’hui",
+      "snoozeTomorrow": "Demain matin",
+      "snoozeWeek": "La semaine prochaine",
+      "snoozePick": "Choisir une heure",
+      "snoozed": "Reportés",
+      "noSnoozed": "Rien n’est reporté.",
+      "unsnooze": "Rétablir maintenant",
+      "snoozedUntilAt": "Revient {time}",
+      "followUps": "Relances",
+      "followUpHint": "Courrier envoyé auquel personne n’a encore répondu.",
+      "noFollowUps": "Aucune réponse en retard.",
+      "dismiss": "Ignorer",
+      "remindAgain": "Me le rappeler dans 3 jours",
+      "sentOn": "Envoyé {time}",
+      "remindAfter": "Me rappeler sans réponse après (jours)",
+      "remindNone": "Aucun rappel",
+      "templates": "Réponses enregistrées",
+      "templatesHint": "Textes que vous utilisez souvent, à insérer dans un message.",
+      "insertTemplate": "Insérer une réponse",
+      "saveTemplate": "Enregistrer comme réponse",
+      "templateTitle": "Nom de la réponse",
+      "noTemplates": "Aucune réponse enregistrée."
     }
   }
 }

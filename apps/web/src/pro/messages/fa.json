@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "هیچ‌چیز"
+      "providerNone": "هیچ‌چیز",
+      "snooze": "به تعویق انداختن",
+      "snoozeLater": "امروز، بعداً",
+      "snoozeTomorrow": "فردا صبح",
+      "snoozeWeek": "هفته آینده",
+      "snoozePick": "زمان را انتخاب کنید",
+      "snoozed": "به تعویق افتاده",
+      "noSnoozed": "چیزی به تعویق نیفتاده است.",
+      "unsnooze": "همین حالا برگردان",
+      "snoozedUntilAt": "بازگشت در {time}",
+      "followUps": "پیگیری‌ها",
+      "followUpHint": "ایمیل‌های ارسالی که هنوز کسی پاسخ نداده است.",
+      "noFollowUps": "پاسخ معوقه‌ای نیست.",
+      "dismiss": "نادیده گرفتن",
+      "remindAgain": "۳ روز دیگر دوباره یادآوری کن",
+      "sentOn": "ارسال‌شده در {time}",
+      "remindAfter": "اگر پاسخی نیامد پس از (روز) یادآوری کن",
+      "remindNone": "بدون یادآوری",
+      "templates": "پاسخ‌های ذخیره‌شده",
+      "templatesHint": "متن‌هایی که زیاد استفاده می‌کنید تا در پیام بگذارید.",
+      "insertTemplate": "درج پاسخ",
+      "saveTemplate": "ذخیره به‌عنوان پاسخ",
+      "templateTitle": "نام پاسخ",
+      "noTemplates": "هنوز پاسخ ذخیره‌شده‌ای نیست."
     }
   }
 }

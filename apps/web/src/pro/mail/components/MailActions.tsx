@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { MailAction, MailFolder } from '../services/mail.service';
 import { folderKey, sortFolders } from '../utils/mailFolders';
 import MailConfirmButton from './MailConfirmButton';
+import MailSnooze from './MailSnooze';
 
 export default function MailActions({
   folders,
@@ -11,12 +12,14 @@ export default function MailActions({
   starred,
   disabled,
   onAction,
+  onSnooze,
 }: {
   folders: MailFolder[];
   folder: MailFolder | undefined;
   starred: boolean;
   disabled: boolean;
   onAction: (action: MailAction, folder?: string) => void;
+  onSnooze: (until: string) => void;
 }) {
   const t = useTranslations('pro.mail');
   const icon = (label: string, Icon: typeof Archive, action: MailAction) => (
@@ -49,6 +52,7 @@ export default function MailActions({
         : icon(t('markJunk'), ShieldAlert, 'junk')}
       {icon(starred ? t('unstar') : t('star'), Star, starred ? 'unstar' : 'star')}
       {icon(t('markUnread'), Mail, 'unread')}
+      {folder?.role === 'inbox' && <MailSnooze disabled={disabled} onSnooze={onSnooze} />}
       <select
         aria-label={t('move')}
         value=""

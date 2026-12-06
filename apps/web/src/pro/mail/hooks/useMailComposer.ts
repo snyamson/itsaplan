@@ -28,6 +28,8 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
   });
   const [files, setFiles] = useState(seed.attachments);
   const [saved, setSaved] = useState<'saving' | 'saved' | null>(null);
+  // Days to wait for a reply before being reminded; none by default.
+  const [followUp, setFollowUp] = useState<number | null>(null);
   const [saver] = useState(() => {
     const created = new MailDraftSaver(mailDraftStore(seed, setFiles));
     created.id = seed.draftId ?? null;
@@ -98,7 +100,7 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
         if (!latest.current.subject.trim()) {
           latest.current = { ...latest.current, subject: t('noSubject') };
         }
-        return await sendMailDraft(await save(), scheduledAt);
+        return await sendMailDraft(await save(), scheduledAt, followUp ?? undefined);
       } catch (error) {
         closed.current = false;
         throw error;
@@ -146,6 +148,8 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
   return {
     fields,
     files,
+    followUp,
+    setFollowUp,
     saved,
     send,
     discard,

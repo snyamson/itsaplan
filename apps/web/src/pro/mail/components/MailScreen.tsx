@@ -9,9 +9,11 @@ import { replyDraft, type ReplyKind } from '../utils/mailReply';
 import MailBrowser from './MailBrowser';
 import MailComposer from './MailComposer';
 import MailFolderMenu, { type MailView } from './MailFolderMenu';
+import MailFollowUps from './MailFollowUps';
 import MailRules from './MailRules';
 import MailScheduled from './MailScheduled';
 import MailSettings from './MailSettings';
+import MailSnoozed from './MailSnoozed';
 import MailThread from './MailThread';
 
 const BLANK: MailDraftSeed = {
@@ -82,6 +84,16 @@ export default function MailScreen({
       {view === 'rules' && <MailRules folders={folders} />}
       {view === 'scheduled' && <MailScheduled />}
       {view === 'settings' && <MailSettings />}
+      {view === 'followUps' && <MailFollowUps />}
+      {view === 'snoozed' && (
+        <MailSnoozed
+          onOpen={(threadId) => {
+            setView(null);
+            setWriting(null);
+            setOpen({ threadId, searched: true });
+          }}
+        />
+      )}
       {!view && (
         <>
           <MailBrowser

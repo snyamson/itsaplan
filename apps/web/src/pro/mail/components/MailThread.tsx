@@ -13,6 +13,7 @@ import {
 } from '../services/mail.service';
 import type { ReplyKind } from '../utils/mailReply';
 import { mailTargets } from '../utils/mailTargets';
+import { useSnoozeMail } from '../services/mailExtras.service';
 import MailActions from './MailActions';
 import MailThreadMessage from './MailThreadMessage';
 
@@ -38,6 +39,7 @@ export default function MailThread({
   const t = useTranslations('pro.mail');
   const thread = useMailThread(threadId);
   const act = useMailAction();
+  const snooze = useSnoozeMail();
   const messages = thread.data?.messages;
   const marked = useRef(false);
 
@@ -73,8 +75,19 @@ export default function MailThread({
           folders={folders}
           folder={folder}
           starred={messages.some((message) => message.starred)}
-          disabled={act.isPending || !targets.length}
+          disabled={act.isPending || snooze.isPending || !targets.length}
           onAction={onAction}
+          onSnooze={(until) =>
+            snooze.mutate(
+              { ids: targets, until },
+              {
+                onSuccess: ({ failed }) => {
+                  if (failed.length) toast.error(t('error'));
+                  else onClose();
+                },
+              },
+            )
+          }
         />
       </div>
       <h2 dir="auto" className="text-lg font-semibold">

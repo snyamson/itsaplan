@@ -103,8 +103,11 @@ export async function detachMailFile(draftId: string, fileId: string) {
   return draftFiles(draftId);
 }
 
-export const sendMailDraft = (draftId: string, scheduledAt?: string) =>
-  request<{ id: string; scheduled: boolean }>('/mail/send', json('POST', { draftId, scheduledAt }));
+export const sendMailDraft = (draftId: string, scheduledAt?: string, followUpDays?: number) =>
+  request<{ id: string; scheduled: boolean }>(
+    '/mail/send',
+    json('POST', { draftId, scheduledAt, followUpDays }),
+  );
 
 export interface MailScheduledItem {
   id: string;

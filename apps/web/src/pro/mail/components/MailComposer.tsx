@@ -11,6 +11,7 @@ import { mailDocument } from '../utils/mailDocument';
 import MailComposerFiles from './MailComposerFiles';
 import MailFrame from './MailFrame';
 import MailRecipients from './MailRecipients';
+import MailTemplatePicker from './MailTemplatePicker';
 import MailSchedule from './MailSchedule';
 
 export default function MailComposer({
@@ -21,10 +22,8 @@ export default function MailComposer({
   onClose: () => void;
 }) {
   const t = useTranslations('pro.mail');
-  const { fields, files, saved, send, discard, attach, detach, set } = useMailComposer(
-    seed,
-    onClose,
-  );
+  const { fields, files, followUp, setFollowUp, saved, send, discard, attach, detach, set } =
+    useMailComposer(seed, onClose);
   const busy = send.isPending || discard.isPending;
   const body = useRef<HTMLTextAreaElement>(null);
   // A new message starts at the top, above its signature.
@@ -65,6 +64,16 @@ export default function MailComposer({
         value={fields.text}
         onChange={(event) => set({ text: event.target.value })}
       />
+      <MailTemplatePicker
+        text={fields.text}
+        disabled={busy}
+        onInsert={(template) => {
+          const at = body.current?.selectionStart ?? fields.text.length;
+          const after = fields.text.slice(at);
+          const gap = after && !after.startsWith('\n') ? '\n' : '';
+          set({ text: fields.text.slice(0, at) + template + gap + after });
+        }}
+      />
       {original && (
         <MailFrame
           title={t('message')}
@@ -83,6 +92,23 @@ export default function MailComposer({
           {send.error.message}
         </p>
       )}
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        {t('remindAfter')}
+        <select
+          name="followUp"
+          value={followUp ?? ''}
+          disabled={busy}
+          onChange={(event) => setFollowUp(event.target.value ? Number(event.target.value) : null)}
+          className="h-9 rounded-md border bg-background px-2 text-sm"
+        >
+          <option value="">{t('remindNone')}</option>
+          {[1, 3, 7].map((days) => (
+            <option key={days} value={days}>
+              {days}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={busy || filing || !addressed} onClick={() => send.mutate(undefined)}>
           {t('send')}

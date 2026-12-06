@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "tidak ada"
+      "providerNone": "tidak ada",
+      "snooze": "Tunda",
+      "snoozeLater": "Nanti hari ini",
+      "snoozeTomorrow": "Besok pagi",
+      "snoozeWeek": "Minggu depan",
+      "snoozePick": "Pilih waktu",
+      "snoozed": "Ditunda",
+      "noSnoozed": "Tidak ada yang ditunda.",
+      "unsnooze": "Kembalikan sekarang",
+      "snoozedUntilAt": "Kembali {time}",
+      "followUps": "Tindak lanjut",
+      "followUpHint": "Surat terkirim yang belum dibalas siapa pun.",
+      "noFollowUps": "Tidak ada balasan yang tertunda.",
+      "dismiss": "Abaikan",
+      "remindAgain": "Ingatkan lagi dalam 3 hari",
+      "sentOn": "Dikirim {time}",
+      "remindAfter": "Ingatkan jika tak ada balasan setelah (hari)",
+      "remindNone": "Tanpa pengingat",
+      "templates": "Balasan tersimpan",
+      "templatesHint": "Teks yang sering Anda pakai, untuk dimasukkan ke pesan.",
+      "insertTemplate": "Sisipkan balasan",
+      "saveTemplate": "Simpan sebagai balasan",
+      "templateTitle": "Nama balasan",
+      "noTemplates": "Belum ada balasan tersimpan."
     }
   }
 }

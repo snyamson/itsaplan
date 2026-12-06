@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "無"
+      "providerNone": "無",
+      "snooze": "稍後提醒",
+      "snoozeLater": "今天稍後",
+      "snoozeTomorrow": "明天早上",
+      "snoozeWeek": "下週",
+      "snoozePick": "選擇時間",
+      "snoozed": "已稍後提醒",
+      "noSnoozed": "沒有被稍後提醒的郵件。",
+      "unsnooze": "立即取回",
+      "snoozedUntilAt": "將於 {time} 返回",
+      "followUps": "待跟進",
+      "followUpHint": "尚無人回覆的已寄出郵件。",
+      "noFollowUps": "沒有逾期未回覆的郵件。",
+      "dismiss": "忽略",
+      "remindAgain": "3 天後再次提醒",
+      "sentOn": "寄出於 {time}",
+      "remindAfter": "無回覆時提醒（天後）",
+      "remindNone": "不提醒",
+      "templates": "已存回覆",
+      "templatesHint": "常用文字，可插入郵件。",
+      "insertTemplate": "插入回覆",
+      "saveTemplate": "存為回覆",
+      "templateTitle": "回覆名稱",
+      "noTemplates": "尚無已存回覆。"
     }
   }
 }

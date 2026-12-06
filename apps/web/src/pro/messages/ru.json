@@ -377,7 +377,30 @@
       "providerCloudflare": "Cloudflare",
       "providerResend": "Resend",
       "providerSes": "Amazon SES",
-      "providerNone": "ничего"
+      "providerNone": "ничего",
+      "snooze": "Отложить",
+      "snoozeLater": "Позже сегодня",
+      "snoozeTomorrow": "Завтра утром",
+      "snoozeWeek": "На следующей неделе",
+      "snoozePick": "Выбрать время",
+      "snoozed": "Отложенные",
+      "noSnoozed": "Нет отложенных писем.",
+      "unsnooze": "Вернуть сейчас",
+      "snoozedUntilAt": "Вернётся {time}",
+      "followUps": "Напоминания",
+      "followUpHint": "Отправленные письма, на которые ещё никто не ответил.",
+      "noFollowUps": "Нет просроченных ответов.",
+      "dismiss": "Скрыть",
+      "remindAgain": "Напомнить снова через 3 дня",
+      "sentOn": "Отправлено {time}",
+      "remindAfter": "Напомнить, если нет ответа через (дней)",
+      "remindNone": "Без напоминания",
+      "templates": "Шаблоны ответов",
+      "templatesHint": "Тексты, которые вы часто используете, чтобы вставить в письмо.",
+      "insertTemplate": "Вставить ответ",
+      "saveTemplate": "Сохранить как шаблон",
+      "templateTitle": "Название шаблона",
+      "noTemplates": "Шаблонов пока нет."
     }
   }
 }

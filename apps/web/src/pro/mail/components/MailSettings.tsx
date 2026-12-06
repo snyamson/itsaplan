@@ -12,6 +12,7 @@ import MailAliases from './MailAliases';
 import MailDomains from './MailDomains';
 import MailMailboxForm from './MailMailboxForm';
 import MailPreferences from './MailPreferences';
+import MailTemplates from './MailTemplates';
 import MailSettingsSection from './MailSettingsSection';
 
 export default function MailSettings() {
@@ -51,6 +52,9 @@ export default function MailSettings() {
           limits={limits}
           onChange={(patch) => savePreferences.mutate(patch, { onSuccess: saved })}
         />
+      </MailSettingsSection>
+      <MailSettingsSection title={t('templates')} hint={t('templatesHint')}>
+        <MailTemplates />
       </MailSettingsSection>
       <MailSettingsSection title={t('domainsSection')} hint={t('domainsHint')}>
         <MailDomains />
