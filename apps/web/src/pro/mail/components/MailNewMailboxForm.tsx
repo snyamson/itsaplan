@@ -11,7 +11,11 @@ export default function MailNewMailboxForm({
 }: {
   domains: { id: string; hostname: string }[];
   creating: boolean;
-  onCreate: (input: { localPart: string; domainId: string; displayName?: string }) => void;
+  // `reset` empties the form; the caller uses it once the mailbox is made, so a failure keeps what was typed.
+  onCreate: (
+    input: { localPart: string; domainId: string; displayName?: string },
+    reset: () => void,
+  ) => void;
 }) {
   const t = useTranslations('pro.mail');
   const [localPart, setLocalPart] = useState('');
@@ -24,13 +28,17 @@ export default function MailNewMailboxForm({
       className="space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
-        onCreate({
-          localPart: name,
-          domainId,
-          ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
-        });
-        setLocalPart('');
-        setDisplayName('');
+        onCreate(
+          {
+            localPart: name,
+            domainId,
+            ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
+          },
+          () => {
+            setLocalPart('');
+            setDisplayName('');
+          },
+        );
       }}
     >
       <div className="flex flex-wrap items-center gap-2">

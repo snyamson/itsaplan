@@ -81,6 +81,20 @@ describe('MailFormatToolbar', () => {
     assert.ok(!editor().getHTML().includes('<a'));
   });
 
+  it('is not a form, so it can sit inside one, and Enter applies the address', async () => {
+    const editor = await render();
+    page.click(page.button(words.insertImage));
+    const field = document.querySelector<HTMLInputElement>('input[name="imageAddress"]')!;
+    assert.equal(field.closest('form'), null);
+    setValue(field, 'site.test/logo.png');
+    act(() => {
+      field.dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
+    });
+    assert.ok(editor().getHTML().includes('<img src="https://site.test/logo.png"'));
+  });
+
   it('puts in a picture by its web address, and refuses one that is not secure', async () => {
     const editor = await render();
     page.click(page.button(words.insertImage));

@@ -175,6 +175,17 @@ describe('MailComposer', () => {
     assert.equal(page.button(words.send).disabled, true);
   });
 
+  it('does not save a draft when you open it and leave without writing anything', async () => {
+    await render({ text: '' });
+    await settle();
+    await page.done();
+    await settle();
+    assert.deepEqual(
+      calls.filter((call) => call.path.startsWith('/mail/drafts')),
+      [],
+    );
+  });
+
   it('removes a saved draft when discarded', async () => {
     await render({ draftId: 'd9' });
     page.click(page.button(words.discard));

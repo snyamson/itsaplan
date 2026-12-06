@@ -84,7 +84,14 @@ export default function MailSettings() {
             <MailNewMailboxForm
               domains={aliasDomains}
               creating={createMailbox.isPending}
-              onCreate={(input) => createMailbox.mutate(input, { onSuccess: saved })}
+              onCreate={(input, reset) =>
+                createMailbox.mutate(input, {
+                  onSuccess: () => {
+                    saved();
+                    reset();
+                  },
+                })
+              }
             />
           </MailSettingsSection>
         </>

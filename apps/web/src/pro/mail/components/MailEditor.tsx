@@ -53,7 +53,7 @@ export default function MailEditor({
     return () => onEditor(null);
   }, [editor, onEditor]);
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
 
   return <EditorContent editor={editor} className="min-h-0 flex-1" />;

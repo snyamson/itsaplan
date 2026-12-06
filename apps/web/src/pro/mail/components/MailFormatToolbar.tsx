@@ -47,6 +47,25 @@ export default function MailFormatToolbar({
   const off = disabled || !editor;
   const run = (command: (chain: ReturnType<Editor['chain']>) => { run: () => boolean }) =>
     editor && command(editor.chain().focus()).run();
+  // These boxes are plain fields, not forms: the toolbar also sits inside the signature and
+  // vacation forms, and a form cannot hold a form.
+  const enter = (event: React.KeyboardEvent, apply: () => void) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    apply();
+  };
+  const applyPicture = () => {
+    const src = imageSrc(picture);
+    if (!src) return;
+    run((c) => c.setImage({ src }));
+    setPicturing(false);
+  };
+  const applyLink = () => {
+    const href = linkHref(address);
+    if (!href) return;
+    run((c) => c.extendMarkRange('link').setLink({ href }));
+    setLinking(false);
+  };
   const button = (label: string, active: boolean, onClick: () => void, icon: React.ReactNode) => (
     <MailFormatButton label={label} active={active} disabled={off} onClick={onClick}>
       {icon}
@@ -99,16 +118,7 @@ export default function MailFormatToolbar({
         )}
       </div>
       {picturing && (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const src = imageSrc(picture);
-            if (!src) return;
-            run((c) => c.setImage({ src }));
-            setPicturing(false);
-          }}
-        >
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             name="imageAddress"
             dir="ltr"
@@ -117,23 +127,15 @@ export default function MailFormatToolbar({
             placeholder={t('imageAddress')}
             value={picture}
             onChange={(event) => setPicture(event.target.value)}
+            onKeyDown={(event) => enter(event, applyPicture)}
           />
-          <Button type="submit" size="sm">
+          <Button type="button" size="sm" onClick={applyPicture}>
             {t('apply')}
           </Button>
-        </form>
+        </div>
       )}
       {linking && (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const href = linkHref(address);
-            if (!href) return;
-            run((c) => c.extendMarkRange('link').setLink({ href }));
-            setLinking(false);
-          }}
-        >
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             name="linkAddress"
             dir="ltr"
@@ -142,8 +144,9 @@ export default function MailFormatToolbar({
             placeholder={t('linkAddress')}
             value={address}
             onChange={(event) => setAddress(event.target.value)}
+            onKeyDown={(event) => enter(event, applyLink)}
           />
-          <Button type="submit" size="sm">
+          <Button type="button" size="sm" onClick={applyLink}>
             {t('apply')}
           </Button>
           {on?.link && (
@@ -159,7 +162,7 @@ export default function MailFormatToolbar({
               {t('removeLink')}
             </Button>
           )}
-        </form>
+        </div>
       )}
     </div>
   );

@@ -45,7 +45,10 @@ describe('mailboxes', () => {
           { id: 'd2', hostname: 'other.test' },
         ]}
         creating={false}
-        onCreate={(input) => made.push(input)}
+        onCreate={(input, reset) => {
+          made.push(input);
+          reset();
+        }}
       />,
     );
     setValue(document.querySelector('[name="localPart"]')!, ' sales ');
