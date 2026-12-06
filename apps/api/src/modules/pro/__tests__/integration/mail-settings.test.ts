@@ -24,6 +24,7 @@ function engineSettings() {
           mailboxes: [
             {
               id: 'mbx2',
+              senderAddresses: ['other@mail.test'],
               displayName: 'Other',
               signature: 'not mine',
               autoReplyEnabled: false,
@@ -32,6 +33,7 @@ function engineSettings() {
             },
             {
               id: 'mbx1',
+              senderAddresses: ['me@mail.test', 'hello@mail.test'],
               displayName: 'Me',
               signature: 'Best,\nMe',
               autoReplyEnabled: true,
@@ -90,6 +92,15 @@ function engineSettings() {
       return undefined;
     }
     if (path === '/api/mailboxes/mbx1' && method === 'PATCH') return Response.json({ ok: true });
+    if (path === '/api/mailboxes' && method === 'POST') {
+      return call.json!.localPart === 'taken'
+        ? Response.json({ error: 'Mailbox already exists' }, { status: 409 })
+        : Response.json({
+            id: 'mbx3',
+            address: `${call.json!.localPart}@mail.test`,
+            type: 'personal',
+          });
+    }
     if (path === '/api/mailboxes/mbx1/aliases' && method === 'POST') {
       return call.json!.localPart === 'taken'
         ? Response.json({ error: 'An alias already uses this address' }, { status: 409 })
@@ -289,6 +300,37 @@ describe('mail settings', () => {
     expect((await setup.post({ record: 'txt' as never })).status).toBe(400);
   });
 
+  it('lists your mailboxes, saying which one this app reads', async () => {
+    const { api } = await linkedOwner();
+    expect((await api.mail.mailboxes.get()).data).toEqual([
+      { id: 'mbx2', address: 'other@mail.test', displayName: 'Other', current: false },
+      { id: 'mbx1', address: 'me@mail.test', displayName: 'Me', current: true },
+    ]);
+  });
+
+  it('makes a new mailbox on a domain of yours, and says when the address is taken', async () => {
+    const { api } = await linkedOwner();
+    const made = await api.mail.mailboxes.post({
+      localPart: 'Sales',
+      domainId: 'd1',
+      displayName: 'Sales team',
+    });
+    expect(made.status).toBe(201);
+    expect(made.data).toEqual({ id: 'mbx3', address: 'sales@mail.test' });
+    expect(sent('POST', '/api/mailboxes')[0]!.json).toEqual({
+      localPart: 'sales',
+      domainId: 'd1',
+      displayName: 'Sales team',
+      type: 'personal',
+    });
+    expect((await api.mail.mailboxes.post({ localPart: 'taken', domainId: 'd1' })).status).toBe(
+      409,
+    );
+    for (const localPart of ['a b', '', 'x'.repeat(65), 'a@b']) {
+      expect((await api.mail.mailboxes.post({ localPart, domainId: 'd1' })).status).toBe(400);
+    }
+  });
+
   it('is closed to everyone but the owner', async () => {
     await linkedOwner();
     const api = authedApi((await signUpTestUser()).cookie);
@@ -296,5 +338,7 @@ describe('mail settings', () => {
     expect((await api.mail.settings.mailbox.patch({ signature: 'x' })).status).toBe(403);
     expect((await api.mail.domains.get()).status).toBe(403);
     expect((await api.mail.domains.post({ hostname: 'a.example.com' })).status).toBe(403);
+    expect((await api.mail.mailboxes.get()).status).toBe(403);
+    expect((await api.mail.mailboxes.post({ localPart: 'x', domainId: 'd1' })).status).toBe(403);
   });
 });

@@ -90,6 +90,24 @@ export const domainBody = t.Object(
   },
   { additionalProperties: false },
 );
+export const MailboxListResponse = t.Array(
+  t.Object({
+    id: t.String(),
+    address: t.String(),
+    displayName: Nullable,
+    // The one this app is reading and writing as.
+    current: t.Boolean(),
+  }),
+);
+export const mailboxCreateBody = t.Object(
+  {
+    localPart: t.String({ pattern: '^[A-Za-z0-9._+-]{1,64}$' }),
+    domainId: engineId,
+    displayName: t.Optional(t.String({ maxLength: 100 })),
+  },
+  { additionalProperties: false },
+);
+export const MailboxCreatedResponse = t.Object({ id: t.String(), address: t.String() });
 export const domainParams = t.Object({ domainId: engineId });
 export const domainSetupBody = t.Object(
   {

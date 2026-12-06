@@ -6,6 +6,7 @@ import { errors } from '#shared/responses';
 import { requireBrowser } from '../browser-only';
 import { BROWSER_ONLY } from './browser-message';
 import { addDomain, listDomains, setupDomainRecord } from './domains';
+import { createMailbox, listMailboxes } from './mailboxes';
 import { addAlias, readSettings, removeAlias, updateMailbox, updatePreferences } from './settings';
 import {
   AliasCreatedResponse,
@@ -17,6 +18,9 @@ import {
   domainParams,
   domainSetupBody,
   mailboxBody,
+  MailboxCreatedResponse,
+  mailboxCreateBody,
+  MailboxListResponse,
   OkResponse,
   preferencesBody,
   SettingsResponse,
@@ -97,6 +101,33 @@ export const mailSettingsRoutes = new Elysia({
       params: aliasParams,
       response: { ...refusals },
       detail: { summary: 'Remove an alias from your mailbox' },
+    },
+  )
+
+  .get(
+    '/mail/mailboxes',
+    ({ user, request }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      return listMailboxes(requireGod(user).id);
+    },
+    {
+      response: { 200: MailboxListResponse, ...refusals },
+      detail: { summary: 'List your mailboxes' },
+    },
+  )
+
+  .post(
+    '/mail/mailboxes',
+    async ({ user, request, body, set }) => {
+      requireBrowser(request, BROWSER_ONLY);
+      const created = await createMailbox(requireGod(user).id, body);
+      set.status = 201;
+      return created;
+    },
+    {
+      body: mailboxCreateBody,
+      response: { 201: MailboxCreatedResponse, ...refusals },
+      detail: { summary: 'Make a new mailbox' },
     },
   )
 
