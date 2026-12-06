@@ -16,13 +16,14 @@ export default function MailAttachButton({
     <>
       <Button
         type="button"
-        size="sm"
+        size="icon"
         variant="ghost"
+        title={t('attach')}
+        aria-label={t('attach')}
         disabled={busy}
         onClick={() => picker.current?.click()}
       >
         <Paperclip aria-hidden />
-        {t('attach')}
       </Button>
       <input
         ref={picker}

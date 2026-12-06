@@ -412,7 +412,8 @@
       "undone": "Envio cancelado. A mensagem voltou aos rascunhos.",
       "undoWindow": "Tempo para desfazer um envio (segundos)",
       "off": "Desligado",
-      "starred": "Com estrela"
+      "starred": "Com estrela",
+      "undoLate": "Tarde demais para desfazer: a mensagem já está a caminho."
     }
   }
 }

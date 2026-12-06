@@ -412,7 +412,8 @@
       "undone": "Gönderim iptal edildi. İleti Taslaklar’a döndü.",
       "undoWindow": "Göndermeyi geri alma süresi (saniye)",
       "off": "Kapalı",
-      "starred": "Yıldızlılar"
+      "starred": "Yıldızlılar",
+      "undoLate": "Geri almak için çok geç: ileti zaten yolda."
     }
   }
 }

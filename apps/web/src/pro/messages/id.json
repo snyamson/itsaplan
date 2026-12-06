@@ -412,7 +412,8 @@
       "undone": "Pengiriman dibatalkan. Pesan kembali ke Draf.",
       "undoWindow": "Waktu untuk membatalkan pengiriman (detik)",
       "off": "Mati",
-      "starred": "Berbintang"
+      "starred": "Berbintang",
+      "undoLate": "Terlambat untuk membatalkan: pesan sudah dikirim."
     }
   }
 }

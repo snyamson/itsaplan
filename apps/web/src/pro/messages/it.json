@@ -412,7 +412,8 @@
       "undone": "Invio annullato. Il messaggio è tornato nelle bozze.",
       "undoWindow": "Tempo per annullare un invio (secondi)",
       "off": "Disattivato",
-      "starred": "Speciali"
+      "starred": "Speciali",
+      "undoLate": "Troppo tardi per annullare: il messaggio è già in viaggio."
     }
   }
 }

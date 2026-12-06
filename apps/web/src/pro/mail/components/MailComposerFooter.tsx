@@ -38,13 +38,14 @@ export default function MailComposerFooter({
         <MailTemplatePicker text={text} disabled={busy} onInsert={onInsert} />
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           className="ms-auto text-muted-foreground"
+          title={t('discard')}
+          aria-label={t('discard')}
           disabled={busy}
           onClick={onDiscard}
         >
           <Trash2 aria-hidden />
-          {t('discard')}
         </Button>
       </div>
       <label className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

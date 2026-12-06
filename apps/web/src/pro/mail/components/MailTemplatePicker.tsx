@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookmarkPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,12 +77,14 @@ export default function MailTemplatePicker({
       ) : (
         <Button
           type="button"
-          size="sm"
+          size="icon"
           variant="ghost"
+          title={t('saveTemplate')}
+          aria-label={t('saveTemplate')}
           disabled={disabled || !text.trim()}
           onClick={() => setNaming(true)}
         >
-          {t('saveTemplate')}
+          <BookmarkPlus aria-hidden />
         </Button>
       )}
     </div>

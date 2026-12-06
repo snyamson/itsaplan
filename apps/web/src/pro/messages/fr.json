@@ -412,7 +412,8 @@
       "undone": "Envoi annulé. Le message est revenu dans les brouillons.",
       "undoWindow": "Délai pour annuler un envoi (secondes)",
       "off": "Désactivé",
-      "starred": "Suivis"
+      "starred": "Suivis",
+      "undoLate": "Trop tard pour annuler : le message est déjà parti."
     }
   }
 }

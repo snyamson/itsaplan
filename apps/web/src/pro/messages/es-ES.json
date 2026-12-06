@@ -412,7 +412,8 @@
       "undone": "Envío cancelado. El mensaje está de nuevo en Borradores.",
       "undoWindow": "Tiempo para deshacer un envío (segundos)",
       "off": "Desactivado",
-      "starred": "Destacados"
+      "starred": "Destacados",
+      "undoLate": "Demasiado tarde para deshacer: el mensaje ya va de camino."
     }
   }
 }

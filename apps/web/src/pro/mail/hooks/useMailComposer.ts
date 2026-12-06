@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ApiError } from '@/lib/api/core/client';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
@@ -103,7 +104,12 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
             onClick: () =>
               void cancelMailSend(result.id)
                 .then(() => toast.success(t('undone')))
-                .catch(() => toast.error(t('error')))
+                // The engine refuses once it has started to send.
+                .catch((error: unknown) =>
+                  toast.error(
+                    error instanceof ApiError && error.status === 409 ? t('undoLate') : t('error'),
+                  ),
+                )
                 .finally(refresh),
           }
         : undefined,

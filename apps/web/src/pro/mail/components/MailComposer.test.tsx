@@ -35,6 +35,9 @@ beforeEach(async () => {
       return Response.json([{ id: 't1', title: 'Thanks', text: 'Thank you for your mail.' }]);
     }
     if (path === '/mail/templates') return Response.json({ id: 't2' }, { status: 201 });
+    if (path === '/mail/scheduled/late/cancel') {
+      return Response.json({ error: 'This message is already being sent' }, { status: 409 });
+    }
     if (path === '/mail/send') return new Promise<Response>((resolve) => (answerSend = resolve));
     return Response.json({ id: 'd1', attachments: [] });
   }) as typeof fetch;
@@ -199,6 +202,35 @@ describe('MailComposer', () => {
       );
     } finally {
       toast.success = original;
+    }
+  });
+
+  it('says it is too late when the engine has already sent the message', async () => {
+    const { toast } = await import('sonner');
+    const shown: { message: unknown; data?: { action?: { onClick: () => void } } }[] = [];
+    const originalSuccess = toast.success;
+    const originalError = toast.error;
+    const errors: unknown[] = [];
+    toast.success = ((message: unknown, data?: never) => {
+      shown.push({ message, data });
+      return originalSuccess(message as string, data);
+    }) as typeof toast.success;
+    toast.error = ((message: unknown) => {
+      errors.push(message);
+      return originalError(message as string);
+    }) as typeof toast.error;
+    try {
+      await render();
+      page.click(page.button(words.send));
+      await until(sent);
+      answerSend(Response.json({ id: 'late', scheduled: false, undoMs: 1000 }));
+      await until(() => closed > 0);
+      shown.find((entry) => entry.message === words.sentToast)!.data!.action!.onClick();
+      await until(() => errors.length > 0);
+      assert.deepEqual(errors, [words.undoLate]);
+    } finally {
+      toast.success = originalSuccess;
+      toast.error = originalError;
     }
   });
 

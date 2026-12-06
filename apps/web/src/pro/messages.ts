@@ -176,6 +176,7 @@ export const cloudMessages = {
       shrink: 'Shrink',
       undo: 'Undo',
       undone: 'Sending cancelled. The message is back in Drafts.',
+      undoLate: 'Too late to undo: the message is already on its way.',
       undoWindow: 'Time to undo a send (seconds)',
       off: 'Off',
       starred: 'Starred',
