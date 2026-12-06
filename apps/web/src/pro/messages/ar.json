@@ -438,7 +438,16 @@
       "newMailbox": "صندوق بريد جديد",
       "addressName": "الاسم قبل علامة @",
       "createMailbox": "إنشاء صندوق بريد",
-      "inUse": "قيد الاستخدام هنا"
+      "inUse": "قيد الاستخدام هنا",
+      "insertImage": "صورة من عنوان ويب",
+      "imageAddress": "عنوان الصورة (https://…)",
+      "newSignature": "توقيع جديد",
+      "signatureName": "اسم التوقيع",
+      "deleteSignature": "حذف التوقيع",
+      "signatureForNew": "للرسائل الجديدة",
+      "signatureForReplies": "للردود والتحويلات",
+      "noSignature": "بدون توقيع",
+      "signaturesHint": "يظهر التوقيع فوق النص المقتبس. تُعرض الصورة من عنوانها على الويب، لذا يجب أن تكون على موقع عام مثل موقعك."
     }
   }
 }

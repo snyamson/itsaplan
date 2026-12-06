@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import {
   Bold,
   Eraser,
+  Image as ImageIcon,
   Italic,
   Link as LinkIcon,
   List,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { linkHref } from '../utils/mailLink';
+import { imageSrc, linkHref } from '../utils/mailLink';
 import MailFormatButton from './MailFormatButton';
 
 // The formatting a mail needs, above the buttons that send it.
@@ -28,6 +29,8 @@ export default function MailFormatToolbar({
   const t = useTranslations('pro.mail');
   const [linking, setLinking] = useState(false);
   const [address, setAddress] = useState('');
+  const [picturing, setPicturing] = useState(false);
+  const [picture, setPicture] = useState('');
   const on = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -80,12 +83,46 @@ export default function MailFormatToolbar({
           <LinkIcon />,
         )}
         {button(
+          t('insertImage'),
+          picturing,
+          () => {
+            setPicture('');
+            setPicturing(!picturing);
+          },
+          <ImageIcon />,
+        )}
+        {button(
           t('clearFormatting'),
           false,
           () => run((c) => c.unsetAllMarks().clearNodes()),
           <Eraser />,
         )}
       </div>
+      {picturing && (
+        <form
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const src = imageSrc(picture);
+            if (!src) return;
+            run((c) => c.setImage({ src }));
+            setPicturing(false);
+          }}
+        >
+          <Input
+            name="imageAddress"
+            dir="ltr"
+            className="h-8 w-72"
+            aria-label={t('imageAddress')}
+            placeholder={t('imageAddress')}
+            value={picture}
+            onChange={(event) => setPicture(event.target.value)}
+          />
+          <Button type="submit" size="sm">
+            {t('apply')}
+          </Button>
+        </form>
+      )}
       {linking && (
         <form
           className="flex flex-wrap items-center gap-2"

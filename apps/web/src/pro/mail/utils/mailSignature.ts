@@ -1,30 +1,24 @@
 import type { MailDraftSeed } from '../services/mailCompose.service';
 
-const ENTITIES: Record<string, string> = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&nbsp;': ' ',
-};
+const isEmpty = (html: string) => !html.replace(/<p>\s*<\/p>/gi, '').trim();
 
-// A signature saved in the old app may be HTML. It is edited and sent as text here.
-export function signatureText(signature: string | null | undefined): string {
-  const value = signature?.trim() ?? '';
-  if (!/<\/?[a-z][a-z0-9]*[\s>/]/i.test(value)) return value;
-  return value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity]!)
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+// A new message or a reply starts with an empty line, then the signature. The quoted
+// original is added after the message when it is saved, so the signature is above it.
+// A draft that was opened, or a message that already has text, keeps what it has.
+export function withSignature(seed: MailDraftSeed, signature: string | null): MailDraftSeed {
+  const html = signature?.trim() ?? '';
+  if (!html || isEmpty(html) || seed.draftId || seed.text || seed.bodyHtml) return seed;
+  return { ...seed, bodyHtml: `<p></p>${html}` };
 }
 
-// New text goes above the signature. A draft that was opened already has its own.
-export function withSignature(seed: MailDraftSeed, signature: string | null): MailDraftSeed {
-  const text = signatureText(signature);
-  if (!text || seed.draftId || seed.text) return seed;
-  return { ...seed, text: `\n\n${text}` };
+// The signature chosen for this kind of message: replies and forwards have their own.
+export function chosenSignature(
+  list:
+    | { signatures: { id: string; html: string }[]; newId: string | null; replyId: string | null }
+    | undefined,
+  seed: Pick<MailDraftSeed, 'inReplyTo' | 'forwardOf'>,
+): string | null {
+  if (!list) return null;
+  const id = seed.inReplyTo || seed.forwardOf ? list.replyId : list.newId;
+  return list.signatures.find((signature) => signature.id === id)?.html ?? null;
 }

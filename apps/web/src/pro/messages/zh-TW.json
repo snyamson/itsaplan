@@ -438,7 +438,16 @@
       "newMailbox": "新增信箱",
       "addressName": "@ 前的名稱",
       "createMailbox": "建立信箱",
-      "inUse": "目前使用"
+      "inUse": "目前使用",
+      "insertImage": "透過網址插入圖片",
+      "imageAddress": "圖片網址 (https://…)",
+      "newSignature": "新增簽名",
+      "signatureName": "簽名名稱",
+      "deleteSignature": "刪除簽名",
+      "signatureForNew": "用於新郵件",
+      "signatureForReplies": "用於回覆和轉寄",
+      "noSignature": "無簽名",
+      "signaturesHint": "簽名位於引用文字上方。圖片透過網址顯示，因此必須放在公開網站上，例如您的網站。"
     }
   }
 }

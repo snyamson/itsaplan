@@ -438,7 +438,16 @@
       "newMailbox": "Kotak surat baru",
       "addressName": "Nama sebelum @",
       "createMailbox": "Buat kotak surat",
-      "inUse": "Dipakai di sini"
+      "inUse": "Dipakai di sini",
+      "insertImage": "Gambar dari alamat web",
+      "imageAddress": "Alamat gambar (https://…)",
+      "newSignature": "Tanda tangan baru",
+      "signatureName": "Nama tanda tangan",
+      "deleteSignature": "Hapus tanda tangan",
+      "signatureForNew": "Untuk pesan baru",
+      "signatureForReplies": "Untuk balasan dan terusan",
+      "noSignature": "Tanpa tanda tangan",
+      "signaturesHint": "Tanda tangan ada di atas teks kutipan. Gambar ditampilkan dari alamat webnya, jadi harus ada di situs publik, seperti situs Anda."
     }
   }
 }

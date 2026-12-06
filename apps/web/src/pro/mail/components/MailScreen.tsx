@@ -3,8 +3,8 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type { MailFolder, MailMessage, MailSummary } from '../services/mail.service';
 import { openMailDraft, type MailDraftSeed } from '../services/mailCompose.service';
-import { useMailSettings } from '../services/mailSettings.service';
-import { withSignature } from '../utils/mailSignature';
+import { useSignatures } from '../services/mailSignatures.service';
+import { chosenSignature, withSignature } from '../utils/mailSignature';
 import { replyDraft, type ReplyKind } from '../utils/mailReply';
 import MailBrowser from './MailBrowser';
 import MailComposer from './MailComposer';
@@ -41,12 +41,12 @@ export default function MailScreen({
   // Each composer is its own: the number remounts it for the next draft.
   const [writing, setWriting] = useState<{ number: number; seed: MailDraftSeed } | null>(null);
   const folder = folders.find(({ id }) => id === folderId);
-  const signature = useMailSettings().data?.mailbox.signature ?? null;
+  const signatures = useSignatures().data;
 
   const write = (seed: MailDraftSeed) =>
     setWriting((current) => ({
       number: (current?.number ?? 0) + 1,
-      seed: withSignature(seed, signature),
+      seed: withSignature(seed, chosenSignature(signatures, seed)),
     }));
   const editDraft = (id: string) =>
     void openMailDraft(id)

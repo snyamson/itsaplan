@@ -80,4 +80,18 @@ describe('MailFormatToolbar', () => {
     page.click(page.button(words.removeLink));
     assert.ok(!editor().getHTML().includes('<a'));
   });
+
+  it('puts in a picture by its web address, and refuses one that is not secure', async () => {
+    const editor = await render();
+    page.click(page.button(words.insertImage));
+    const field = () => document.querySelector<HTMLInputElement>('input[name="imageAddress"]')!;
+    setValue(field(), 'http://site.test/logo.png');
+    page.click(page.button(words.apply));
+    assert.ok(!editor().getHTML().includes('<img'));
+
+    setValue(field(), 'site.test/logo.png');
+    page.click(page.button(words.apply));
+    assert.ok(editor().getHTML().includes('<img src="https://site.test/logo.png"'));
+    assert.equal(document.querySelector('input[name="imageAddress"]'), null);
+  });
 });

@@ -438,7 +438,16 @@
       "newMailbox": "Nuova casella",
       "addressName": "Nome prima della @",
       "createMailbox": "Crea casella",
-      "inUse": "In uso qui"
+      "inUse": "In uso qui",
+      "insertImage": "Immagine da indirizzo web",
+      "imageAddress": "Indirizzo dell’immagine (https://…)",
+      "newSignature": "Nuova firma",
+      "signatureName": "Nome della firma",
+      "deleteSignature": "Elimina firma",
+      "signatureForNew": "Per i nuovi messaggi",
+      "signatureForReplies": "Per risposte e inoltri",
+      "noSignature": "Nessuna firma",
+      "signaturesHint": "La firma va sopra il testo citato. L’immagine viene mostrata dal suo indirizzo web, quindi deve stare su un sito pubblico, come il tuo."
     }
   }
 }

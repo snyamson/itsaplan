@@ -438,7 +438,16 @@
       "newMailbox": "Nouvelle boîte",
       "addressName": "Nom avant le @",
       "createMailbox": "Créer la boîte",
-      "inUse": "Utilisée ici"
+      "inUse": "Utilisée ici",
+      "insertImage": "Image par adresse web",
+      "imageAddress": "Adresse de l’image (https://…)",
+      "newSignature": "Nouvelle signature",
+      "signatureName": "Nom de la signature",
+      "deleteSignature": "Supprimer la signature",
+      "signatureForNew": "Pour les nouveaux messages",
+      "signatureForReplies": "Pour les réponses et transferts",
+      "noSignature": "Aucune signature",
+      "signaturesHint": "La signature se place au-dessus du texte cité. L’image s’affiche depuis son adresse web : elle doit donc être sur un site public, comme le vôtre."
     }
   }
 }

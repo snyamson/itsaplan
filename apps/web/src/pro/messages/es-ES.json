@@ -438,7 +438,16 @@
       "newMailbox": "Nuevo buzón",
       "addressName": "Nombre antes de la @",
       "createMailbox": "Crear buzón",
-      "inUse": "En uso aquí"
+      "inUse": "En uso aquí",
+      "insertImage": "Imagen por dirección web",
+      "imageAddress": "Dirección de la imagen (https://…)",
+      "newSignature": "Nueva firma",
+      "signatureName": "Nombre de la firma",
+      "deleteSignature": "Eliminar firma",
+      "signatureForNew": "Para mensajes nuevos",
+      "signatureForReplies": "Para respuestas y reenvíos",
+      "noSignature": "Sin firma",
+      "signaturesHint": "La firma va encima del texto citado. La imagen se muestra desde su dirección web, así que debe estar en un sitio público, como el tuyo."
     }
   }
 }

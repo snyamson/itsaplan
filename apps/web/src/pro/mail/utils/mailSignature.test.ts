@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { signatureText, withSignature } from './mailSignature';
+import { chosenSignature, withSignature } from './mailSignature';
 
 const blank = {
   to: '',
@@ -11,24 +11,45 @@ const blank = {
   quoted: '',
   attachments: [],
 };
+const SIGNATURE = '<p><strong>Ama</strong></p><p><img src="https://site.test/logo.png"></p>';
 
-describe('the signature of new mail', () => {
+describe('the signature of a message', () => {
   it('goes below an empty message, leaving the first line for what you write', () => {
-    assert.equal(withSignature(blank, 'Best,\nMe').text, '\n\nBest,\nMe');
-    assert.equal(withSignature(blank, null).text, '');
-    assert.equal(withSignature(blank, '   ').text, '');
+    assert.equal(withSignature(blank, SIGNATURE).bodyHtml, `<p></p>${SIGNATURE}`);
+    assert.equal(withSignature(blank, null).bodyHtml, undefined);
+    assert.equal(withSignature(blank, '  <p></p> ').bodyHtml, undefined);
   });
 
-  it('is added once, and never to a draft you opened or text already typed', () => {
-    const once = withSignature(blank, 'Me');
-    assert.equal(withSignature(once, 'Me').text, once.text);
-    assert.equal(withSignature({ ...blank, draftId: 'd1' }, 'Me').text, '');
-    assert.equal(withSignature({ ...blank, text: 'Hi' }, 'Me').text, 'Hi');
+  it('goes above the quoted text of a reply, since the quote is added after the message', () => {
+    const reply = { ...blank, inReplyTo: 'a@mail.test', quoted: '<blockquote>Hi</blockquote>' };
+    const seed = withSignature(reply, SIGNATURE);
+    assert.equal(seed.bodyHtml, `<p></p>${SIGNATURE}`);
+    assert.equal(seed.quoted, '<blockquote>Hi</blockquote>');
   });
 
-  it('is read as text when it was stored as HTML', () => {
-    assert.equal(signatureText('<p>Best,</p><p>Me &amp; Co</p>'), 'Best,\nMe & Co');
-    assert.equal(signatureText('A<br>B'), 'A\nB');
-    assert.equal(signatureText('  plain  '), 'plain');
+  it('is not added twice, nor to a draft that was opened, nor to a message with text', () => {
+    const once = withSignature(blank, SIGNATURE);
+    assert.equal(withSignature(once, SIGNATURE).bodyHtml, once.bodyHtml);
+    assert.equal(withSignature({ ...blank, draftId: 'd1' }, SIGNATURE).bodyHtml, undefined);
+    assert.equal(withSignature({ ...blank, text: 'Hi' }, SIGNATURE).bodyHtml, undefined);
+  });
+});
+
+describe('which signature a message gets', () => {
+  const list = {
+    signatures: [
+      { id: 'a', html: '<p>A</p>' },
+      { id: 'b', html: '<p>B</p>' },
+    ],
+    newId: 'a',
+    replyId: 'b',
+  };
+  it('takes the one for new mail, or for replies and forwards, or none', () => {
+    assert.equal(chosenSignature(list, {}), '<p>A</p>');
+    assert.equal(chosenSignature(list, { inReplyTo: 'x' }), '<p>B</p>');
+    assert.equal(chosenSignature(list, { forwardOf: 'x' }), '<p>B</p>');
+    assert.equal(chosenSignature({ ...list, replyId: null }, { inReplyTo: 'x' }), null);
+    assert.equal(chosenSignature({ ...list, newId: 'gone' }, {}), null);
+    assert.equal(chosenSignature(undefined, {}), null);
   });
 });

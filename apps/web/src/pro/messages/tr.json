@@ -438,7 +438,16 @@
       "newMailbox": "Yeni posta kutusu",
       "addressName": "@ öncesi ad",
       "createMailbox": "Posta kutusu oluştur",
-      "inUse": "Burada kullanımda"
+      "inUse": "Burada kullanımda",
+      "insertImage": "Web adresinden resim",
+      "imageAddress": "Resim adresi (https://…)",
+      "newSignature": "Yeni imza",
+      "signatureName": "İmza adı",
+      "deleteSignature": "İmzayı sil",
+      "signatureForNew": "Yeni iletiler için",
+      "signatureForReplies": "Yanıt ve iletmeler için",
+      "noSignature": "İmza yok",
+      "signaturesHint": "İmza alıntı metnin üstüne konur. Resim web adresinden gösterilir, bu yüzden sizin siteniz gibi herkese açık bir sitede olmalıdır."
     }
   }
 }

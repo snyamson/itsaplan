@@ -55,21 +55,3 @@ describe('the auto-reply of a mailbox', () => {
     assert.deepEqual(saved, [{ enabled: true, subject: 'Away', body: 'Back soon' }]);
   });
 });
-
-describe('the signature', () => {
-  it('shows an old HTML signature as text and saves what you type as text', async () => {
-    const { default: MailSignatureForm } = await import('./MailSignatureForm');
-    const saved: string[] = [];
-    page.render(
-      <MailSignatureForm
-        signature="<p>Best,</p><p>Me</p>"
-        saving={false}
-        onSave={(text) => saved.push(text)}
-      />,
-    );
-    assert.equal(field('signature').value, 'Best,\nMe');
-    type(field('signature'), 'Regards');
-    page.click(page.button(words.save));
-    assert.deepEqual(saved, ['Regards']);
-  });
-});

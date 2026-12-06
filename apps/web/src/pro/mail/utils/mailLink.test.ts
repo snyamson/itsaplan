@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { linkHref } from './mailLink';
+import { imageSrc, linkHref } from './mailLink';
+
+describe('a picture address', () => {
+  it('keeps a secure web address, adds https:// to a bare one, and refuses everything else', () => {
+    assert.equal(imageSrc(' https://a.test/logo.png '), 'https://a.test/logo.png');
+    assert.equal(imageSrc('a.test/logo.png'), 'https://a.test/logo.png');
+    for (const bad of [
+      'http://a.test/x.png',
+      'data:image/png;base64,AAAA',
+      'javascript:alert(1)',
+      'blob:x',
+      '  ',
+      'https://',
+    ]) {
+      assert.equal(imageSrc(bad), null, bad);
+    }
+  });
+});
 
 describe('a link address', () => {
   it('keeps web and mail addresses, adds https:// to a bare one, and refuses other schemes', () => {

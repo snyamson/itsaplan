@@ -438,7 +438,16 @@
       "newMailbox": "Nova caixa",
       "addressName": "Nome antes do @",
       "createMailbox": "Criar caixa",
-      "inUse": "Em uso aqui"
+      "inUse": "Em uso aqui",
+      "insertImage": "Imagem por endereço web",
+      "imageAddress": "Endereço da imagem (https://…)",
+      "newSignature": "Nova assinatura",
+      "signatureName": "Nome da assinatura",
+      "deleteSignature": "Excluir assinatura",
+      "signatureForNew": "Para novas mensagens",
+      "signatureForReplies": "Para respostas e encaminhamentos",
+      "noSignature": "Sem assinatura",
+      "signaturesHint": "A assinatura fica acima do texto citado. A imagem é exibida pelo endereço web, então precisa estar em um site público, como o seu."
     }
   }
 }

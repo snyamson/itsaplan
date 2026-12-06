@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import Image from '@tiptap/extension-image';
 import StarterKit from '@tiptap/starter-kit';
 
 // The body of a message: formatted text with the few things a mail needs.
@@ -28,6 +29,8 @@ export default function MailEditor({
         horizontalRule: false,
         link: { openOnClick: false, autolink: true },
       }),
+      // Pictures come from a web address; ones held in the page itself are not taken.
+      Image.configure({ inline: true, allowBase64: false }),
     ],
     content: initialHtml,
     editable: !disabled,
@@ -38,7 +41,7 @@ export default function MailEditor({
         'aria-multiline': 'true',
         dir: 'auto',
         class:
-          'min-h-40 px-5 py-4 text-base leading-7 outline-none [&_a]:text-primary [&_a]:underline [&_blockquote]:border-s-2 [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:min-h-7 [&_ul]:list-disc [&_ul]:ps-6',
+          'min-h-40 px-5 py-4 text-base leading-7 outline-none [&_a]:text-primary [&_a]:underline [&_img]:inline-block [&_img]:max-w-full [&_blockquote]:border-s-2 [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:min-h-7 [&_ul]:list-disc [&_ul]:ps-6',
       },
     },
     onUpdate: ({ editor: updated }) =>

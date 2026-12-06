@@ -438,7 +438,16 @@
       "newMailbox": "صندوق پستی جدید",
       "addressName": "نام پیش از @",
       "createMailbox": "ایجاد صندوق پستی",
-      "inUse": "در حال استفاده"
+      "inUse": "در حال استفاده",
+      "insertImage": "تصویر با نشانی وب",
+      "imageAddress": "نشانی تصویر (https://…)",
+      "newSignature": "امضای جدید",
+      "signatureName": "نام امضا",
+      "deleteSignature": "حذف امضا",
+      "signatureForNew": "برای پیام‌های جدید",
+      "signatureForReplies": "برای پاسخ و ارسال مجدد",
+      "noSignature": "بدون امضا",
+      "signaturesHint": "امضا بالای متن نقل‌شده قرار می‌گیرد. تصویر از نشانی وب خود نمایش داده می‌شود، پس باید در یک سایت عمومی مانند سایت شما باشد."
     }
   }
 }

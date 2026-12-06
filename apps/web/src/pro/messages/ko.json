@@ -438,7 +438,16 @@
       "newMailbox": "새 메일함",
       "addressName": "@ 앞 이름",
       "createMailbox": "메일함 만들기",
-      "inUse": "여기서 사용 중"
+      "inUse": "여기서 사용 중",
+      "insertImage": "웹 주소로 사진 넣기",
+      "imageAddress": "사진 주소 (https://…)",
+      "newSignature": "새 서명",
+      "signatureName": "서명 이름",
+      "deleteSignature": "서명 삭제",
+      "signatureForNew": "새 메시지용",
+      "signatureForReplies": "답장 및 전달용",
+      "noSignature": "서명 없음",
+      "signaturesHint": "서명은 인용문 위에 들어갑니다. 사진은 웹 주소에서 불러오므로 본인 사이트 같은 공개 사이트에 있어야 합니다."
     }
   }
 }

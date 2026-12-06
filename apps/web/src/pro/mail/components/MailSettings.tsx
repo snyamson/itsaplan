@@ -18,7 +18,7 @@ import MailNewMailboxForm from './MailNewMailboxForm';
 import MailPreferences from './MailPreferences';
 import MailSenderForm from './MailSenderForm';
 import MailSettingsSection from './MailSettingsSection';
-import MailSignatureForm from './MailSignatureForm';
+import MailSignatures from './MailSignatures';
 import MailTabs from './MailTabs';
 import MailTemplates from './MailTemplates';
 import MailVacationForm from './MailVacationForm';
@@ -89,15 +89,7 @@ export default function MailSettings() {
           </MailSettingsSection>
         </>
       )}
-      {tab === 'signatures' && (
-        <MailSettingsSection title={t('signaturesTab')}>
-          <MailSignatureForm
-            signature={mailbox.signature}
-            saving={saveMailbox.isPending}
-            onSave={(signature) => save({ signature })}
-          />
-        </MailSettingsSection>
-      )}
+      {tab === 'signatures' && <MailSignatures />}
       {tab === 'vacation' && (
         <MailSettingsSection title={t('vacationReply')}>
           <MailVacationForm

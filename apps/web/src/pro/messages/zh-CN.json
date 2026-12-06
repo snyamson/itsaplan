@@ -438,7 +438,16 @@
       "newMailbox": "新建邮箱",
       "addressName": "@ 前的名称",
       "createMailbox": "创建邮箱",
-      "inUse": "当前使用"
+      "inUse": "当前使用",
+      "insertImage": "通过网址插入图片",
+      "imageAddress": "图片网址 (https://…)",
+      "newSignature": "新建签名",
+      "signatureName": "签名名称",
+      "deleteSignature": "删除签名",
+      "signatureForNew": "用于新邮件",
+      "signatureForReplies": "用于回复和转发",
+      "noSignature": "无签名",
+      "signaturesHint": "签名位于引用文字上方。图片通过网址显示，因此必须放在公开网站上，例如您的网站。"
     }
   }
 }
