@@ -88,10 +88,10 @@ describe('MailComposer', () => {
         .map((call) => `${call.method} ${call.path}`),
       ['POST /mail/drafts', 'POST /mail/send'],
     );
-    assert.equal(calls[0]!.body.inReplyTo, 'a@mail.test');
-    assert.equal(calls[0]!.body.subject, words.noSubject);
-    assert.equal(calls[0]!.body.html, '<div>Hello</div>');
-    assert.equal(calls[1]!.body.draftId, 'd1');
+    assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.inReplyTo, 'a@mail.test');
+    assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.subject, words.noSubject);
+    assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.html, '<div>Hello</div>');
+    assert.equal(calls.find((call) => call.path === '/mail/send')!.body.draftId, 'd1');
 
     answerSend(Response.json({ id: 'm1', scheduled: false }));
     await until(() => closed > 0);
