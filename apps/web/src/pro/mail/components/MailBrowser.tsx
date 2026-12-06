@@ -17,8 +17,8 @@ export default function MailBrowser({
 }: {
   folderId: string;
   selected: string | null;
-  // A phone shows one column at a time; writing takes the whole width.
-  hide: 'none' | 'phone' | 'all';
+  // A phone shows one column at a time.
+  hide: 'none' | 'phone';
   onWrite: () => void;
   onOpen: (message: MailSummary, searching: boolean) => void;
 }) {
@@ -35,7 +35,7 @@ export default function MailBrowser({
     <div
       className={cn(
         'min-h-0 flex-1 flex-col md:flex md:w-80 md:flex-none md:border-e lg:w-96',
-        hide === 'all' ? 'hidden' : hide === 'phone' ? 'hidden md:flex' : 'flex',
+        hide === 'phone' ? 'hidden md:flex' : 'flex',
       )}
     >
       <div className="flex items-center gap-2 p-2">

@@ -52,7 +52,12 @@ export const DraftResponse = t.Object({
   threadId: Nullable,
   attachments: t.Array(File),
 });
-export const MailSentResponse = t.Object({ id: t.String(), scheduled: t.Boolean() });
+export const MailSentResponse = t.Object({
+  id: t.String(),
+  scheduled: t.Boolean(),
+  // How long the send can still be undone, when the engine is holding it.
+  undoMs: t.Optional(t.Number()),
+});
 export const ScheduledListResponse = t.Array(
   t.Object({ id: t.String(), to: t.String(), subject: t.String(), scheduledAt: Nullable }),
 );

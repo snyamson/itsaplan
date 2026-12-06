@@ -403,7 +403,16 @@
       "noTemplates": "还没有已存回复。",
       "newMessage": "新邮件",
       "showQuoted": "显示引用内容",
-      "hideQuoted": "隐藏引用内容"
+      "hideQuoted": "隐藏引用内容",
+      "minimize": "最小化",
+      "restore": "还原",
+      "expand": "展开",
+      "shrink": "缩小",
+      "undo": "撤销",
+      "undone": "已取消发送，邮件已回到草稿。",
+      "undoWindow": "撤销发送的时间（秒）",
+      "off": "关闭",
+      "starred": "已加星标"
     }
   }
 }

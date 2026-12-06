@@ -403,7 +403,16 @@
       "noTemplates": "Belum ada balasan tersimpan.",
       "newMessage": "Pesan baru",
       "showQuoted": "Tampilkan teks kutipan",
-      "hideQuoted": "Sembunyikan teks kutipan"
+      "hideQuoted": "Sembunyikan teks kutipan",
+      "minimize": "Kecilkan",
+      "restore": "Pulihkan",
+      "expand": "Perbesar",
+      "shrink": "Perkecil",
+      "undo": "Urungkan",
+      "undone": "Pengiriman dibatalkan. Pesan kembali ke Draf.",
+      "undoWindow": "Waktu untuk membatalkan pengiriman (detik)",
+      "off": "Mati",
+      "starred": "Berbintang"
     }
   }
 }

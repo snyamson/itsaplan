@@ -60,7 +60,12 @@ async function deliver(
     scheduledAt,
     followUpDays,
   };
-  const result = await engineJson<{ messageId: string; scheduled?: boolean }>(
+  const result = await engineJson<{
+    messageId: string;
+    scheduled?: boolean;
+    undoSeconds?: number;
+    undoRemainingMs?: number;
+  }>(
     mailbox.config,
     mailbox.userId,
     '/api/send',
@@ -69,6 +74,8 @@ async function deliver(
       json: {
         ...(await sender(mailbox)),
         draftId,
+        // A send that is not scheduled waits out the person's undo window first.
+        ...(scheduledAt ? {} : { undoSend: true }),
         to: draft.toAddr,
         subject: draft.subject,
         ...Object.fromEntries(Object.entries(optional).filter(([, value]) => value)),
@@ -81,7 +88,12 @@ async function deliver(
   await engineJson(mailbox.config, mailbox.userId, draftPath(draftId), { method: 'DELETE' }).catch(
     (error: unknown) => console.error('[mail] a sent draft was not removed:', error),
   );
-  return { id: result.messageId, scheduled: !!result.scheduled };
+  const undoMs = result.undoSeconds ? (result.undoRemainingMs ?? result.undoSeconds * 1000) : 0;
+  return {
+    id: result.messageId,
+    scheduled: !!result.scheduled,
+    ...(undoMs > 0 ? { undoMs } : {}),
+  };
 }
 
 export async function sendDraft(

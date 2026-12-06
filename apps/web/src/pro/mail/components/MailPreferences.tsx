@@ -3,6 +3,7 @@ import type { MailSettings, PreferencesPatch } from '../services/mailSettings.se
 import MailSelect from './MailSelect';
 
 const TRASH = ['never', '7', '14', '30', '90', '365'] as const;
+const UNDO = ['0', '5', '10', '15', '30'] as const;
 const REMOTE = [
   ['ask', 'remoteAsk'],
   ['new_sender', 'remoteNewSender'],
@@ -27,6 +28,15 @@ export default function MailPreferences({
 
   return (
     <div className="space-y-3">
+      <div className={row}>
+        <span>{t('undoWindow')}</span>
+        <MailSelect
+          name="undoSendSeconds"
+          value={String(preferences.undoSendSeconds)}
+          onChange={(value) => onChange({ undoSendSeconds: Number(value) })}
+          options={UNDO.map((seconds) => [seconds, seconds === '0' ? t('off') : seconds] as const)}
+        />
+      </div>
       <label className={row}>
         <input
           type="checkbox"

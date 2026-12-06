@@ -403,7 +403,16 @@
       "noTemplates": "Ainda não há respostas salvas.",
       "newMessage": "Nova mensagem",
       "showQuoted": "Mostrar texto citado",
-      "hideQuoted": "Ocultar texto citado"
+      "hideQuoted": "Ocultar texto citado",
+      "minimize": "Minimizar",
+      "restore": "Restaurar",
+      "expand": "Ampliar",
+      "shrink": "Reduzir",
+      "undo": "Desfazer",
+      "undone": "Envio cancelado. A mensagem voltou aos rascunhos.",
+      "undoWindow": "Tempo para desfazer um envio (segundos)",
+      "off": "Desligado",
+      "starred": "Com estrela"
     }
   }
 }

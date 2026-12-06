@@ -403,7 +403,16 @@
       "noTemplates": "尚無已存回覆。",
       "newMessage": "新郵件",
       "showQuoted": "顯示引用內容",
-      "hideQuoted": "隱藏引用內容"
+      "hideQuoted": "隱藏引用內容",
+      "minimize": "最小化",
+      "restore": "還原",
+      "expand": "展開",
+      "shrink": "縮小",
+      "undo": "復原",
+      "undone": "已取消傳送，郵件已回到草稿。",
+      "undoWindow": "復原傳送的時間（秒）",
+      "off": "關閉",
+      "starred": "已加星號"
     }
   }
 }

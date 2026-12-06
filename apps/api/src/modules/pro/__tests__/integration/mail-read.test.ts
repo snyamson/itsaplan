@@ -123,6 +123,18 @@ describe('reading mail', () => {
     expect(get['#ids']).toEqual({ resultOf: '0', name: 'Email/query', path: '/ids' });
   });
 
+  it('lists the starred messages of the whole mailbox as a folder', async () => {
+    const { api } = await linkedOwner();
+    engine.onJmap({
+      'Email/query': () => ({ ids: ['m1'], position: 0, total: 1 }),
+      'Email/get': () => ({ list: [email('m1', { keywords: { $flagged: true } })] }),
+    });
+    const { data } = await api.mail.messages.get({ query: { folder: 'starred' } });
+    expect(data!.items.map((item) => item.id)).toEqual(['m1']);
+    const query = engine.jmapCalls.find((call) => call.name === 'Email/query')!.args;
+    expect(query.filter).toEqual({ hasKeyword: '$flagged' });
+  });
+
   it('searches the whole mailbox and continues from the cursor', async () => {
     const { api } = await linkedOwner();
     engine.onJmap({

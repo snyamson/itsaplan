@@ -403,7 +403,16 @@
       "noTemplates": "Aún no hay respuestas guardadas.",
       "newMessage": "Mensaje nuevo",
       "showQuoted": "Mostrar el texto citado",
-      "hideQuoted": "Ocultar el texto citado"
+      "hideQuoted": "Ocultar el texto citado",
+      "minimize": "Minimizar",
+      "restore": "Restaurar",
+      "expand": "Ampliar",
+      "shrink": "Reducir",
+      "undo": "Deshacer",
+      "undone": "Envío cancelado. El mensaje está de nuevo en Borradores.",
+      "undoWindow": "Tiempo para deshacer un envío (segundos)",
+      "off": "Desactivado",
+      "starred": "Destacados"
     }
   }
 }

@@ -117,7 +117,14 @@ export async function listMessages(
   const term = input.q?.trim();
   const position = Number(input.cursor ?? 0);
   // A search covers the whole mailbox, whichever folder is open.
-  const filter = term ? { text: term } : input.folder ? { inMailbox: input.folder } : null;
+  // "Starred" is every starred message of the address, not a folder of the engine.
+  const filter = term
+    ? { text: term }
+    : input.folder === 'starred'
+      ? { hasKeyword: '$flagged' }
+      : input.folder
+        ? { inMailbox: input.folder }
+        : null;
   const [query, found] = (await jmapRequest(mailbox.config, mailbox.userId, [
     [
       'Email/query',

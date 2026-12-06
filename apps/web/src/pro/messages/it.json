@@ -403,7 +403,16 @@
       "noTemplates": "Ancora nessuna risposta salvata.",
       "newMessage": "Nuovo messaggio",
       "showQuoted": "Mostra il testo citato",
-      "hideQuoted": "Nascondi il testo citato"
+      "hideQuoted": "Nascondi il testo citato",
+      "minimize": "Riduci a icona",
+      "restore": "Ripristina",
+      "expand": "Espandi",
+      "shrink": "Riduci",
+      "undo": "Annulla",
+      "undone": "Invio annullato. Il messaggio è tornato nelle bozze.",
+      "undoWindow": "Tempo per annullare un invio (secondi)",
+      "off": "Disattivato",
+      "starred": "Speciali"
     }
   }
 }

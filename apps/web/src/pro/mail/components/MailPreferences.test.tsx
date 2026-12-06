@@ -29,11 +29,14 @@ describe('MailPreferences', () => {
     );
     assert.equal(el<HTMLSelectElement>('trashDays').value, '45');
     assert.ok(page.text().includes('25 MB'));
+    assert.equal(el<HTMLSelectElement>('undoSendSeconds').value, '10');
+    page.choose(el<HTMLSelectElement>('undoSendSeconds'), '30');
     page.click(el('spamProtection'));
     page.choose(el<HTMLSelectElement>('remoteContent'), 'allow');
     page.choose(el<HTMLSelectElement>('trashDays'), 'never');
     page.choose(el<HTMLSelectElement>('trashDays'), '90');
     assert.deepEqual(patches, [
+      { undoSendSeconds: 30 },
       { spamProtection: false },
       { remoteContent: 'allow' },
       { trashDays: null },

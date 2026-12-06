@@ -104,10 +104,14 @@ export async function detachMailFile(draftId: string, fileId: string) {
 }
 
 export const sendMailDraft = (draftId: string, scheduledAt?: string, followUpDays?: number) =>
-  request<{ id: string; scheduled: boolean }>(
+  request<{ id: string; scheduled: boolean; undoMs?: number }>(
     '/mail/send',
     json('POST', { draftId, scheduledAt, followUpDays }),
   );
+
+// Takes a message back from the engine, which returns it to Drafts.
+export const cancelMailSend = (messageId: string) =>
+  request(`/mail/scheduled/${encodeURIComponent(messageId)}/cancel`, { method: 'POST' });
 
 export interface MailScheduledItem {
   id: string;

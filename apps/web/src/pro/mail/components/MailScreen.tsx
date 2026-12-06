@@ -59,14 +59,22 @@ export default function MailScreen({
   };
   const reply = (message: MailMessage, kind: ReplyKind) =>
     write({ ...BLANK, ...replyDraft(message, kind, address) });
-  const leave = () => {
-    setOpen(null);
-    setWriting(null);
-  };
-  const reading = !!(open || writing);
+  // The writing window stays where it is while you go to other mail.
+  const leave = () => setOpen(null);
+  const reading = !!open;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      {writing && (
+        <MailComposer
+          key={writing.number}
+          seed={writing.seed}
+          // A send that finishes late must not close the next draft.
+          onClose={() =>
+            setWriting((current) => (current?.number === writing.number ? null : current))
+          }
+        />
+      )}
       <h1 className="sr-only">{t('title')}</h1>
       <MailFolderMenu
         folders={folders}
@@ -89,7 +97,6 @@ export default function MailScreen({
         <MailSnoozed
           onOpen={(threadId) => {
             setView(null);
-            setWriting(null);
             setOpen({ threadId, searched: true });
           }}
         />
@@ -100,23 +107,14 @@ export default function MailScreen({
             key={folderId}
             folderId={folderId}
             selected={open?.threadId ?? null}
-            hide={writing ? 'all' : open ? 'phone' : 'none'}
+            hide={open ? 'phone' : 'none'}
             onWrite={() => write(BLANK)}
             onOpen={openMessage}
           />
           <div
             className={reading ? 'flex min-h-0 min-w-0 flex-1 flex-col' : 'hidden flex-1 md:flex'}
           >
-            {writing ? (
-              <MailComposer
-                key={writing.number}
-                seed={writing.seed}
-                // A send that finishes late must not close the next draft.
-                onClose={() =>
-                  setWriting((current) => (current?.number === writing.number ? null : current))
-                }
-              />
-            ) : open ? (
+            {open ? (
               <MailThread
                 key={open.threadId}
                 threadId={open.threadId}

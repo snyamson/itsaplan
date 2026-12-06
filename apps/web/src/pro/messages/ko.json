@@ -403,7 +403,16 @@
       "noTemplates": "저장된 답장이 없습니다.",
       "newMessage": "새 메일",
       "showQuoted": "인용 표시",
-      "hideQuoted": "인용 숨기기"
+      "hideQuoted": "인용 숨기기",
+      "minimize": "최소화",
+      "restore": "복원",
+      "expand": "확대",
+      "shrink": "축소",
+      "undo": "실행 취소",
+      "undone": "보내기를 취소했습니다. 메시지가 임시보관함으로 돌아갔습니다.",
+      "undoWindow": "보내기 취소 가능 시간(초)",
+      "off": "끔",
+      "starred": "별표편지함"
     }
   }
 }

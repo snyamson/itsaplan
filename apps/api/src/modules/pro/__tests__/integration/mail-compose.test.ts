@@ -162,6 +162,7 @@ describe('writing mail', () => {
       from: 'me@mail.test',
       mailboxId: 'mbx1',
       draftId: 'd1',
+      undoSend: true,
       to: 'ama@mail.test',
       subject: 'Visit',
       html: '<p>Hello</p>',
@@ -171,6 +172,20 @@ describe('writing mail', () => {
       threadId: 't1',
     });
     expect(calls('/api/drafts/d1', 'DELETE')).toHaveLength(1);
+  });
+
+  it('holds a send for the undo window the engine reports, and none for a scheduled one', async () => {
+    const { api } = await linkedOwner();
+    engineMail({
+      send: () => Response.json({ messageId: 'sent1', undoSeconds: 15, undoRemainingMs: 14_000 }),
+    });
+    const { data } = await api.mail.send.post({ draftId: 'd1' });
+    expect(data).toEqual({ id: 'sent1', scheduled: false, undoMs: 14_000 });
+
+    engine.restCalls.length = 0;
+    const later = new Date(Date.now() + 3_600_000).toISOString();
+    await api.mail.send.post({ draftId: 'd1', scheduledAt: later });
+    expect(calls('/api/send')[0]!.json).not.toHaveProperty('undoSend');
   });
 
   it('passes the chosen time on in UTC and refuses a time that has passed', async () => {

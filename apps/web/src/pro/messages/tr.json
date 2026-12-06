@@ -403,7 +403,16 @@
       "noTemplates": "Henüz kayıtlı yanıt yok.",
       "newMessage": "Yeni ileti",
       "showQuoted": "Alıntıyı göster",
-      "hideQuoted": "Alıntıyı gizle"
+      "hideQuoted": "Alıntıyı gizle",
+      "minimize": "Küçült",
+      "restore": "Geri yükle",
+      "expand": "Genişlet",
+      "shrink": "Daralt",
+      "undo": "Geri al",
+      "undone": "Gönderim iptal edildi. İleti Taslaklar’a döndü.",
+      "undoWindow": "Göndermeyi geri alma süresi (saniye)",
+      "off": "Kapalı",
+      "starred": "Yıldızlılar"
     }
   }
 }

@@ -59,7 +59,7 @@ export async function mailTestDom() {
     text: () => dom.window.document.body.textContent ?? '',
     button: (label: string) => {
       const found = Array.from(dom.window.document.querySelectorAll('button')).find(
-        (button) => button.textContent === label,
+        (button) => button.textContent === label || button.getAttribute('aria-label') === label,
       );
       assert.ok(found, `button ${label}`);
       return found as HTMLButtonElement;

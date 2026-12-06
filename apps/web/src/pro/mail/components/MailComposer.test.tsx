@@ -133,6 +133,30 @@ describe('MailComposer', () => {
     );
   });
 
+  it('sits docked in a corner, folds down to its title bar, and opens out to a large window', async () => {
+    await render();
+    const window = () => document.querySelector<HTMLElement>('[data-size]')!;
+    const body = () => document.querySelector<HTMLElement>('[data-composer-body]')!;
+    assert.equal(window().dataset.size, 'docked');
+    assert.equal(body().hasAttribute('hidden'), false);
+
+    page.click(page.button(words.minimize));
+    assert.equal(window().dataset.size, 'minimized');
+    assert.equal(body().hasAttribute('hidden'), true);
+    // What was typed stays while it is folded away.
+    assert.equal(document.querySelector('textarea')!.value, 'Hello');
+    page.click(page.button(words.restore));
+    assert.equal(window().dataset.size, 'docked');
+
+    page.click(page.button(words.expand));
+    assert.equal(window().dataset.size, 'expanded');
+    page.click(page.button(words.shrink));
+    assert.equal(window().dataset.size, 'docked');
+
+    page.click(page.button(words.close));
+    assert.equal(closed, 1);
+  });
+
   it('says what you are writing, and keeps the quoted original out of the way until asked', async () => {
     await render({ quoted: '<blockquote data-quote><p>Original</p></blockquote>', inReplyTo: 'x' });
     assert.equal(document.querySelector('h2')!.textContent, words.reply);
@@ -146,6 +170,36 @@ describe('MailComposer', () => {
   it('is headed "New message" when it starts from nothing', async () => {
     await render({ inReplyTo: undefined });
     assert.equal(document.querySelector('h2')!.textContent, words.newMessage);
+  });
+
+  it('lets a sent message be taken back while the engine is still holding it', async () => {
+    const { toast } = await import('sonner');
+    const shown: {
+      message: unknown;
+      data?: { duration?: number; action?: { label: string; onClick: () => void } };
+    }[] = [];
+    const original = toast.success;
+    toast.success = ((message: unknown, data?: never) => {
+      shown.push({ message, data });
+      return original(message as string, data);
+    }) as typeof toast.success;
+    try {
+      await render();
+      page.click(page.button(words.send));
+      await until(sent);
+      answerSend(Response.json({ id: 'm1', scheduled: false, undoMs: 15_000 }));
+      await until(() => closed > 0);
+      const notice = shown.find((entry) => entry.message === words.sentToast);
+      assert.ok(notice, 'a notice');
+      assert.equal(notice.data?.duration, 15_000);
+      assert.equal(notice.data?.action?.label, words.undo);
+      notice.data!.action!.onClick();
+      await until(() =>
+        calls.some((call) => call.method === 'POST' && call.path === '/mail/scheduled/m1/cancel'),
+      );
+    } finally {
+      toast.success = original;
+    }
   });
 
   it('stays open and says why when sending fails', async () => {

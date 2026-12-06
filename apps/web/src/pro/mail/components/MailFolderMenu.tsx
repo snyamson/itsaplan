@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlarmClock, BellRing, Clock, FolderPlus, ListFilter, Settings } from 'lucide-react';
+import { AlarmClock, BellRing, Clock, FolderPlus, ListFilter, Settings, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MailFolder } from '../services/mail.service';
@@ -50,6 +50,10 @@ export default function MailFolderMenu({
           </button>
         );
       })}
+      <button type="button" className={row('starred')} onClick={() => onFolder('starred')}>
+        <Star aria-hidden className="size-4" />
+        {t('starred')}
+      </button>
       <button type="button" className={row('snoozed')} onClick={() => onView('snoozed')}>
         <AlarmClock aria-hidden className="size-4" />
         {t('snoozed')}

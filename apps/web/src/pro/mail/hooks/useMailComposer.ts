@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   attachMailFile,
+  cancelMailSend,
   detachMailFile,
   mailDraftStore,
   sendMailDraft,
@@ -92,6 +93,22 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // For as long as the engine holds the message, the notice offers to take it back.
+  const announceSent = (result: { id: string; undoMs?: number }) =>
+    toast.success(t('sentToast'), {
+      duration: result.undoMs,
+      action: result.undoMs
+        ? {
+            label: t('undo'),
+            onClick: () =>
+              void cancelMailSend(result.id)
+                .then(() => toast.success(t('undone')))
+                .catch(() => toast.error(t('error')))
+                .finally(refresh),
+          }
+        : undefined,
+    });
+
   const send = useMutation({
     meta: { suppressErrorToast: true },
     mutationFn: async (scheduledAt?: string) => {
@@ -106,8 +123,9 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
         throw error;
       }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       void refresh();
+      announceSent(result);
       onClose();
     },
     // With the composer gone there is nowhere on the page to say it.

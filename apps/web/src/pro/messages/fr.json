@@ -403,7 +403,16 @@
       "noTemplates": "Aucune réponse enregistrée.",
       "newMessage": "Nouveau message",
       "showQuoted": "Afficher le texte cité",
-      "hideQuoted": "Masquer le texte cité"
+      "hideQuoted": "Masquer le texte cité",
+      "minimize": "Réduire",
+      "restore": "Restaurer",
+      "expand": "Agrandir",
+      "shrink": "Rétrécir",
+      "undo": "Annuler",
+      "undone": "Envoi annulé. Le message est revenu dans les brouillons.",
+      "undoWindow": "Délai pour annuler un envoi (secondes)",
+      "off": "Désactivé",
+      "starred": "Suivis"
     }
   }
 }
