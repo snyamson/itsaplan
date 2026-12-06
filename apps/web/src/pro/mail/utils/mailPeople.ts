@@ -7,6 +7,3 @@ export const personName = (address: MailAddress | null): string =>
 // The same with the address spelled out, for a line that says who it went to.
 export const personLine = (address: MailAddress): string =>
   address.name?.trim() ? `${address.name.trim()} <${address.email}>` : address.email;
-
-export const personInitial = (address: MailAddress | null): string =>
-  personName(address).charAt(0).toUpperCase() || '?';

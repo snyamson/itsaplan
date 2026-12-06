@@ -426,7 +426,12 @@
       "apply": "تطبيق",
       "removeLink": "إزالة الرابط",
       "clearFormatting": "مسح التنسيق",
-      "sendOptions": "خيارات إرسال أخرى"
+      "sendOptions": "خيارات إرسال أخرى",
+      "draftWaiting": "لديك مسودة رد لم تُرسل",
+      "continueDraft": "متابعة الكتابة",
+      "showHidden": "عرض الرسائل المخفية",
+      "details": "عرض التفاصيل",
+      "moreActions": "المزيد من الإجراءات"
     }
   }
 }

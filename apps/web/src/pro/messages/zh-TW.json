@@ -426,7 +426,12 @@
       "apply": "套用",
       "removeLink": "移除連結",
       "clearFormatting": "清除格式",
-      "sendOptions": "更多傳送方式"
+      "sendOptions": "更多傳送方式",
+      "draftWaiting": "您有一份未傳送的回覆草稿",
+      "continueDraft": "繼續撰寫",
+      "showHidden": "顯示隱藏的郵件",
+      "details": "顯示詳情",
+      "moreActions": "更多操作"
     }
   }
 }

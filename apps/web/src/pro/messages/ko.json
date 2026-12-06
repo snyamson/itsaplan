@@ -426,7 +426,12 @@
       "apply": "적용",
       "removeLink": "링크 제거",
       "clearFormatting": "서식 지우기",
-      "sendOptions": "다른 보내기 방법"
+      "sendOptions": "다른 보내기 방법",
+      "draftWaiting": "보내지 않은 답장 임시 저장본이 있습니다",
+      "continueDraft": "계속 작성",
+      "showHidden": "숨겨진 메시지 보기",
+      "details": "세부정보 보기",
+      "moreActions": "더보기"
     }
   }
 }

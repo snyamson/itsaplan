@@ -1,72 +1,59 @@
 import { useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { useFormatter } from 'next-intl';
 import type { MailMessage } from '../services/mail.service';
 import { personName } from '../utils/mailPeople';
-import MailAvatar from './MailAvatar';
+import type { ReplyKind } from '../utils/mailReply';
 import MailMessageBody from './MailMessageBody';
 import MailMessageHeader from './MailMessageHeader';
+import MailStarButton from './MailStarButton';
 
-// One message of a conversation. An earlier one folds to a line; open, it says who wrote it
-// and shows what they wrote.
+// One message of a conversation: a line with the start of what was said, or opened out.
 export default function MailThreadMessage({
   message,
   initiallyOpen,
-  onEditDraft,
+  onReply,
+  onStar,
 }: {
   message: MailMessage;
   initiallyOpen: boolean;
-  onEditDraft: (id: string) => void;
+  onReply: (message: MailMessage, kind: ReplyKind) => void;
+  onStar: (message: MailMessage) => void;
 }) {
-  const t = useTranslations('pro.mail');
   const format = useFormatter();
   const [open, setOpen] = useState(initiallyOpen);
 
   if (!open) {
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         aria-expanded={false}
-        className="flex w-full items-center gap-3 rounded-lg border bg-card px-4 py-3 text-start hover:bg-muted/50"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-3 hover:bg-muted/50"
         onClick={() => setOpen(true)}
+        onKeyDown={(event) => event.key === 'Enter' && setOpen(true)}
       >
-        <MailAvatar person={message.from} />
         <span dir="auto" className="w-40 shrink-0 truncate text-sm font-semibold">
           {personName(message.from)}
         </span>
-        {message.draft && <span className="text-sm text-destructive">{t('draft')}</span>}
         <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {message.preview}
         </span>
         <time className="shrink-0 text-xs text-muted-foreground">
           {format.dateTime(new Date(message.receivedAt), { dateStyle: 'medium' })}
         </time>
-      </button>
+        <MailStarButton starred={message.starred} onToggle={() => onStar(message)} />
+      </div>
     );
   }
   return (
-    <article
-      className={cn(
-        'space-y-4 rounded-lg border bg-card p-4',
-        message.draft && 'border-destructive/40',
-      )}
-    >
-      <button
-        type="button"
-        aria-expanded
-        className="block w-full text-start"
-        onClick={() => setOpen(false)}
-      >
-        <MailMessageHeader message={message} />
-      </button>
-      {message.draft && <p className="text-sm font-medium text-destructive">{t('draft')}</p>}
+    <article className="space-y-4 rounded-lg border bg-card p-4">
+      <MailMessageHeader
+        message={message}
+        onStar={() => onStar(message)}
+        onReply={(kind) => onReply(message, kind)}
+        onFold={() => setOpen(false)}
+      />
       <MailMessageBody message={message} />
-      {message.draft && (
-        <Button size="sm" onClick={() => onEditDraft(message.id)}>
-          {t('edit')}
-        </Button>
-      )}
     </article>
   );
 }

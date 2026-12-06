@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,11 +9,15 @@ import {
   type MailFolder,
   type MailMessage,
 } from '../services/mail.service';
+import { useDiscardMailDraft } from '../services/mailCompose.service';
 import { useSnoozeMail } from '../services/mailExtras.service';
+import { arrangeThread } from '../utils/mailThreadView';
 import type { ReplyKind } from '../utils/mailReply';
 import { mailTargets } from '../utils/mailTargets';
+import MailDraftBar from './MailDraftBar';
 import MailReadingToolbar from './MailReadingToolbar';
 import MailReplyBar from './MailReplyBar';
+import MailThreadGroup from './MailThreadGroup';
 import MailThreadMessage from './MailThreadMessage';
 
 // After these the conversation is no longer where you opened it from.
@@ -40,6 +44,9 @@ export default function MailThread({
   const thread = useMailThread(threadId);
   const act = useMailAction();
   const snooze = useSnoozeMail();
+  const discardDraft = useDiscardMailDraft();
+  // A folded group, by the number of its first message, that has been opened.
+  const [opened, setOpened] = useState<Set<string>>(new Set());
   const messages = thread.data?.messages;
   const marked = useRef(false);
 
@@ -67,6 +74,8 @@ export default function MailThread({
       },
     );
   const reply = (kind: ReplyKind) => answerTo && onReply(answerTo, kind);
+  const { items, drafts } = arrangeThread(messages);
+  const latest = messages.findLast((message) => !message.draft);
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
@@ -96,14 +105,32 @@ export default function MailThread({
           <h2 dir="auto" className="text-xl font-semibold">
             {messages[0]!.subject || t('noSubject')}
           </h2>
-          {messages.map((message, index) => (
-            <MailThreadMessage
-              key={message.id}
-              message={message}
-              initiallyOpen={index === messages.length - 1 || message.unread}
-              onEditDraft={onEditDraft}
-            />
-          ))}
+          {items.map((item) =>
+            item.type === 'group' && !opened.has(item.hidden[0]!.id) ? (
+              <MailThreadGroup
+                key={item.hidden[0]!.id}
+                count={item.hidden.length}
+                onOpen={() => setOpened(new Set(opened).add(item.hidden[0]!.id))}
+              />
+            ) : (
+              (item.type === 'group' ? item.hidden : [item.message]).map((message) => (
+                <MailThreadMessage
+                  key={message.id}
+                  message={message}
+                  initiallyOpen={item.type === 'message' && (message === latest || message.unread)}
+                  onReply={onReply}
+                  onStar={(starred) =>
+                    act.mutate({ ids: [starred.id], action: starred.starred ? 'unstar' : 'star' })
+                  }
+                />
+              ))
+            ),
+          )}
+          <MailDraftBar
+            drafts={drafts}
+            onEdit={onEditDraft}
+            onDiscard={(id) => discardDraft.mutate(id)}
+          />
           {answerTo && <MailReplyBar onReply={reply} />}
         </div>
       </div>

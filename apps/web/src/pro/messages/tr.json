@@ -426,7 +426,12 @@
       "apply": "Uygula",
       "removeLink": "Bağlantıyı kaldır",
       "clearFormatting": "Biçimlendirmeyi temizle",
-      "sendOptions": "Diğer gönderme yolları"
+      "sendOptions": "Diğer gönderme yolları",
+      "draftWaiting": "Gönderilmemiş bir yanıt taslağınız var",
+      "continueDraft": "Yazmaya devam et",
+      "showHidden": "Gizli iletileri göster",
+      "details": "Ayrıntıları göster",
+      "moreActions": "Diğer eylemler"
     }
   }
 }

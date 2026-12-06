@@ -8,15 +8,15 @@ export default function MailReplyBar({ onReply }: { onReply: (kind: ReplyKind) =
   const t = useTranslations('pro.mail');
   return (
     <div className="flex flex-wrap gap-2 pt-2">
-      <Button variant="outline" onClick={() => onReply('reply')}>
+      <Button variant="outline" className="rounded-full px-5" onClick={() => onReply('reply')}>
         <Reply aria-hidden />
         {t('reply')}
       </Button>
-      <Button variant="outline" onClick={() => onReply('replyAll')}>
+      <Button variant="outline" className="rounded-full px-5" onClick={() => onReply('replyAll')}>
         <ReplyAll aria-hidden />
         {t('replyAll')}
       </Button>
-      <Button variant="outline" onClick={() => onReply('forward')}>
+      <Button variant="outline" className="rounded-full px-5" onClick={() => onReply('forward')}>
         <Forward aria-hidden />
         {t('forward')}
       </Button>

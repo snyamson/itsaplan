@@ -426,7 +426,12 @@
       "apply": "اعمال",
       "removeLink": "حذف پیوند",
       "clearFormatting": "پاک کردن قالب‌بندی",
-      "sendOptions": "روش‌های دیگر ارسال"
+      "sendOptions": "روش‌های دیگر ارسال",
+      "draftWaiting": "پیش‌نویس پاسخی دارید که ارسال نشده",
+      "continueDraft": "ادامه نوشتن",
+      "showHidden": "نمایش پیام‌های پنهان",
+      "details": "نمایش جزئیات",
+      "moreActions": "اقدامات بیشتر"
     }
   }
 }

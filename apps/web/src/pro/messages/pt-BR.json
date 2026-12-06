@@ -426,7 +426,12 @@
       "apply": "Aplicar",
       "removeLink": "Remover link",
       "clearFormatting": "Limpar formatação",
-      "sendOptions": "Mais formas de enviar"
+      "sendOptions": "Mais formas de enviar",
+      "draftWaiting": "Você tem um rascunho de resposta não enviado",
+      "continueDraft": "Continuar escrevendo",
+      "showHidden": "Mostrar as mensagens ocultas",
+      "details": "Mostrar detalhes",
+      "moreActions": "Mais ações"
     }
   }
 }

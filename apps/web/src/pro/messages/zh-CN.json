@@ -426,7 +426,12 @@
       "apply": "应用",
       "removeLink": "移除链接",
       "clearFormatting": "清除格式",
-      "sendOptions": "更多发送方式"
+      "sendOptions": "更多发送方式",
+      "draftWaiting": "您有一份未发送的回复草稿",
+      "continueDraft": "继续撰写",
+      "showHidden": "显示隐藏的邮件",
+      "details": "显示详情",
+      "moreActions": "更多操作"
     }
   }
 }

@@ -19,6 +19,7 @@ const GLOBALS = [
   'MutationObserver',
   'getComputedStyle',
   'KeyboardEvent',
+  'DOMParser',
 ] as const;
 
 // Functions of the window that the editor calls on their own.

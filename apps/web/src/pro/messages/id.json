@@ -426,7 +426,12 @@
       "apply": "Terapkan",
       "removeLink": "Hapus tautan",
       "clearFormatting": "Hapus pemformatan",
-      "sendOptions": "Cara lain untuk mengirim"
+      "sendOptions": "Cara lain untuk mengirim",
+      "draftWaiting": "Anda punya draf balasan yang belum dikirim",
+      "continueDraft": "Lanjutkan menulis",
+      "showHidden": "Tampilkan pesan tersembunyi",
+      "details": "Tampilkan detail",
+      "moreActions": "Tindakan lainnya"
     }
   }
 }

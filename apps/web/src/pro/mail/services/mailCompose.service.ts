@@ -113,6 +113,14 @@ export const sendMailDraft = (draftId: string, scheduledAt?: string, followUpDay
     json('POST', { draftId, scheduledAt, followUpDays }),
   );
 
+export function useDiscardMailDraft() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => request(draftPath(id), { method: 'DELETE' }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['mail'] }),
+  });
+}
+
 // Takes a message back from the engine, which returns it to Drafts.
 export const cancelMailSend = (messageId: string) =>
   request(`/mail/scheduled/${encodeURIComponent(messageId)}/cancel`, { method: 'POST' });
