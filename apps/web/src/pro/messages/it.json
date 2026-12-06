@@ -431,7 +431,14 @@
       "continueDraft": "Continua a scrivere",
       "showHidden": "Mostra i messaggi nascosti",
       "details": "Mostra i dettagli",
-      "moreActions": "Altre azioni"
+      "moreActions": "Altre azioni",
+      "mailboxesTab": "Caselle",
+      "signaturesTab": "Firme",
+      "vacationReply": "Risposta automatica di assenza",
+      "newMailbox": "Nuova casella",
+      "addressName": "Nome prima della @",
+      "createMailbox": "Crea casella",
+      "inUse": "In uso qui"
     }
   }
 }

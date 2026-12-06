@@ -431,7 +431,14 @@
       "continueDraft": "Seguir escribiendo",
       "showHidden": "Mostrar los mensajes ocultos",
       "details": "Mostrar detalles",
-      "moreActions": "Más acciones"
+      "moreActions": "Más acciones",
+      "mailboxesTab": "Buzones",
+      "signaturesTab": "Firmas",
+      "vacationReply": "Respuesta de vacaciones",
+      "newMailbox": "Nuevo buzón",
+      "addressName": "Nombre antes de la @",
+      "createMailbox": "Crear buzón",
+      "inUse": "En uso aquí"
     }
   }
 }

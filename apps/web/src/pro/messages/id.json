@@ -431,7 +431,14 @@
       "continueDraft": "Lanjutkan menulis",
       "showHidden": "Tampilkan pesan tersembunyi",
       "details": "Tampilkan detail",
-      "moreActions": "Tindakan lainnya"
+      "moreActions": "Tindakan lainnya",
+      "mailboxesTab": "Kotak surat",
+      "signaturesTab": "Tanda tangan",
+      "vacationReply": "Balasan liburan",
+      "newMailbox": "Kotak surat baru",
+      "addressName": "Nama sebelum @",
+      "createMailbox": "Buat kotak surat",
+      "inUse": "Dipakai di sini"
     }
   }
 }

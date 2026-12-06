@@ -431,7 +431,14 @@
       "continueDraft": "متابعة الكتابة",
       "showHidden": "عرض الرسائل المخفية",
       "details": "عرض التفاصيل",
-      "moreActions": "المزيد من الإجراءات"
+      "moreActions": "المزيد من الإجراءات",
+      "mailboxesTab": "صناديق البريد",
+      "signaturesTab": "التوقيعات",
+      "vacationReply": "الرد أثناء الإجازة",
+      "newMailbox": "صندوق بريد جديد",
+      "addressName": "الاسم قبل علامة @",
+      "createMailbox": "إنشاء صندوق بريد",
+      "inUse": "قيد الاستخدام هنا"
     }
   }
 }

@@ -431,7 +431,14 @@
       "continueDraft": "Continuer à écrire",
       "showHidden": "Afficher les messages masqués",
       "details": "Afficher les détails",
-      "moreActions": "Plus d’actions"
+      "moreActions": "Plus d’actions",
+      "mailboxesTab": "Boîtes",
+      "signaturesTab": "Signatures",
+      "vacationReply": "Réponse d’absence",
+      "newMailbox": "Nouvelle boîte",
+      "addressName": "Nom avant le @",
+      "createMailbox": "Créer la boîte",
+      "inUse": "Utilisée ici"
     }
   }
 }

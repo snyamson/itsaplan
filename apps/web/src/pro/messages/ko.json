@@ -431,7 +431,14 @@
       "continueDraft": "계속 작성",
       "showHidden": "숨겨진 메시지 보기",
       "details": "세부정보 보기",
-      "moreActions": "더보기"
+      "moreActions": "더보기",
+      "mailboxesTab": "메일함",
+      "signaturesTab": "서명",
+      "vacationReply": "부재중 자동 응답",
+      "newMailbox": "새 메일함",
+      "addressName": "@ 앞 이름",
+      "createMailbox": "메일함 만들기",
+      "inUse": "여기서 사용 중"
     }
   }
 }

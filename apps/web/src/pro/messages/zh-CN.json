@@ -431,7 +431,14 @@
       "continueDraft": "继续撰写",
       "showHidden": "显示隐藏的邮件",
       "details": "显示详情",
-      "moreActions": "更多操作"
+      "moreActions": "更多操作",
+      "mailboxesTab": "邮箱",
+      "signaturesTab": "签名",
+      "vacationReply": "休假回复",
+      "newMailbox": "新建邮箱",
+      "addressName": "@ 前的名称",
+      "createMailbox": "创建邮箱",
+      "inUse": "当前使用"
     }
   }
 }

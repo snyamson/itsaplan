@@ -24,6 +24,13 @@ export interface MailSettings {
   limits: { attachmentMaxMb: number };
 }
 
+export interface MailboxSummary {
+  id: string;
+  address: string;
+  displayName: string | null;
+  current: boolean;
+}
+
 export type MailboxPatch = Partial<{
   displayName: string;
   signature: string;
@@ -81,6 +88,21 @@ export const useRemoveAlias = () =>
   useSettingsChange((id: string) =>
     request(`/mail/settings/aliases/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   );
+
+export const useMailboxes = () =>
+  useQuery({
+    queryKey: ['mail', 'mailboxes'],
+    queryFn: () => request<MailboxSummary[]>('/mail/mailboxes'),
+  });
+
+export function useCreateMailbox() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { localPart: string; domainId: string; displayName?: string }) =>
+      request<{ id: string; address: string }>('/mail/mailboxes', json('POST', input)),
+    onSettled: () => client.invalidateQueries({ queryKey: ['mail'] }),
+  });
+}
 
 export const useMailDomains = () =>
   useQuery({

@@ -431,7 +431,14 @@
       "continueDraft": "Продолжить",
       "showHidden": "Показать скрытые письма",
       "details": "Показать подробности",
-      "moreActions": "Ещё"
+      "moreActions": "Ещё",
+      "mailboxesTab": "Ящики",
+      "signaturesTab": "Подписи",
+      "vacationReply": "Автоответ на время отпуска",
+      "newMailbox": "Новый ящик",
+      "addressName": "Имя до @",
+      "createMailbox": "Создать ящик",
+      "inUse": "Используется здесь"
     }
   }
 }

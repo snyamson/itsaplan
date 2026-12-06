@@ -431,7 +431,14 @@
       "continueDraft": "ادامه نوشتن",
       "showHidden": "نمایش پیام‌های پنهان",
       "details": "نمایش جزئیات",
-      "moreActions": "اقدامات بیشتر"
+      "moreActions": "اقدامات بیشتر",
+      "mailboxesTab": "صندوق‌های پستی",
+      "signaturesTab": "امضاها",
+      "vacationReply": "پاسخ تعطیلات",
+      "newMailbox": "صندوق پستی جدید",
+      "addressName": "نام پیش از @",
+      "createMailbox": "ایجاد صندوق پستی",
+      "inUse": "در حال استفاده"
     }
   }
 }

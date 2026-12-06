@@ -431,7 +431,14 @@
       "continueDraft": "Продовжити писати",
       "showHidden": "Показати приховані листи",
       "details": "Показати подробиці",
-      "moreActions": "Інші дії"
+      "moreActions": "Інші дії",
+      "mailboxesTab": "Скриньки",
+      "signaturesTab": "Підписи",
+      "vacationReply": "Відповідь на час відпустки",
+      "newMailbox": "Нова скринька",
+      "addressName": "Ім’я перед @",
+      "createMailbox": "Створити скриньку",
+      "inUse": "Використовується тут"
     }
   }
 }

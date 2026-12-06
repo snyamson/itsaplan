@@ -14,6 +14,7 @@ const GLOBALS = [
   'HTMLElement',
   'HTMLInputElement',
   'HTMLSelectElement',
+  'HTMLTextAreaElement',
   'Event',
   'MouseEvent',
   'MutationObserver',
