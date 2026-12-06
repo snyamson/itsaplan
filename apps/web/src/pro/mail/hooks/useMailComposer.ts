@@ -15,6 +15,7 @@ import {
   type MailDraftSeed,
 } from '../services/mailCompose.service';
 import { MailDraftSaver } from '../utils/mailDraftSaver';
+import { textToHtml } from '../utils/mailText';
 
 const SAVE_AFTER_MS = 2000;
 
@@ -27,6 +28,7 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
     bcc: seed.bcc,
     subject: seed.subject,
     text: seed.text,
+    html: seed.bodyHtml ?? textToHtml(seed.text),
   });
   const [files, setFiles] = useState(seed.attachments);
   const [saved, setSaved] = useState<'saving' | 'saved' | null>(null);

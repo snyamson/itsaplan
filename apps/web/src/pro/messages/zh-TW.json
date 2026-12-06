@@ -413,7 +413,20 @@
       "undoWindow": "復原傳送的時間（秒）",
       "off": "關閉",
       "starred": "已加星號",
-      "undoLate": "已來不及復原：郵件已在傳送中。"
+      "undoLate": "已來不及復原：郵件已在傳送中。",
+      "bold": "粗體",
+      "italic": "斜體",
+      "underline": "底線",
+      "strike": "刪除線",
+      "bulletList": "項目符號清單",
+      "numberedList": "編號清單",
+      "quote": "引用",
+      "link": "連結",
+      "linkAddress": "連結地址",
+      "apply": "套用",
+      "removeLink": "移除連結",
+      "clearFormatting": "清除格式",
+      "sendOptions": "更多傳送方式"
     }
   }
 }

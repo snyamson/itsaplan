@@ -18,3 +18,7 @@ const rank = ({ role }: MailFolder) => {
 
 export const sortFolders = (folders: MailFolder[]) =>
   [...folders].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+
+// Unread mail, except in Drafts, where what counts is what is still to be finished.
+export const folderCount = (folder: MailFolder): number =>
+  folder.role === 'drafts' ? folder.total : folder.unread;

@@ -413,7 +413,20 @@
       "undoWindow": "撤销发送的时间（秒）",
       "off": "关闭",
       "starred": "已加星标",
-      "undoLate": "已来不及撤销：邮件已在发送中。"
+      "undoLate": "已来不及撤销：邮件已在发送中。",
+      "bold": "粗体",
+      "italic": "斜体",
+      "underline": "下划线",
+      "strike": "删除线",
+      "bulletList": "项目符号列表",
+      "numberedList": "编号列表",
+      "quote": "引用",
+      "link": "链接",
+      "linkAddress": "链接地址",
+      "apply": "应用",
+      "removeLink": "移除链接",
+      "clearFormatting": "清除格式",
+      "sendOptions": "更多发送方式"
     }
   }
 }

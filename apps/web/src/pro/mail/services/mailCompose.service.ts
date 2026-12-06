@@ -3,7 +3,8 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { request, uploadFile } from '@/lib/api/core/client';
 import type { MailDraftStore } from '../utils/mailDraftSaver';
-import { composeHtml, splitDraft } from '../utils/mailReply';
+import { splitDraft } from '../utils/mailReply';
+import { textToHtml } from '../utils/mailText';
 import { json } from './mail.service';
 
 export interface MailDraftFile {
@@ -21,8 +22,8 @@ export interface MailDraftSeed {
   subject: string;
   text: string;
   quoted: string;
-  // The formatting of a draft written elsewhere, sent as it is while the text is unchanged.
-  kept?: string;
+  // The formatted body of a draft that was opened; a new message starts from its text.
+  bodyHtml?: string;
   inReplyTo?: string;
   references?: string[];
   threadId?: string;
@@ -30,7 +31,10 @@ export interface MailDraftSeed {
   attachments: MailDraftFile[];
 }
 
-export type MailDraftFields = Pick<MailDraftSeed, 'to' | 'cc' | 'bcc' | 'subject' | 'text'>;
+// `html` is the formatted body, `text` the same as plain text; the quoted original is added on save.
+export type MailDraftFields = Pick<MailDraftSeed, 'to' | 'cc' | 'bcc' | 'subject' | 'text'> & {
+  html: string;
+};
 
 const draftPath = (id: string) => `/mail/drafts/${encodeURIComponent(id)}`;
 
@@ -40,13 +44,13 @@ export function mailDraftStore(
   seed: MailDraftSeed,
   onFiles: (files: MailDraftFile[]) => void,
 ): MailDraftStore<MailDraftFields> {
-  const body = ({ to, cc, bcc, subject, text }: MailDraftFields) => ({
+  const body = ({ to, cc, bcc, subject, text, html }: MailDraftFields) => ({
     to,
     cc,
     bcc,
     subject,
     text,
-    html: seed.kept && text === seed.text ? seed.kept : composeHtml(text, seed.quoted),
+    html: `${html}${seed.quoted}`,
   });
   return {
     create: async (fields) => {
@@ -74,7 +78,7 @@ export async function openMailDraft(id: string): Promise<MailDraftSeed> {
     attachments: MailDraftFile[];
   }>(draftPath(id));
   const { to, cc, bcc, subject, text, html, attachments } = draft;
-  const { quoted } = splitDraft(html);
+  const { body, quoted } = splitDraft(html);
   return {
     draftId: id,
     to,
@@ -83,7 +87,7 @@ export async function openMailDraft(id: string): Promise<MailDraftSeed> {
     subject,
     text,
     quoted,
-    ...(!quoted && html && html !== composeHtml(text, '') ? { kept: html } : {}),
+    ...(body.trim() ? { bodyHtml: body } : text ? { bodyHtml: textToHtml(text) } : {}),
     attachments,
   };
 }

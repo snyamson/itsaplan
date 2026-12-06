@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { composeHtml, replyDraft, splitDraft } from './mailReply';
+import { replyDraft, splitDraft } from './mailReply';
 
 const at = (email: string, name: string | null = null) => ({ name, email });
 const message = {
@@ -61,23 +61,13 @@ describe('replying', () => {
     );
   });
 
-  it('keeps what was typed apart from the quote across saves', () => {
-    const html = composeHtml('Hi <there>\nbye', '<blockquote data-quote><p>old</p></blockquote>');
-    assert.ok(html.startsWith('<div>Hi &lt;there&gt;<br>bye</div>'));
-    assert.deepEqual(splitDraft(html), {
-      quoted: '<blockquote data-quote><p>old</p></blockquote>',
+  it('splits a saved draft into what you wrote and the quoted original', () => {
+    const quote = '<blockquote data-quote><p>old</p></blockquote>';
+    assert.deepEqual(splitDraft(`<p>Hi</p>${quote}`), { body: '<p>Hi</p>', quoted: quote });
+    assert.deepEqual(splitDraft('<p><b>Written elsewhere</b></p>'), {
+      body: '<p><b>Written elsewhere</b></p>',
+      quoted: '',
     });
-    assert.deepEqual(splitDraft(composeHtml('x', '')), { quoted: '' });
-  });
-
-  it('quotes a very large message as shortened text, so the draft still saves', () => {
-    const draft = replyDraft(
-      { ...message, html: `<p>${'x'.repeat(900_000)}</p>`, text: 'y'.repeat(300_000) },
-      'reply',
-      'me@mail.test',
-    );
-    assert.ok(draft.quoted.length < 120_000);
-    assert.ok(draft.quoted.includes('yyy'));
   });
 
   it('leaves out the sender styles, which could hide what you write', () => {

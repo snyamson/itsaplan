@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MailAttachButton from './MailAttachButton';
-import MailSchedule from './MailSchedule';
-import MailTemplatePicker from './MailTemplatePicker';
+import MailReminderMenu from './MailReminderMenu';
+import MailSaveTemplateForm from './MailSaveTemplateForm';
+import MailScheduleForm from './MailScheduleForm';
+import MailSendButton from './MailSendButton';
+import MailTemplateMenu from './MailTemplateMenu';
 
+// The buttons under a message: send (or send later), attach, saved replies, a reminder, discard.
 export default function MailComposerFooter({
   text,
   busy,
@@ -27,15 +32,31 @@ export default function MailComposerFooter({
   onDiscard: () => void;
 }) {
   const t = useTranslations('pro.mail');
+  const [form, setForm] = useState<'schedule' | 'template' | null>(null);
   return (
-    <footer className="space-y-3 border-t bg-muted/30 px-5 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="lg" className="px-8" disabled={busy || cannotSend} onClick={() => onSend()}>
-          {t('send')}
-        </Button>
-        <MailSchedule disabled={busy || cannotSend} onSchedule={onSend} />
+    <footer className="shrink-0 border-t bg-muted/30 pt-3">
+      {form === 'schedule' && (
+        <MailScheduleForm
+          disabled={busy || cannotSend}
+          onSchedule={onSend}
+          onCancel={() => setForm(null)}
+        />
+      )}
+      {form === 'template' && <MailSaveTemplateForm text={text} onDone={() => setForm(null)} />}
+      <div className="flex items-center gap-1 px-5 pb-3">
+        <MailSendButton
+          disabled={busy || cannotSend}
+          onSend={onSend}
+          onPick={() => setForm('schedule')}
+        />
         <MailAttachButton busy={busy} onAttach={onAttach} />
-        <MailTemplatePicker text={text} disabled={busy} onInsert={onInsert} />
+        <MailTemplateMenu
+          disabled={busy}
+          canSave={!!text.trim()}
+          onInsert={onInsert}
+          onSave={() => setForm('template')}
+        />
+        <MailReminderMenu value={followUp} disabled={busy} onChange={onFollowUp} />
         <Button
           variant="ghost"
           size="icon"
@@ -48,23 +69,6 @@ export default function MailComposerFooter({
           <Trash2 aria-hidden />
         </Button>
       </div>
-      <label className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        {t('remindAfter')}
-        <select
-          name="followUp"
-          value={followUp ?? ''}
-          disabled={busy}
-          onChange={(event) => onFollowUp(event.target.value ? Number(event.target.value) : null)}
-          className="h-8 rounded-md border bg-background px-2 text-sm text-foreground"
-        >
-          <option value="">{t('remindNone')}</option>
-          {[1, 3, 7].map((days) => (
-            <option key={days} value={days}>
-              {days}
-            </option>
-          ))}
-        </select>
-      </label>
     </footer>
   );
 }

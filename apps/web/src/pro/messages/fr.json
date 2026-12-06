@@ -413,7 +413,20 @@
       "undoWindow": "Délai pour annuler un envoi (secondes)",
       "off": "Désactivé",
       "starred": "Suivis",
-      "undoLate": "Trop tard pour annuler : le message est déjà parti."
+      "undoLate": "Trop tard pour annuler : le message est déjà parti.",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "strike": "Barré",
+      "bulletList": "Liste à puces",
+      "numberedList": "Liste numérotée",
+      "quote": "Citation",
+      "link": "Lien",
+      "linkAddress": "Adresse du lien",
+      "apply": "Appliquer",
+      "removeLink": "Retirer le lien",
+      "clearFormatting": "Effacer la mise en forme",
+      "sendOptions": "Autres façons d’envoyer"
     }
   }
 }

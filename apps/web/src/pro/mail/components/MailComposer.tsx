@@ -1,20 +1,23 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import type { Editor } from '@tiptap/react';
 import { useTranslations } from 'next-intl';
-import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { useMailComposer } from '../hooks/useMailComposer';
 import type { MailDraftSeed } from '../services/mailCompose.service';
+import { textToHtml } from '../utils/mailText';
 import MailComposerFiles from './MailComposerFiles';
 import MailComposerFooter from './MailComposerFooter';
 import MailComposerHeader, { type MailComposerSize } from './MailComposerHeader';
+import MailEditor from './MailEditor';
+import MailFormatToolbar from './MailFormatToolbar';
 import MailQuotedOriginal from './MailQuotedOriginal';
 import MailRecipients from './MailRecipients';
 
 const WINDOW: Record<MailComposerSize, string> = {
   docked:
-    'fixed bottom-0 end-4 z-40 h-[36rem] max-h-[85vh] w-[34rem] max-w-[calc(100vw-2rem)] rounded-t-xl',
+    'fixed bottom-0 end-4 z-40 h-[38rem] max-h-[90vh] w-[34rem] max-w-[calc(100vw-2rem)] rounded-t-xl',
   minimized: 'fixed bottom-0 end-4 z-40 w-[22rem] max-w-[calc(100vw-2rem)] rounded-t-xl',
   expanded:
     'fixed left-1/2 top-1/2 z-50 h-[85vh] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl',
@@ -33,17 +36,18 @@ export default function MailComposer({
   const { fields, files, followUp, setFollowUp, saved, send, discard, attach, detach, set } =
     useMailComposer(seed, onClose);
   const [size, setSize] = useState<MailComposerSize>('docked');
+  const [editor, setEditor] = useState<Editor | null>(null);
   const busy = send.isPending || discard.isPending;
-  const body = useRef<HTMLTextAreaElement>(null);
   // A new message starts at the top, above its signature.
-  useEffect(() => {
-    if (seed.draftId) return;
-    body.current?.focus();
-    body.current?.setSelectionRange(0, 0);
-  }, [seed.draftId]);
+  const ready = useCallback(
+    (created: Editor | null) => {
+      setEditor(created);
+      if (created && !seed.draftId) created.commands.focus('start');
+    },
+    [seed.draftId],
+  );
   // Sending while a file is still going or coming would send the wrong set.
   const filing = attach.isPending || detach.isPending;
-  const original = seed.quoted || (fields.text === seed.text ? seed.kept : '');
   const addressed = !!(fields.to + fields.cc + fields.bcc).trim();
   const title = seed.forwardOf ? t('forward') : seed.inReplyTo ? t('reply') : t('newMessage');
 
@@ -69,17 +73,14 @@ export default function MailComposer({
         >
           <MailRecipients fields={fields} disabled={busy} onChange={set} />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <Textarea
-              ref={body}
-              dir="auto"
-              aria-label={t('message')}
-              placeholder={t('message')}
-              className="min-h-40 flex-1 resize-none rounded-none border-0 bg-transparent px-5 py-4 text-base leading-7 shadow-none focus-visible:ring-0"
+            <MailEditor
+              initialHtml={fields.html}
+              label={t('message')}
               disabled={busy}
-              value={fields.text}
-              onChange={(event) => set({ text: event.target.value })}
+              onEditor={ready}
+              onChange={(html, text) => set({ html, text })}
             />
-            {original && <MailQuotedOriginal html={original} />}
+            {seed.quoted && <MailQuotedOriginal html={seed.quoted} />}
           </div>
           <MailComposerFiles
             files={files}
@@ -91,18 +92,18 @@ export default function MailComposer({
               {send.error.message}
             </p>
           )}
+          <div className="border-t">
+            <MailFormatToolbar editor={editor} disabled={busy} />
+          </div>
           <MailComposerFooter
             text={fields.text}
             busy={busy || filing}
             cannotSend={!addressed}
             followUp={followUp}
             onFollowUp={setFollowUp}
-            onInsert={(template) => {
-              const at = body.current?.selectionStart ?? fields.text.length;
-              const after = fields.text.slice(at);
-              const gap = after && !after.startsWith('\n') ? '\n' : '';
-              set({ text: fields.text.slice(0, at) + template + gap + after });
-            }}
+            onInsert={(template) =>
+              editor?.chain().focus().insertContent(textToHtml(template)).run()
+            }
             onAttach={(added) => attach.mutate(added)}
             onSend={(at) => send.mutate(at)}
             onDiscard={() => discard.mutate()}

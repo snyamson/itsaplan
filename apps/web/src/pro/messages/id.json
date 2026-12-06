@@ -413,7 +413,20 @@
       "undoWindow": "Waktu untuk membatalkan pengiriman (detik)",
       "off": "Mati",
       "starred": "Berbintang",
-      "undoLate": "Terlambat untuk membatalkan: pesan sudah dikirim."
+      "undoLate": "Terlambat untuk membatalkan: pesan sudah dikirim.",
+      "bold": "Tebal",
+      "italic": "Miring",
+      "underline": "Garis bawah",
+      "strike": "Coret",
+      "bulletList": "Daftar berpoin",
+      "numberedList": "Daftar bernomor",
+      "quote": "Kutipan",
+      "link": "Tautan",
+      "linkAddress": "Alamat tautan",
+      "apply": "Terapkan",
+      "removeLink": "Hapus tautan",
+      "clearFormatting": "Hapus pemformatan",
+      "sendOptions": "Cara lain untuk mengirim"
     }
   }
 }

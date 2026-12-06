@@ -413,7 +413,20 @@
       "undoWindow": "Tempo per annullare un invio (secondi)",
       "off": "Disattivato",
       "starred": "Speciali",
-      "undoLate": "Troppo tardi per annullare: il messaggio è già in viaggio."
+      "undoLate": "Troppo tardi per annullare: il messaggio è già in viaggio.",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "underline": "Sottolineato",
+      "strike": "Barrato",
+      "bulletList": "Elenco puntato",
+      "numberedList": "Elenco numerato",
+      "quote": "Citazione",
+      "link": "Collegamento",
+      "linkAddress": "Indirizzo del collegamento",
+      "apply": "Applica",
+      "removeLink": "Rimuovi collegamento",
+      "clearFormatting": "Cancella formattazione",
+      "sendOptions": "Altri modi per inviare"
     }
   }
 }

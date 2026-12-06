@@ -94,12 +94,8 @@ export function replyDraft(source: ReplySource, kind: ReplyKind, own: string): R
   };
 }
 
-export function composeHtml(typed: string, quoted: string): string {
-  return `<div>${escapeHtml(typed).replace(/\n/g, '<br>')}</div>${quoted}`;
-}
-
-// The quoted part of a saved draft; what was typed is kept as the draft's text.
-export function splitDraft(html: string): { quoted: string } {
+// A saved draft is what you wrote followed by the quoted original; this tells them apart.
+export function splitDraft(html: string): { body: string; quoted: string } {
   const at = html.indexOf(QUOTE);
-  return { quoted: at < 0 ? '' : html.slice(at) };
+  return at < 0 ? { body: html, quoted: '' } : { body: html.slice(0, at), quoted: html.slice(at) };
 }

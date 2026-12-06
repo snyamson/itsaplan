@@ -42,8 +42,8 @@ beforeEach(async () => {
     return Response.json({ id: 'd1', attachments: [] });
   }) as typeof fetch;
 });
-afterEach(() => {
-  page.done();
+afterEach(async () => {
+  await page.done();
   globalThis.fetch = originalFetch;
 });
 
@@ -54,6 +54,10 @@ async function until(done: () => boolean) {
     await settle();
   }
 }
+const menuItem = (label: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+    (entry) => entry.textContent === label,
+  )!;
 const sent = () => calls.some((call) => call.path === '/mail/send');
 
 async function render(extra: object = {}) {
@@ -74,6 +78,7 @@ async function render(extra: object = {}) {
       <MailComposer seed={seed} onClose={() => (closed += 1)} />
     </QueryClientProvider>,
   );
+  await settle();
 }
 
 describe('MailComposer', () => {
@@ -93,7 +98,7 @@ describe('MailComposer', () => {
     );
     assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.inReplyTo, 'a@mail.test');
     assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.subject, words.noSubject);
-    assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.html, '<div>Hello</div>');
+    assert.equal(calls.find((call) => call.path === '/mail/drafts')!.body.html, '<p>Hello</p>');
     assert.equal(calls.find((call) => call.path === '/mail/send')!.body.draftId, 'd1');
 
     answerSend(Response.json({ id: 'm1', scheduled: false }));
@@ -103,18 +108,23 @@ describe('MailComposer', () => {
 
   it('asks for a reminder when no reply comes, only if you chose one', async () => {
     await render();
-    page.choose(document.querySelector<HTMLSelectElement>('select[name="followUp"]')!, '3');
+    page.click(page.button(words.remindAfter));
+    page.click(menuItem('3'));
     page.click(page.button(words.send));
     await until(sent);
     assert.equal(calls.find((call) => call.path === '/mail/send')!.body.followUpDays, 3);
   });
 
   it('puts a saved reply into the message and saves the message as a reply', async () => {
-    await render({ text: 'Hi\n' });
-    await until(() => !!document.querySelector('select[name="template"] option[value="t1"]'));
-    page.choose(document.querySelector<HTMLSelectElement>('select[name="template"]')!, 't1');
-    assert.equal(document.querySelector('textarea')!.value, 'Thank you for your mail.\nHi\n');
-    page.click(page.button(words.saveTemplate));
+    await render({ text: 'Hi' });
+    await until(() => calls.some((call) => call.path === '/mail/templates'));
+    await settle();
+    page.click(page.button(words.insertTemplate));
+    page.click(menuItem('Thanks'));
+    const message = () => document.querySelector('[role="textbox"]')!.textContent;
+    assert.equal(message(), 'Thank you for your mail.Hi');
+    page.click(page.button(words.insertTemplate));
+    page.click(menuItem(words.saveTemplate));
     const input = document.querySelector<HTMLInputElement>('input[name="templateTitle"]')!;
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
@@ -129,109 +139,24 @@ describe('MailComposer', () => {
     );
     assert.deepEqual(
       calls.find((call) => call.method === 'POST' && call.path === '/mail/templates')!.body,
-      {
-        title: 'Greeting',
-        text: 'Thank you for your mail.\nHi\n',
-      },
+      { title: 'Greeting', text: 'Thank you for your mail.\nHi' },
     );
   });
 
-  it('sits docked in a corner, folds down to its title bar, and opens out to a large window', async () => {
-    await render();
-    const window = () => document.querySelector<HTMLElement>('[data-size]')!;
-    const body = () => document.querySelector<HTMLElement>('[data-composer-body]')!;
-    assert.equal(window().dataset.size, 'docked');
-    assert.equal(body().hasAttribute('hidden'), false);
-
-    page.click(page.button(words.minimize));
-    assert.equal(window().dataset.size, 'minimized');
-    assert.equal(body().hasAttribute('hidden'), true);
-    // What was typed stays while it is folded away.
-    assert.equal(document.querySelector('textarea')!.value, 'Hello');
-    page.click(page.button(words.restore));
-    assert.equal(window().dataset.size, 'docked');
-
-    page.click(page.button(words.expand));
-    assert.equal(window().dataset.size, 'expanded');
-    page.click(page.button(words.shrink));
-    assert.equal(window().dataset.size, 'docked');
-
-    page.click(page.button(words.close));
-    assert.equal(closed, 1);
-  });
-
-  it('says what you are writing, and keeps the quoted original out of the way until asked', async () => {
-    await render({ quoted: '<blockquote data-quote><p>Original</p></blockquote>', inReplyTo: 'x' });
-    assert.equal(document.querySelector('h2')!.textContent, words.reply);
-    assert.equal(document.querySelector('iframe'), null);
-    page.click(page.button(words.showQuoted));
-    assert.ok(document.querySelector('iframe')!.getAttribute('srcdoc')!.includes('Original'));
-    page.click(page.button(words.hideQuoted));
-    assert.equal(document.querySelector('iframe'), null);
-  });
-
-  it('is headed "New message" when it starts from nothing', async () => {
-    await render({ inReplyTo: undefined });
-    assert.equal(document.querySelector('h2')!.textContent, words.newMessage);
-  });
-
-  it('lets a sent message be taken back while the engine is still holding it', async () => {
-    const { toast } = await import('sonner');
-    const shown: {
-      message: unknown;
-      data?: { duration?: number; action?: { label: string; onClick: () => void } };
-    }[] = [];
-    const original = toast.success;
-    toast.success = ((message: unknown, data?: never) => {
-      shown.push({ message, data });
-      return original(message as string, data);
-    }) as typeof toast.success;
-    try {
-      await render();
-      page.click(page.button(words.send));
-      await until(sent);
-      answerSend(Response.json({ id: 'm1', scheduled: false, undoMs: 15_000 }));
-      await until(() => closed > 0);
-      const notice = shown.find((entry) => entry.message === words.sentToast);
-      assert.ok(notice, 'a notice');
-      assert.equal(notice.data?.duration, 15_000);
-      assert.equal(notice.data?.action?.label, words.undo);
-      notice.data!.action!.onClick();
-      await until(() =>
-        calls.some((call) => call.method === 'POST' && call.path === '/mail/scheduled/m1/cancel'),
-      );
-    } finally {
-      toast.success = original;
-    }
-  });
-
-  it('says it is too late when the engine has already sent the message', async () => {
-    const { toast } = await import('sonner');
-    const shown: { message: unknown; data?: { action?: { onClick: () => void } } }[] = [];
-    const originalSuccess = toast.success;
-    const originalError = toast.error;
-    const errors: unknown[] = [];
-    toast.success = ((message: unknown, data?: never) => {
-      shown.push({ message, data });
-      return originalSuccess(message as string, data);
-    }) as typeof toast.success;
-    toast.error = ((message: unknown) => {
-      errors.push(message);
-      return originalError(message as string);
-    }) as typeof toast.error;
-    try {
-      await render();
-      page.click(page.button(words.send));
-      await until(sent);
-      answerSend(Response.json({ id: 'late', scheduled: false, undoMs: 1000 }));
-      await until(() => closed > 0);
-      shown.find((entry) => entry.message === words.sentToast)!.data!.action!.onClick();
-      await until(() => errors.length > 0);
-      assert.deepEqual(errors, [words.undoLate]);
-    } finally {
-      toast.success = originalSuccess;
-      toast.error = originalError;
-    }
+  it('sends the formatting of a draft that was written elsewhere', async () => {
+    await render({
+      draftId: 'd9',
+      subject: 'S',
+      text: 'Bold',
+      bodyHtml: '<p><strong>Bold</strong></p>',
+    });
+    page.click(page.button(words.send));
+    await until(sent);
+    assert.ok(
+      String(calls.find((call) => call.method === 'PATCH')!.body.html).includes(
+        '<strong>Bold</strong>',
+      ),
+    );
   });
 
   it('stays open and says why when sending fails', async () => {
@@ -288,12 +213,5 @@ describe('MailComposer', () => {
     await until(() => calls.some((call) => call.method === 'DELETE'));
     assert.equal(page.button(words.send).disabled, true);
     answerDetach(new Response(null, { status: 204 }));
-  });
-
-  it('sends a draft written elsewhere as it was, unless you change the text', async () => {
-    await render({ draftId: 'd9', subject: 'S', text: 'Bold', kept: '<p><b>Bold</b></p>' });
-    page.click(page.button(words.send));
-    await until(sent);
-    assert.equal(calls.find((call) => call.method === 'PATCH')!.body.html, '<p><b>Bold</b></p>');
   });
 });

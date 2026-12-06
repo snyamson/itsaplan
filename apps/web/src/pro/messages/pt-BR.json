@@ -413,7 +413,20 @@
       "undoWindow": "Tempo para desfazer um envio (segundos)",
       "off": "Desligado",
       "starred": "Com estrela",
-      "undoLate": "Tarde demais para desfazer: a mensagem já está a caminho."
+      "undoLate": "Tarde demais para desfazer: a mensagem já está a caminho.",
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "underline": "Sublinhado",
+      "strike": "Tachado",
+      "bulletList": "Lista com marcadores",
+      "numberedList": "Lista numerada",
+      "quote": "Citação",
+      "link": "Link",
+      "linkAddress": "Endereço do link",
+      "apply": "Aplicar",
+      "removeLink": "Remover link",
+      "clearFormatting": "Limpar formatação",
+      "sendOptions": "Mais formas de enviar"
     }
   }
 }

@@ -413,7 +413,20 @@
       "undoWindow": "Tiempo para deshacer un envío (segundos)",
       "off": "Desactivado",
       "starred": "Destacados",
-      "undoLate": "Demasiado tarde para deshacer: el mensaje ya va de camino."
+      "undoLate": "Demasiado tarde para deshacer: el mensaje ya va de camino.",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "underline": "Subrayado",
+      "strike": "Tachado",
+      "bulletList": "Lista con viñetas",
+      "numberedList": "Lista numerada",
+      "quote": "Cita",
+      "link": "Enlace",
+      "linkAddress": "Dirección del enlace",
+      "apply": "Aplicar",
+      "removeLink": "Quitar enlace",
+      "clearFormatting": "Borrar formato",
+      "sendOptions": "Más formas de enviar"
     }
   }
 }
