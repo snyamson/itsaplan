@@ -447,7 +447,11 @@
       "signatureForNew": "Untuk pesan baru",
       "signatureForReplies": "Untuk balasan dan terusan",
       "noSignature": "Tanpa tanda tangan",
-      "signaturesHint": "Tanda tangan ada di atas teks kutipan. Gambar ditampilkan dari alamat webnya, jadi harus ada di situs publik, seperti situs Anda."
+      "signaturesHint": "Tanda tangan ada di atas teks kutipan. Gambar ditampilkan dari alamat webnya, jadi harus ada di situs publik, seperti situs Anda.",
+      "firstDay": "Hari pertama",
+      "lastDay": "Hari terakhir",
+      "onlyContacts": "Balas hanya ke orang di kontak saya",
+      "lastDayBeforeFirst": "Hari terakhir sebelum hari pertama"
     }
   }
 }

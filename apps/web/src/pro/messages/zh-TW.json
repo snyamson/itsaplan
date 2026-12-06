@@ -447,7 +447,11 @@
       "signatureForNew": "用於新郵件",
       "signatureForReplies": "用於回覆和轉寄",
       "noSignature": "無簽名",
-      "signaturesHint": "簽名位於引用文字上方。圖片透過網址顯示，因此必須放在公開網站上，例如您的網站。"
+      "signaturesHint": "簽名位於引用文字上方。圖片透過網址顯示，因此必須放在公開網站上，例如您的網站。",
+      "firstDay": "第一天",
+      "lastDay": "最後一天",
+      "onlyContacts": "僅回覆通訊錄中的聯絡人",
+      "lastDayBeforeFirst": "最後一天早於第一天"
     }
   }
 }

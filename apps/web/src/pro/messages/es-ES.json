@@ -447,7 +447,11 @@
       "signatureForNew": "Para mensajes nuevos",
       "signatureForReplies": "Para respuestas y reenvíos",
       "noSignature": "Sin firma",
-      "signaturesHint": "La firma va encima del texto citado. La imagen se muestra desde su dirección web, así que debe estar en un sitio público, como el tuyo."
+      "signaturesHint": "La firma va encima del texto citado. La imagen se muestra desde su dirección web, así que debe estar en un sitio público, como el tuyo.",
+      "firstDay": "Primer día",
+      "lastDay": "Último día",
+      "onlyContacts": "Responder solo a personas de mis contactos",
+      "lastDayBeforeFirst": "El último día es anterior al primero"
     }
   }
 }

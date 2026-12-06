@@ -447,7 +447,11 @@
       "signatureForNew": "Pour les nouveaux messages",
       "signatureForReplies": "Pour les réponses et transferts",
       "noSignature": "Aucune signature",
-      "signaturesHint": "La signature se place au-dessus du texte cité. L’image s’affiche depuis son adresse web : elle doit donc être sur un site public, comme le vôtre."
+      "signaturesHint": "La signature se place au-dessus du texte cité. L’image s’affiche depuis son adresse web : elle doit donc être sur un site public, comme le vôtre.",
+      "firstDay": "Premier jour",
+      "lastDay": "Dernier jour",
+      "onlyContacts": "Répondre seulement aux personnes de mes contacts",
+      "lastDayBeforeFirst": "Le dernier jour précède le premier"
     }
   }
 }

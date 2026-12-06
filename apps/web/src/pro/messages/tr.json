@@ -447,7 +447,11 @@
       "signatureForNew": "Yeni iletiler için",
       "signatureForReplies": "Yanıt ve iletmeler için",
       "noSignature": "İmza yok",
-      "signaturesHint": "İmza alıntı metnin üstüne konur. Resim web adresinden gösterilir, bu yüzden sizin siteniz gibi herkese açık bir sitede olmalıdır."
+      "signaturesHint": "İmza alıntı metnin üstüne konur. Resim web adresinden gösterilir, bu yüzden sizin siteniz gibi herkese açık bir sitede olmalıdır.",
+      "firstDay": "İlk gün",
+      "lastDay": "Son gün",
+      "onlyContacts": "Yalnızca kişilerimdeki kişilere yanıt ver",
+      "lastDayBeforeFirst": "Son gün ilk günden önce"
     }
   }
 }

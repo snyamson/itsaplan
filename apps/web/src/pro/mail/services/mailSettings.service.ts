@@ -10,7 +10,16 @@ export interface MailSettings {
     address: string;
     displayName: string | null;
     signature: string | null;
-    autoReply: { enabled: boolean; subject: string; body: string };
+    autoReply: {
+      enabled: boolean;
+      subject: string;
+      body: string;
+      html: string | null;
+      // The first and last moment it answers, as ISO dates.
+      start: string | null;
+      end: string | null;
+      contactsOnly: boolean;
+    };
   };
   aliases: { id: string; address: string }[];
   aliasDomains: { id: string; hostname: string }[];
