@@ -4,6 +4,7 @@ import {
   customField,
   customFieldOption,
   issue,
+  issueFieldMember,
   issueFieldOption,
   issueFieldValue,
   issueKeyAlias,
@@ -24,6 +25,7 @@ import type { ProjectRow } from '#modules/projects/service';
 import { assertWipLimit } from '#modules/columns/service';
 import { getIssue, recordParentChange, type IssueRow } from './service';
 import { recordActivity, textSide } from './activity';
+import { checklistGateBreach } from './checklists';
 import { recordStatusChange } from './status-history';
 import { recordCycleChange } from './cycle-history';
 import { emitIssueEvent } from './webhook-payload';
@@ -113,9 +115,17 @@ export async function moveIssue(
       r.id === issueId && columnId !== undefined ? columnId : mapColumn(r.columnName, r.stateType),
     newTypeId: mapType(r.typeName),
   }));
-  const perColumn = new Map<number, number>();
-  for (const p of plans) perColumn.set(p.newColumnId, (perColumn.get(p.newColumnId) ?? 0) + 1);
-  for (const [id, incoming] of perColumn) await assertWipLimit(id, incoming);
+  const perColumn = new Map<number, number[]>();
+  for (const p of plans) {
+    const bucket = perColumn.get(p.newColumnId);
+    if (bucket) bucket.push(p.id);
+    else perColumn.set(p.newColumnId, [p.id]);
+  }
+  for (const [id, ids] of perColumn) {
+    await assertWipLimit(id, ids.length);
+    const gate = await checklistGateBreach(target.id, ids, id);
+    if (gate) throw gate;
+  }
 
   const labels = await mapLabels(movedIds, target.id);
   const fields = await mapFields(movedIds, target.id);
@@ -176,6 +186,11 @@ export async function moveIssue(
 
     await tx.delete(issueFieldOption).where(inArray(issueFieldOption.issueId, movedIds));
     if (fields.options.length) await tx.insert(issueFieldOption).values(fields.options);
+    // Like a member field's one person, the people a multi_member field holds stay only
+    // where they are members of the target project.
+    await tx.delete(issueFieldMember).where(inArray(issueFieldMember.issueId, movedIds));
+    const people = fields.members.filter((m) => member(m.userId));
+    if (people.length) await tx.insert(issueFieldMember).values(people);
     for (const v of fields.values) {
       if (v.fieldId === null) {
         await tx.delete(issueFieldValue).where(eq(issueFieldValue.id, v.id));
@@ -326,5 +341,24 @@ async function mapFields(issueIds: number[], targetProjectId: number) {
     seen.add(key);
     return [{ issueId: o.issueId, fieldId, optionId: option.id }];
   });
-  return { values, options };
+
+  const memberRows = await db
+    .select({
+      issueId: issueFieldMember.issueId,
+      name: customField.name,
+      fieldType: customField.fieldType,
+      userId: issueFieldMember.userId,
+    })
+    .from(issueFieldMember)
+    .innerJoin(customField, eq(customField.id, issueFieldMember.fieldId))
+    .where(inArray(issueFieldMember.issueId, issueIds));
+  const placed = new Set<string>();
+  const members = memberRows.flatMap((m) => {
+    const fieldId = findField(m.name, m.fieldType);
+    const key = `${m.issueId}:${fieldId}:${m.userId}`;
+    if (fieldId === null || placed.has(key)) return [];
+    placed.add(key);
+    return [{ issueId: m.issueId, fieldId, userId: m.userId }];
+  });
+  return { values, options, members };
 }

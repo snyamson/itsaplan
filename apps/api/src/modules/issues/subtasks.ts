@@ -18,7 +18,10 @@ export interface IssueRef {
   title: string;
   columnId: number;
   typeId: number | null;
+  assigneeUserId: string | null;
   archived: boolean;
+  // Null until attachIssueSources sets it, and on a public share.
+  source: string | null;
 }
 
 function refRowsWhere(condition: SQL) {
@@ -30,6 +33,7 @@ function refRowsWhere(condition: SQL) {
       title: issue.title,
       columnId: issue.columnId,
       typeId: issue.typeId,
+      assigneeUserId: issue.assigneeUserId,
       archivedAt: issue.archivedAt,
       parentId: issue.parentId,
     })
@@ -47,7 +51,9 @@ function toRef(row: Awaited<ReturnType<typeof refRowsWhere>>[number]): IssueRef 
     title: row.title,
     columnId: row.columnId,
     typeId: row.typeId,
+    assigneeUserId: row.assigneeUserId,
     archived: row.archivedAt !== null,
+    source: null,
   };
 }
 

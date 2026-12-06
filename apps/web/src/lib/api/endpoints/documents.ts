@@ -38,6 +38,8 @@ export interface ProjectDocumentSummary {
   visibility: DocumentVisibility;
   isLocked: boolean;
   isPinned: boolean;
+  // The place of a pinned page on the Docs home, lowest first. Null when it is not pinned.
+  pinPosition: number | null;
   isFavorite: boolean;
   archivedAt: string | null;
   position: number;
@@ -67,6 +69,8 @@ export interface DocumentIssueLink {
   title: string;
   archived: boolean;
   createdAt: string;
+  // The issue's source, as on Issue.
+  source: string | null;
 }
 
 export interface IssueDocumentLink {
@@ -268,10 +272,21 @@ export const setDocumentFavorite = (projectKey: string, documentId: number, isFa
     body: JSON.stringify({ isFavorite }),
   });
 
-export const setDocumentPinned = (projectKey: string, documentId: number, isPinned: boolean) =>
+// The pinned pages a pinned page goes right after and right before.
+export interface DocumentPinPlacement {
+  afterId?: number;
+  beforeId?: number;
+}
+
+export const setDocumentPinned = (
+  projectKey: string,
+  documentId: number,
+  isPinned: boolean,
+  placement: DocumentPinPlacement = {},
+) =>
   request<{ isPinned: boolean }>(`/projects/${projectKey}/documents/${documentId}/pin`, {
     method: 'PATCH',
-    body: JSON.stringify({ isPinned }),
+    body: JSON.stringify({ isPinned, ...placement }),
   });
 
 export const listDocumentRevisions = (projectKey: string, documentId: number) =>
@@ -357,6 +372,12 @@ export const getDocumentChanges = (
   request<DocumentChanges>(
     `/projects/${projectKey}/documents/${documentId}/steps?epoch=${encodeURIComponent(epoch)}&version=${version}`,
   );
+export interface DocumentSaveResult {
+  version: number;
+  title: string;
+  updatedAt: string;
+  updatedByUserId: string | null;
+}
 export const saveDocumentChanges = (
   projectKey: string,
   documentId: number,
@@ -368,7 +389,7 @@ export const saveDocumentChanges = (
     content: string;
   },
 ) =>
-  request<ProjectDocument>(`/projects/${projectKey}/documents/${documentId}/steps`, {
+  request<DocumentSaveResult>(`/projects/${projectKey}/documents/${documentId}/steps`, {
     method: 'POST',
     body: JSON.stringify(input),
   });

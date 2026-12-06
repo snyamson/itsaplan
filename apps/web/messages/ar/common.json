@@ -60,7 +60,8 @@
         "toggle": "إظهار الشريط الجانبي أو إخفاؤه"
       },
       "chat": {
-        "toggle": "إظهار محادثة الذكاء الاصطناعي أو إخفاؤها"
+        "toggle": "إظهار محادثة الذكاء الاصطناعي أو إخفاؤها",
+        "stop": "إيقاف رد الوكيل"
       },
       "runs": {
         "toggle": "إظهار تشغيلات الوكلاء أو إخفاؤها"
@@ -79,6 +80,9 @@
       },
       "board": {
         "select-all": "تحديد كل المهام على اللوحة"
+      },
+      "filter": {
+        "open": "فتح قائمة التصفية"
       }
     },
     "conflict": "يستخدمه {command} أيضًا. غيّر أحدهما."
@@ -90,6 +94,7 @@
     "send": "إرسال",
     "sendHint": "اضغط Enter للإرسال، وCtrl/⌘+Enter لسطر جديد",
     "stop": "إيقاف",
+    "stopHint": "اضغط Esc للإيقاف",
     "stopped": "أُوقف",
     "loadingEarlier": "جارٍ تحميل الرسائل السابقة…",
     "messages": "رسائل المحادثة",
@@ -199,6 +204,17 @@
   "toggleSidebar": "تبديل الشريط الجانبي",
   "system": "النظام",
   "genericError": "حدث خطأ ما",
+  "checklistGate": {
+    "title": "نقل إلى {column}",
+    "rule": "في هذا المشروع لا تكتمل المهمة إلا بعد إكمال قوائم التحقق الخاصة بها. حدّد ما تم إنجازه.",
+    "ruleMany": "بعض المهام فيها بنود مفتوحة. حدّد ما تم إنجازه أو انقل المهام الجاهزة الآن.",
+    "left": "{count, plural, zero {لا بنود متبقية} one {بند واحد متبقٍ} two {بندان متبقيان} few {# بنود متبقية} many {# بندًا متبقيًا} other {# بند متبقٍ}}",
+    "allTicked": "تم تحديد كل البنود",
+    "issueLeft": "متبقٍ {count}",
+    "ready": "جاهزة",
+    "moveReady": "نقل الجاهزة ({count})",
+    "moveAll": "نقل الكل ({count})"
+  },
   "commandPalette": "لوحة الأوامر",
   "commandPaletteHint": "دوّر على أمر تشغّله…",
   "scrollToEnd": "التمرير إلى النهاية",
@@ -217,6 +233,8 @@
     "noImages": "مفيش صور مرفقة لسه. ارفع صورة من لوحة المرفقات، أو ارميها على المحرر على طول.",
     "image": "صورة",
     "linkPreview": "Link preview",
+    "personCard": "بطاقة الشخص",
+    "openIssues": "{count, plural, zero {لا توجد مهام مفتوحة} one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
     "loadingPreview": "Loading preview…",
     "previewUnavailable": "A preview is not available. Open the link to view this page.",
     "internalPage": "Snyamson Workspace page",
@@ -340,5 +358,17 @@
     "redirectUrlHint": "أضفه في Slack ضمن OAuth & Permissions → Redirect URLs.",
     "workspace": "مساحة عمل Slack",
     "workspaceHint": "مساحة عمل Slack المثبّت فيها التطبيق. يمكن ربط حسابات هذه المساحة فقط."
-  }
+  },
+  "discordApp": {
+    "setup": "أنشئ تطبيقًا في discord.com/developers/applications. انسخ رمز الروبوت من Bot، وسرّ العميل من OAuth2، وأضف هناك أيضًا Redirect URL. ثم أضف الروبوت إلى خادم Discord الخاص بك: لا يراسل الروبوت إلا من يشاركونه خادمًا.",
+    "botToken": "رمز الروبوت",
+    "botTokenHint": "في صفحة Bot للتطبيق. يتحقق Discord منه عند الحفظ.",
+    "clientSecret": "سرّ العميل",
+    "clientSecretHint": "ضمن OAuth2. يربط الأعضاء حساب Discord به.",
+    "redirectUrl": "Redirect URL",
+    "redirectUrlHint": "أضفه في Discord ضمن OAuth2 → Redirects.",
+    "application": "تطبيق Discord",
+    "applicationHint": "التطبيق الذي يتبع له رمز الروبوت. يرى الأعضاء اسمه عند الربط."
+  },
+  "fromHost": "من {host}"
 }

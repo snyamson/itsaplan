@@ -30,6 +30,7 @@ export const qk = {
   workspace: (workspaceId: number) => ['workspace', workspaceId] as const,
   workspaceManagers: (workspaceId: number) => ['workspace', workspaceId, 'managers'] as const,
   workspaceSlack: (workspaceId: number) => ['workspace', workspaceId, 'slack'] as const,
+  workspaceDiscord: (workspaceId: number) => ['workspace', workspaceId, 'discord'] as const,
   workspaceManagerCandidates: (workspaceId: number, search: string) =>
     ['workspace', workspaceId, 'managers', 'candidates', search] as const,
   scim: scimKey,
@@ -81,10 +82,14 @@ export const qk = {
   // Split from the scaffold so issue writes and live-refresh touch only the
   // issues, not the scaffold.
   boardIssues: (projectKey: string) => ['boardIssues', projectKey] as const,
+  anyBoardIssues: ['boardIssues'] as const,
   // A project's archived issues.
   archivedIssues: (projectKey: string) => ['archivedIssues', projectKey] as const,
-  // Command-palette issue search, scoped to a project and the search term.
-  issueSearch: (projectKey: string, q: string) => ['issueSearch', projectKey, q] as const,
+  // Command-palette issue search: a project, the search term, and whether the other
+  // projects' hits are shown beside these.
+  issueSearch: (projectKey: string, q: string, allProjects: boolean) =>
+    ['issueSearch', projectKey, q, allProjects] as const,
+  recentIssues: (projectKey: string, ids: number[]) => ['recentIssues', projectKey, ids] as const,
   issueSubtree: (projectKey: string, ids: number[]) => ['issueSubtree', projectKey, ids] as const,
   issueSearchAll: (q: string, excludeProjectId: number | null) =>
     ['issueSearchAll', q, excludeProjectId] as const,
@@ -100,7 +105,9 @@ export const qk = {
   gitRepositoryMapping: (projectKey: string, repositoryId: number) =>
     ['gitConnections', projectKey, 'mapping', repositoryId] as const,
   views: (projectKey: string) => ['views', projectKey] as const,
+  // Every action of the project; the quick actions sit under it, so both refresh together.
   actions: (projectKey: string) => ['actions', projectKey] as const,
+  quickActions: (projectKey: string) => ['actions', projectKey, 'quick'] as const,
   webhooks: (projectKey: string) => ['webhooks', projectKey] as const,
   webhookEventTypes: (projectKey: string) => ['webhookEventTypes', projectKey] as const,
   webhookDeliveries: (webhookId: number) => ['webhookDeliveries', webhookId] as const,
@@ -319,12 +326,15 @@ export const qk = {
   // Cycles: a project's list and one cycle. Issue mutations invalidate the whole
   // 'cycles' subtree, since planning an issue moves a cycle's progress. The list the
   // page reads is split in two — what is still planned, and the paged archive —
-  // under the same prefix, so one invalidation covers all three.
+  // under the same prefix, so one invalidation covers them and the velocity.
   cycles: (projectKey: string) => ['cycles', projectKey] as const,
   plannedCycles: (projectKey: string) => ['cycles', projectKey, 'planned'] as const,
   cycleOptions: (projectKey: string) => ['cycles', projectKey, 'options'] as const,
   completedCycles: (projectKey: string) => ['cycles', projectKey, 'completed'] as const,
+  cycleVelocity: (projectKey: string) => ['cycles', projectKey, 'velocity'] as const,
   cycle: (id: number) => ['cycle', id] as const,
+  // Under the cycle's key, so what refreshes the cycle refreshes its report.
+  cycleReport: (id: number) => ['cycle', id, 'report'] as const,
   anyCycles: ['cycles'] as const,
   anyCycle: ['cycle'] as const,
   attachments: (id: number) => ['attachments', id] as const,
@@ -347,11 +357,15 @@ export const qk = {
   connectedApps: ['connectedApps'] as const,
   // The auth providers better-auth reports for the signed-in user (accounts page).
   linkedAccounts: ['linkedAccounts'] as const,
+  // What a provider reports about one of them: the connected Google address.
+  linkedAccountInfo: (id: string) => ['linkedAccounts', id] as const,
+  gitAccounts: ['gitAccounts'] as const,
   // The signed-in user's notification preferences in every project, and the accounts the
-  // notifications go to: Telegram, and one per Slack workspace (notifications page).
+  // notifications go to: Telegram, one per Slack workspace, and Discord (notifications page).
   notificationPreferences: ['notificationPreferences'] as const,
   telegramAccount: ['telegramAccount'] as const,
   slackAccounts: ['slackAccounts'] as const,
+  discordAccount: ['discordAccount'] as const,
   // Whether the instance sends Web Push, the browsers the signed-in user turned it on in,
   // and this browser's own subscription and permission.
   pushConfig: ['pushConfig'] as const,
@@ -374,6 +388,7 @@ export const qk = {
   instanceOidcSettings: ['instanceOidcSettings'] as const,
   instanceTelegramSettings: ['instanceTelegramSettings'] as const,
   instanceSlackSettings: ['instanceSlackSettings'] as const,
+  instanceDiscordSettings: ['instanceDiscordSettings'] as const,
   instanceProjectDefaults: ['instanceProjectDefaults'] as const,
   instanceAgentSettings: ['instanceAgentSettings'] as const,
   instanceSharingSettings: ['instanceSharingSettings'] as const,

@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import {
   TEAM_SLUG_PATTERN,
   createWorkspace,
@@ -7,7 +7,7 @@ import {
   isReservedSlug,
   type DbExecutor,
 } from '@repo/db';
-import { and, eq, gt, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm';
 import { betterAuth, type BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -25,6 +25,7 @@ import * as schema from '@repo/db/schema';
 import rootPackage from '../../../package.json';
 import {
   getAuthSettings,
+  personalWorkspacesOn,
   admittedPastGate,
   registrationEmailAllowed,
   hasPendingInvite,
@@ -246,6 +247,28 @@ async function isClientConnected(userId: string, clientId: string): Promise<bool
   return Boolean(refresh);
 }
 
+// better-auth refreshes without checking the session, so the new token would carry the `sid` of an
+// expired session, which verifyMcpAccessToken refuses. Deleting it, as better-auth does with an
+// expired session it reads, leaves the refresh token without a session, as signing out does.
+// The token is hashed the way better-auth stores it by default, a base64url SHA-256.
+async function deleteExpiredRefreshSession(refreshToken: string): Promise<void> {
+  const token = createHash('sha256').update(refreshToken).digest('base64url');
+  await db
+    .delete(schema.session)
+    .where(
+      and(
+        lte(schema.session.expiresAt, new Date()),
+        inArray(
+          schema.session.id,
+          db
+            .select({ id: schema.oauthRefreshToken.sessionId })
+            .from(schema.oauthRefreshToken)
+            .where(eq(schema.oauthRefreshToken.token, token)),
+        ),
+      ),
+    );
+}
+
 // An error better-auth cannot hand back to the page that started the flow lands here.
 // Its own /api/auth/error is outside a path prefix and, on the api's own host, sends a
 // production browser to the api's root; /login turns ?error= into a message.
@@ -465,8 +488,8 @@ function randomSuffix(): string {
 // and nothing in the database.
 const settled = new Set<string>();
 
-// The personal workspace of an account that owns none, named after the person: the
-// instance owner's always, anyone else's while personal workspaces are on. Sign-up calls
+// The personal workspace of an account that owns none, named after the person: god's
+// always, anyone else's while personal workspaces are on (personalWorkspacesOn). Sign-up calls
 // it, and apps/api on every request, so an account made before personal workspaces, by
 // SCIM, or while they were off gets its own without signing in again. Nothing in the API
 // creates a workspace; an edition that lets a person own more mounts a route of its own.
@@ -482,7 +505,7 @@ export async function ensurePersonalWorkspace(account: {
 }): Promise<void> {
   const userId = account.id;
   if (settled.has(userId)) return;
-  if (account.role !== 'god' && !(await getAuthSettings()).personalWorkspaces) return;
+  if (account.role !== 'god' && !(await personalWorkspacesOn())) return;
   // Read before the transaction: inside it, a pool query can wait forever for a connection.
   const invited = await hasPendingInvite(account.email);
   await db.transaction(async (tx) => {
@@ -779,6 +802,14 @@ function createAuth() {
           throw new APIError('FORBIDDEN', {
             message: 'An API key cannot manage the account. Sign in to do this.',
           });
+        }
+
+        if (ctx.path === '/oauth2/token') {
+          const body = ctx.body as { grant_type?: string; refresh_token?: string } | undefined;
+          if (body?.grant_type === 'refresh_token' && body.refresh_token) {
+            await deleteExpiredRefreshSession(body.refresh_token);
+          }
+          return;
         }
 
         // Read here so the two sign-in endpoints, which also go through the
@@ -1157,6 +1188,9 @@ export {
   setWorkspaceScim,
   workspaceScim,
   workspacesWithOwnScim,
+  setPersonalWorkspaces,
+  personalWorkspacesAvailable,
+  personalWorkspacesOn,
   isAccountDeactivated,
   accountsManagedByScim,
 } from './instance';

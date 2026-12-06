@@ -42,7 +42,7 @@ function markup(meta: IntegrationMeta) {
 
 it('shows the tools of an integration of another edition with no upgrade offer and no selection', () => {
   const html = markup(exa);
-  assert.match(html, /Exa is available in Cloud and Pro/);
+  assert.match(html, /Exa is available in .*Pro/);
   // This build offers no upgrade.
   assert.doesNotMatch(html, /utm_campaign/);
   assert.match(html, /Search/);
@@ -53,5 +53,5 @@ it('shows the tools of an integration of another edition with no upgrade offer a
 it('asks for a credential where the integration runs here', () => {
   const html = markup({ ...exa, locked: undefined });
   assert.match(html, /No Exa credential yet/);
-  assert.doesNotMatch(html, /available in Cloud and Pro/);
+  assert.doesNotMatch(html, /available in .*Pro/);
 });

@@ -1,4 +1,6 @@
 {
+  "repositoryIssueOpen": "{provider} işi · Açık",
+  "repositoryIssueClosed": "{provider} işi · Kapatıldı",
   "system": "Sistem",
   "viewValue": "görünüm",
   "notFound": "İş bulunamadı.",
@@ -29,12 +31,14 @@
     "timeOverBy": "{time} aşıldı",
     "startDate": "Başlangıç tarihi",
     "dueDate": "Bitiş tarihi",
+    "noDueDate": "Bitiş tarihi yok",
     "properties": "Özellikler",
     "groupState": "Durum",
     "groupPeople": "Kişiler",
     "groupPlanning": "Planlama",
     "groupLabels": "Etiketler",
-    "groupCustom": "Özel alanlar",
+    "groupCustom": "Proje alanları",
+    "groupSummary": "Özet",
     "empty": "Boş",
     "openInNewTab": "Yeni sekmede aç"
   },
@@ -144,12 +148,19 @@
     "applyTemplate": "Şablon uygula…",
     "noTemplates": "Şablon yok."
   },
+  "addBar": {
+    "subtask": "Alt iş",
+    "checklist": "Kontrol listesi",
+    "link": "İş bağla",
+    "doc": "Belge",
+    "file": "Dosya",
+    "development": "Dal veya PR",
+    "worklog": "Süre kaydet"
+  },
   "attachments": {
     "title": "Ekler",
     "add": "Ekle",
     "uploading": "Yükleniyor…",
-    "empty": "Henüz ek yok.",
-    "emptyHint": "Dosyaları buraya bırakın veya yüklemek için Ekle butonunu kullanın.",
     "dropToUpload": "Yüklemek için dosyaları bırakın",
     "uploadFailed": "Yükleme başarısız",
     "uploadFailedCount": "{count, plural, one {Dosya yüklenemedi} other {# dosya yüklenemedi}}",
@@ -165,6 +176,7 @@
     "deleteFile": "{name} sil",
     "deleteTitle": "Eki sil",
     "deleteConfirmation": "{name} silinsin mi? Açıklamada gömülü olduğu her yerden de kaldırılacaktır. Bu işlem geri alınamaz.",
+    "inComments": "{count, plural, one {Bir yorumda kullanılıyor. Dosyayı silmek için önce yorumdan kaldırın.} other {# yorumda kullanılıyor. Dosyayı silmek için önce yorumlardan kaldırın.}}",
     "preview": "{name} önizle",
     "remove": "{name} kaldır",
     "removeShort": "Kaldır",
@@ -177,8 +189,6 @@
   },
   "checklists": {
     "title": "Kontrol Listeleri",
-    "empty": "Henüz kontrol listesi yok.",
-    "emptyHint": "Alt iş oluşturmadan küçük adımları takip etmek için Ekle'yi kullanın.",
     "titlePlaceholder": "Kontrol listesi başlığı…",
     "addItem": "Öğe ekle…",
     "dragToReorder": "Sıralamak için sürükleyin",
@@ -188,8 +198,6 @@
   },
   "worklog": {
     "title": "Kaydedilen süre",
-    "empty": "Henüz süre kaydedilmedi.",
-    "emptyHint": "Bu işe harcadığınız süreyi kaydetmek için Ekle'yi kullanın.",
     "time": "Harcanan süre",
     "timePlaceholder": "1sa 30dk",
     "note": "Not",
@@ -200,7 +208,6 @@
   "links": {
     "title": "Bağlantılar",
     "remove": "{issue} bağlantısını kaldır",
-    "emptyHint": "Bu işi engelleyen, yineleyen veya ilgili olan bir işe bağlamak için Ekle'yi kullanın.",
     "newIssue": "Yeni iş"
   },
   "linkDialog": {
@@ -215,8 +222,6 @@
     "parent": "Ana İş",
     "newSubtask": "Yeni alt iş",
     "addExisting": "Mevcut bir işi alt iş olarak ekle",
-    "empty": "Henüz alt iş yok.",
-    "emptyHint": "Bu işi alt işlere bölmek için Ekle'yi kullanın.",
     "detach": "{subtask} bağını ayır",
     "detachFromParent": "{parent} ana işinden ayır",
     "subtaskOf": "{issue} alt işi",
@@ -269,9 +274,16 @@
     "deleteComment": "Yorumu sil",
     "deleteCommentTitle": "Bu yorum silinsin mi?",
     "deleteCommentConfirmation": "Yorum ve yanıtları kalıcı olarak silinecektir.",
+    "deleteSyncedCommentConfirmation": "Yorum kalıcı olarak silinecektir. Yanıtları kalır.",
     "reactions": "Tepkiler",
     "addReaction": "Tepki ekle",
-    "reactedBy": "{names}, {emoji} ile tepki verdi"
+    "reactedBy": "{names}, {emoji} ile tepki verdi",
+    "unsentTitle": "Bu yorum {provider} tarafına ulaşmayacak",
+    "unsentBody": "Bu işteki yorumlar her yazarın kendi hesabıyla {provider} tarafına gider. Hesabınızı bağlamadınız, bu yorum burada kalır.",
+    "unsentHide": "Bir daha gösterme",
+    "unsentPostHere": "Yalnızca burada gönder",
+    "unsentConnect": "{provider} bağla",
+    "openOnHost": "{provider} üzerinde aç"
   },
   "stats": {
     "title": "İstatistikler",
@@ -289,7 +301,10 @@
     "startTime": "Başlangıç saati",
     "endTime": "Bitiş saati",
     "pickOption": "Bir seçenek seçin…",
-    "noOption": "Seçenek yok"
+    "noOption": "Seçenek yok",
+    "addField": "Alan ekle",
+    "findField": "Alan bul…",
+    "noFields": "Alan bulunamadı."
   },
   "editor": {
     "descriptionPlaceholder": "Açıklama ekleyin…"
@@ -381,7 +396,6 @@
     "unlink": "Geliştirme bağlantısını kaldır",
     "branch": "Dal (Branch)",
     "add": "Ekle",
-    "empty": "Mevcut bir pull request'i bağlayın veya bir daldan yeni oluşturun",
     "linkExisting": "Mevcut olanı bağla",
     "linkExistingDescription": "Bağlı bir kod deposundan bir pull request veya merge request seçin.",
     "createPullRequest": "Pull request oluştur",
@@ -419,7 +433,6 @@
     "createdSuccess": "Pull request oluşturuldu ve bağlandı",
     "createFailed": "Bu pull request oluşturulamadı",
     "draft": "Taslak",
-    "ready": "Hazır",
     "open": "Açık",
     "merged": "Birleşti",
     "closed": "Kapatıldı",
@@ -433,8 +446,7 @@
       "failed": "Başarısız",
       "canceled": "İptal edildi",
       "skipped": "Atlandı"
-    },
-    "repositoryIssue": "{provider} işi"
+    }
   },
   "documents": {
     "title": "Belgeler",
@@ -445,6 +457,7 @@
     "untitled": "Başlıksız"
   },
   "archived": "Arşivlendi",
+  "saved": "Kaydedildi",
   "activityHeading": "Etkinlik",
   "feedTabAll": "Tümü",
   "feedTabComments": "Yorumlar",
@@ -476,7 +489,6 @@
     "state": "Durum",
     "type": "Tür",
     "labels": "Etiketler",
-    "labelCount": "{count, plural, one {# etiket} other {# etiket}}",
     "noMember": "Belirlenmemiş",
     "pickMember": "Birini seçin…",
     "noCandidates": "Seçilecek kimse yok."

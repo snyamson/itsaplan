@@ -177,7 +177,8 @@
       "actions": {
         "create": "Nova",
         "update": "Sobrescrever",
-        "skip": "Ignorar (função do sistema)"
+        "skip": "Ignorar (função do sistema)",
+        "invalid": "Ignorar (permissões fora de ordem)"
       }
     },
     "transferErrors": {
@@ -338,8 +339,8 @@
     "noKindMatches": "Nenhuma credencial nos grupos escolhidos.",
     "group": "Grupo",
     "connected": "Credencial adicionada",
-    "locked": "Requer Cloud ou Pro",
-    "lockedHint": "As ferramentas dela funcionam no Cloud e no Pro auto-hospedado. A credencial fica guardada, mas aqui nenhum agente a usa.",
+    "locked": "Requer It's a Plan Pro",
+    "lockedHint": "As ferramentas dela funcionam no It's a Plan Pro. A credencial fica guardada, mas aqui nenhum agente a usa.",
     "alreadyConnected": "O time já tem uma credencial para {integration}",
     "alreadyConnectedHint": "Adicione outra credencial para uma segunda conta. O rótulo as diferencia.",
     "agentTools": "Ferramentas disponíveis",
@@ -460,14 +461,15 @@
     "noAccess": "Você não tem acesso às ferramentas deste time.",
     "unavailable": "Indisponível",
     "unavailableHint": "Esta instância não tem esta ferramenta. Ela fica como está, mas nenhum agente a recebe.",
-    "locked": "Requer Cloud ou Pro",
-    "lockedHint": "Criada no Cloud ou no Pro. Fica como está, mas aqui nenhum agente a recebe.",
-    "lockedSection": "No Cloud e no Pro",
-    "lockedIntegration": "{integration} está disponível no Cloud e no Pro",
-    "lockedIntegrationHint": "Seus agentes recebem as ferramentas dela no Cloud e no Pro auto-hospedado. Aqui você vê o que elas fazem.",
+    "locked": "Requer It's a Plan Pro",
+    "lockedHint": "Criada no It's a Plan Pro. Fica como está, mas aqui nenhum agente a recebe.",
+    "lockedSection": "No It's a Plan Pro",
+    "recommended": "Recomendado",
+    "lockedIntegration": "{integration} está disponível no It's a Plan Pro",
+    "lockedIntegrationHint": "Seus agentes recebem as ferramentas dela no It's a Plan Pro. Aqui você vê o que elas fazem.",
     "ownTool": "Criar ferramenta HTTP",
     "ownToolUnavailableTitle": "Deixe seus agentes chamarem qualquer API",
-    "ownToolUnavailableHint": "Seus agentes também podem chamar seus próprios serviços, com o endereço e a chave de API que você definir. Disponível no Cloud e no Pro auto-hospedado.",
+    "ownToolUnavailableHint": "Seus agentes também podem chamar seus próprios serviços, com o endereço e a chave de API que você definir. Disponível no It's a Plan Pro.",
     "ownToolPreview": {
       "heading": "Nova ferramenta HTTP",
       "title": "Título",
@@ -644,6 +646,14 @@
     "noActions": "Nenhuma ação disponível.",
     "clearAll": "Limpar tudo",
     "selectAll": "Selecionar tudo",
+    "selectAllIn": "Selecionar tudo em {group}",
+    "clearAllIn": "Limpar tudo em {group}",
+    "turnOffAllIn": "Desativar tudo em {group}",
+    "turnOffConfirm": "Desativar {name}?",
+    "turnOffAllConfirm": "Desativar tudo em {group}?",
+    "turnOffConfirmHint": "A mudança vale quando você salvar o agente.",
+    "turnOffAction": "Desativar",
+    "chooseMoreIn": "Mais {count} em {group}",
     "skills": "Habilidades",
     "skillsHint": "Instruções reutilizáveis que o agente pode carregar",
     "noSkills": "Nenhuma habilidade ainda",
@@ -785,7 +795,7 @@
     "rail": "Workspaces",
     "create": "Novo workspace",
     "createUnavailableTitle": "Mais workspaces",
-    "createUnavailableHint": "Mais workspaces por pessoa estão disponíveis no Cloud e no Pro auto-hospedado.",
+    "createUnavailableHint": "Mais workspaces por pessoa estão disponíveis no It's a Plan Pro.",
     "general": "Geral",
     "roles": {
       "owner": "Proprietário",
@@ -964,8 +974,26 @@
       "instanceAppHint": "Configurado pelo administrador da instância. Os membros precisam de uma conta no workspace do Slack {workspace}.",
       "instanceMissing": "O administrador da instância não configurou um app do Slack. Escolha \"App próprio\" para configurar um aqui."
     },
+    "discord": {
+      "title": "Discord",
+      "description": "O aplicativo do Discord pelo qual os projetos deste workspace enviam notificações.",
+      "saved": "Configurações do Discord salvas",
+      "notifications": "Notificações do Discord",
+      "notificationsHint": "Quando ativado, os membros que conectarem a conta do Discord recebem mensagens diretas sobre os eventos que escolherem.",
+      "app": "Aplicativo do Discord",
+      "instanceApp": "Aplicativo da instância",
+      "ownApp": "Aplicativo próprio",
+      "instanceAppHint": "Configurado pelo administrador da instância. Os membros recebem mensagens do bot {application} quando estão em um servidor do Discord com ele.",
+      "instanceMissing": "O administrador da instância não configurou um aplicativo do Discord. Escolha \"Aplicativo próprio\" para configurar um aqui."
+    },
     "queue": {
       "title": "Execuções de agentes"
+    },
+    "locked": {
+      "title": "Este espaço de trabalho está bloqueado",
+      "description": "O proprietário tem mais workspaces do que esta instância permite. Nada é excluído, e ele abre de novo com o It's a Plan Pro.",
+      "badge": "Bloqueado",
+      "named": "{name} (bloqueado)"
     }
   }
 }

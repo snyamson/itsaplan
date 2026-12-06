@@ -1,5 +1,6 @@
 import { t } from 'elysia';
 import { AttachmentContent, ViewAttachmentsResponse } from '#modules/attachments/model';
+import { IssueSource } from '#modules/issues/model';
 
 export const documentParams = t.Object({
   projectKey: t.String(),
@@ -33,8 +34,11 @@ const DocumentSummaryResponse = t.Object({
   visibility: t.Union([t.Literal('public'), t.Literal('private'), t.Literal('restricted')]),
   isLocked: t.Boolean(),
   isPinned: t.Boolean({
-    description: 'Shown first among its siblings to everyone in the project.',
+    description: 'Shown on the Docs home to everyone in the project.',
   }),
+  pinPosition: t.Nullable(
+    t.Number({ description: 'The place of a pinned page on the Docs home, lowest first.' }),
+  ),
   isFavorite: t.Boolean(),
   archivedAt: t.Nullable(t.String()),
   position: t.Number(),
@@ -139,6 +143,12 @@ export const DocumentPreferenceResponse = t.Object({ isFavorite: t.Boolean() });
 
 export const documentPinBody = t.Object({
   isPinned: t.Boolean(),
+  afterId: t.Optional(
+    t.Integer({ minimum: 1, description: 'The pinned page to put this page right after.' }),
+  ),
+  beforeId: t.Optional(
+    t.Integer({ minimum: 1, description: 'The pinned page to put this page right before.' }),
+  ),
 });
 
 export const DocumentPinResponse = t.Object({ isPinned: t.Boolean() });
@@ -180,6 +190,7 @@ export const DocumentIssueLinkResponse = t.Object({
   title: t.String(),
   archived: t.Boolean(),
   createdAt: t.String(),
+  source: IssueSource,
 });
 
 export const DocumentIssueLinkListResponse = t.Array(DocumentIssueLinkResponse);
@@ -292,6 +303,13 @@ export const collaborationStepsResponse = t.Object({
   documentVersion: t.Number(),
   hasMore: t.Boolean(),
   steps: t.Array(t.Object({ clientId: t.String(), step: t.Record(t.String(), t.Any()) })),
+});
+// What a save changed on the page. The editor holds the text it sent.
+export const collaborationSaveResponse = t.Object({
+  version: t.Number(),
+  title: t.String(),
+  updatedAt: t.String(),
+  updatedByUserId: t.Nullable(t.String()),
 });
 export const documentCommentParams = t.Object({
   projectKey: t.String(),

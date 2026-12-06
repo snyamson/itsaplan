@@ -177,7 +177,8 @@
       "actions": {
         "create": "Baru",
         "update": "Timpa",
-        "skip": "Lewati (peran sistem)"
+        "skip": "Lewati (peran sistem)",
+        "invalid": "Lewati (urutan izin tidak sesuai)"
       }
     },
     "transferErrors": {
@@ -338,8 +339,8 @@
     "noKindMatches": "Tidak ada kredensial di grup yang dipilih.",
     "group": "Grup",
     "connected": "Kredensial ditambahkan",
-    "locked": "Perlu Cloud atau Pro",
-    "lockedHint": "Alatnya berfungsi di Cloud dan Pro self-hosted. Kredensial tetap disimpan, tetapi di sini tidak ada agen yang memakainya.",
+    "locked": "Perlu It's a Plan Pro",
+    "lockedHint": "Alatnya berfungsi di It's a Plan Pro. Kredensial tetap disimpan, tetapi di sini tidak ada agen yang memakainya.",
     "alreadyConnected": "Tim sudah memiliki kredensial untuk {integration}",
     "alreadyConnectedHint": "Tambahkan kredensial lain untuk akun kedua. Label membedakan keduanya.",
     "agentTools": "Alat yang tersedia",
@@ -460,14 +461,15 @@
     "noAccess": "Anda tidak memiliki akses ke alat tim ini.",
     "unavailable": "Tidak tersedia",
     "unavailableHint": "Instans ini tidak memiliki alat ini. Alat disimpan apa adanya, tetapi tidak ada agen yang mendapatkannya.",
-    "locked": "Perlu Cloud atau Pro",
-    "lockedHint": "Dibuat dengan Cloud atau Pro. Disimpan apa adanya, tetapi di sini tidak ada agen yang mendapatkannya.",
-    "lockedSection": "Di Cloud dan Pro",
-    "lockedIntegration": "{integration} tersedia di Cloud dan Pro",
-    "lockedIntegrationHint": "Agen mendapatkan alatnya di Cloud dan Pro self-hosted. Di sini Anda bisa melihat apa yang dilakukannya.",
+    "locked": "Perlu It's a Plan Pro",
+    "lockedHint": "Dibuat dengan It's a Plan Pro. Disimpan apa adanya, tetapi di sini tidak ada agen yang mendapatkannya.",
+    "lockedSection": "Di It's a Plan Pro",
+    "recommended": "Direkomendasikan",
+    "lockedIntegration": "{integration} tersedia di It's a Plan Pro",
+    "lockedIntegrationHint": "Agen mendapatkan alatnya di It's a Plan Pro. Di sini Anda bisa melihat apa yang dilakukannya.",
     "ownTool": "Buat alat HTTP",
     "ownToolUnavailableTitle": "Biarkan agen memanggil API apa pun",
-    "ownToolUnavailableHint": "Agen juga bisa memanggil layanan Anda sendiri, dengan alamat dan kunci API yang Anda atur. Tersedia di Cloud dan Pro self-hosted.",
+    "ownToolUnavailableHint": "Agen juga bisa memanggil layanan Anda sendiri, dengan alamat dan kunci API yang Anda atur. Tersedia di It's a Plan Pro.",
     "ownToolPreview": {
       "heading": "Alat HTTP baru",
       "title": "Judul",
@@ -644,6 +646,14 @@
     "noActions": "Tidak ada tindakan yang tersedia.",
     "clearAll": "Hapus semua",
     "selectAll": "Pilih semua",
+    "selectAllIn": "Pilih semua di {group}",
+    "clearAllIn": "Hapus semua di {group}",
+    "turnOffAllIn": "Nonaktifkan semua di {group}",
+    "turnOffConfirm": "Nonaktifkan {name}?",
+    "turnOffAllConfirm": "Nonaktifkan semua di {group}?",
+    "turnOffConfirmHint": "Perubahan berlaku saat Anda menyimpan agen.",
+    "turnOffAction": "Nonaktifkan",
+    "chooseMoreIn": "{count} lagi di {group}",
     "skills": "Keahlian",
     "skillsHint": "Instruksi yang dapat digunakan kembali dan dimuat oleh agen",
     "noSkills": "Belum ada keahlian",
@@ -785,7 +795,7 @@
     "rail": "Workspace",
     "create": "Workspace baru",
     "createUnavailableTitle": "Lebih banyak workspace",
-    "createUnavailableHint": "Lebih banyak workspace per orang tersedia di Cloud dan Pro self-hosted.",
+    "createUnavailableHint": "Lebih banyak workspace per orang tersedia di It's a Plan Pro.",
     "general": "Umum",
     "roles": {
       "owner": "Pemilik",
@@ -964,8 +974,26 @@
       "instanceAppHint": "Disiapkan oleh administrator instance. Anggota memerlukan akun di workspace Slack {workspace}.",
       "instanceMissing": "Administrator instance belum menyiapkan aplikasi Slack. Pilih \"Aplikasi sendiri\" untuk menyiapkannya di sini."
     },
+    "discord": {
+      "title": "Discord",
+      "description": "Aplikasi Discord yang dipakai proyek workspace ini untuk mengirim notifikasi.",
+      "saved": "Pengaturan Discord disimpan",
+      "notifications": "Notifikasi Discord",
+      "notificationsHint": "Jika aktif, anggota yang menghubungkan akun Discord mendapat pesan langsung untuk peristiwa yang mereka pilih.",
+      "app": "Aplikasi Discord",
+      "instanceApp": "Aplikasi instance",
+      "ownApp": "Aplikasi sendiri",
+      "instanceAppHint": "Disiapkan oleh administrator instance. Anggota mendapat pesan dari bot {application} jika berada di server Discord yang sama dengannya.",
+      "instanceMissing": "Administrator instance belum menyiapkan aplikasi Discord. Pilih \"Aplikasi sendiri\" untuk menyiapkannya di sini."
+    },
     "queue": {
       "title": "Eksekusi agen"
+    },
+    "locked": {
+      "title": "Ruang kerja ini terkunci",
+      "description": "Pemiliknya punya lebih banyak workspace daripada yang diizinkan instans ini. Tidak ada yang dihapus, dan workspace ini terbuka lagi dengan It's a Plan Pro.",
+      "badge": "Terkunci",
+      "named": "{name} (terkunci)"
     }
   }
 }

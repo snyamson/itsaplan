@@ -16,6 +16,7 @@ import {
 import { and, desc, eq, gte, inArray, isNull, isNotNull, lt, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
 import type { AgentRunTrigger } from '#modules/agents/model';
+import type { ActorSource } from '#modules/issues/activity';
 
 // Read-only project metrics for the dashboards feature. Every figure is derived
 // from the existing issue / project_column / issue_activity / issue_status tables —
@@ -121,7 +122,14 @@ const PRIORITY_LABEL: Record<string, string> = {
   none: 'No priority',
 };
 
-export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<BreakdownItem[]> {
+export async function getBreakdown(
+  projectId: number,
+  by: BreakdownBy,
+  cycleId: number | null,
+): Promise<BreakdownItem[]> {
+  const inCycle = cycleId != null ? eq(issue.cycleId, cycleId) : undefined;
+  const counted = and(onBoard(projectId), inCycle);
+
   if (by === 'status') {
     // Every column, including empty ones, in work items order.
     const rows = await db
@@ -132,7 +140,7 @@ export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<
         count: sql<number>`count(${issue.id})::int`,
       })
       .from(projectColumn)
-      .leftJoin(issue, and(eq(issue.columnId, projectColumn.id), isNull(issue.archivedAt)))
+      .leftJoin(issue, and(eq(issue.columnId, projectColumn.id), isNull(issue.archivedAt), inCycle))
       .where(eq(projectColumn.projectId, projectId))
       .groupBy(projectColumn.id, projectColumn.name, projectColumn.color, projectColumn.position)
       .orderBy(projectColumn.position);
@@ -146,7 +154,7 @@ export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<
         count: sql<number>`count(*)::int`,
       })
       .from(issue)
-      .where(onBoard(projectId))
+      .where(counted)
       .groupBy(issue.priority)
       .orderBy(desc(sql`count(*)`));
     return rows.map((r) => ({
@@ -167,7 +175,7 @@ export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<
       })
       .from(issue)
       .leftJoin(issueType, eq(issueType.id, issue.typeId))
-      .where(onBoard(projectId))
+      .where(counted)
       .groupBy(issueType.id, issueType.name, issueType.color)
       .orderBy(desc(sql`count(${issue.id})`));
     return rows.map((r) => ({
@@ -187,7 +195,7 @@ export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<
       })
       .from(issue)
       .leftJoin(user, eq(user.id, issue.delegateUserId))
-      .where(onBoard(projectId))
+      .where(counted)
       .groupBy(user.id, user.name)
       .orderBy(desc(sql`count(${issue.id})`));
     return rows.map((r) => ({ key: r.key, label: r.label, count: r.count, color: null }));
@@ -202,7 +210,7 @@ export async function getBreakdown(projectId: number, by: BreakdownBy): Promise<
     })
     .from(issue)
     .leftJoin(user, eq(user.id, issue.assigneeUserId))
-    .where(onBoard(projectId))
+    .where(counted)
     .groupBy(user.id, user.name)
     .orderBy(desc(sql`count(${issue.id})`));
   return rows.map((r) => ({ key: r.key, label: r.label, count: r.count, color: null }));
@@ -532,6 +540,7 @@ export interface ActivityItem {
   kind: string;
   actorUserId: string | null;
   actorName: string | null;
+  actorSource: ActorSource | null;
   body: string | null;
   action: string | null;
   payload: ActivityPayload;
@@ -585,6 +594,7 @@ export async function listActivity(
       kind: issueActivity.kind,
       actorUserId: issueActivity.actorUserId,
       actorName: issueActivity.actorName,
+      actorSource: issueActivity.actorSource,
       body: issueActivity.body,
       action: issueActivity.action,
       payload: issueActivity.payload,
@@ -611,6 +621,7 @@ export async function listActivity(
       kind: row.kind,
       actorUserId: row.actorUserId,
       actorName: row.actorName,
+      actorSource: row.actorSource as ActorSource | null,
       body: row.body,
       action: row.action,
       payload: row.payload,

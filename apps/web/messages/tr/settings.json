@@ -17,8 +17,7 @@
       "cron": "Bir zaman çizelgesine göre",
       "status": "Bir iş belirli bir duruma girdiğinde"
     },
-    "moreTypes": "Cloud ve Pro'da daha fazla tetikleyici",
-    "moreTypesHint": "Yeni işler, atamalar, etiketler ve yorumlar",
+    "moreTypes": "It's a Plan Pro'da mevcut",
     "taskOptional": "Görev (isteğe bağlı)",
     "issueTaskPlaceholder": "Kabul kriterlerini işin açıklamasına yazın.",
     "issueTaskHint": "Ajan işi ve işe ne olduğunu alır. Ne yapması gerektiğini ekleyin.",
@@ -51,8 +50,8 @@
     "runsSuffix": "{description} UTC",
     "statusActive": "Aktif",
     "statusPaused": "Duraklatıldı",
-    "unavailable": "Cloud veya Pro gerektirir",
-    "unavailableHint": "Cloud veya Pro ile ayarlandı. Olduğu gibi korunur ancak burada çalıştırılmaz.",
+    "unavailable": "It's a Plan Pro gerektirir",
+    "unavailableHint": "It's a Plan Pro ile ayarlandı. Olduğu gibi korunur ancak burada çalıştırılmaz.",
     "viewTask": "Görevi görüntüle",
     "noRunsShort": "Henüz çalışma yok",
     "pause": "Zamanlamayı duraklat",
@@ -87,7 +86,27 @@
     "createAgent": "Ajan oluştur",
     "empty": "Henüz zamanlama yok",
     "emptyHint": "Bir ajan, bir görev ve ne sıklıkla çalışacağını seçin.",
-    "deleteMessage": "<v>{name}</v> zamanlaması ve çalışma geçmişi kaldırılacaktır. Bu işlem geri alınamaz."
+    "deleteMessage": "<v>{name}</v> zamanlaması ve çalışma geçmişi kaldırılacaktır. Bu işlem geri alınamaz.",
+    "events": {
+      "issue": {
+        "created": "Bir iş oluşturulduğunda",
+        "assigned": "Bir iş atandığında",
+        "label_added": "Bir etiket eklendiğinde"
+      },
+      "comment": {
+        "created": "Bir yorum eklendiğinde"
+      },
+      "request": {
+        "received": "Bir talep geldiğinde",
+        "accepted": "Bir talep kabul edildiğinde",
+        "merged": "Bir talep birleştirildiğinde",
+        "declined": "Bir talep reddedildiğinde"
+      }
+    },
+    "groups": {
+      "issue": "İş",
+      "request": "Talep"
+    }
   },
   "agents": {
     "empty": "Henüz ajan yok",
@@ -143,6 +162,12 @@
     "timeEstimateHint": "Saat ve dakika olarak girilir (örneğin 1sa 30dk).",
     "timeLogging": "Zaman kaydı",
     "timeLoggingHint": "Üyeler bir işe harcadıkları zamanı kaydederler.",
+    "checklists": "Kontrol listeleri",
+    "checklistsHint": "Bir işin ne zaman tamamlanabileceği.",
+    "requireClosedChecklists": "İşi yalnızca kontrol listeleri bittiğinde tamamla",
+    "requireClosedChecklistsHint": "İşaretlenmemiş maddesi olan bir iş tamamlanmış duruma geçemez.",
+    "statusOn": "Açık",
+    "statusOff": "Kapalı",
     "archive": "Arşivleme",
     "archiveHint": "Panonun düzenli kalması için uzun süre işlem görmeyen kapalı işleri arşivleyin.",
     "completedIssues": "Tamamlanan işler",
@@ -272,7 +297,8 @@
       "datetime_range": "tarih ve saat aralığı",
       "select": "seçim",
       "multi_select": "çoklu seçim",
-      "member": "üye"
+      "member": "üye",
+      "multi_member": "üyeler"
     },
     "global": "Genel (tüm türler)",
     "globalShort": "Genel",
@@ -329,6 +355,7 @@
       "thenSet": "Ardından ayarla"
     },
     "when": "Şu durumda:",
+    "whenAny": "Şunlardan biri olduğunda",
     "alwaysAvailable": "Her zaman kullanılabilir",
     "noChanges": "Değişiklik yok",
     "edit": "Eylemi düzenle",
@@ -339,15 +366,14 @@
     "deleteMessage": "Bu eylem tüm işlerden kaldırılacaktır. Bu işlem geri alınamaz.",
     "dialogNew": "Yeni eylem",
     "dialogEdit": "Eylemi düzenle",
-    "dialogHint": "Bir simge seçin, eylemi adlandırın, hangi işlerde geçerli olacağını ve neleri değiştireceğini belirleyin.",
     "namePlaceholder": "Eylem adı (örn. Onayla)",
     "availableWhen": "Şu koşulda geçerli:",
-    "noConditions": "Koşul yok. Her zaman geçerli.",
+    "addCondition": "Koşul",
     "thenSet": "Ardından ayarla:",
+    "preview": "Bir işte:",
     "create": "Eylem oluştur",
     "creating": "Oluşturuluyor…",
     "save": "Eylemi kaydet",
-    "addField": "Alan ekle",
     "removeField": "Alanı kaldır",
     "icon": "Eylem simgesi",
     "searchIcons": "Simgelerde ara",
@@ -357,13 +383,13 @@
   "webhooks": {
     "new": "Yeni webhook",
     "emptyTitle": "Henüz webhook yok",
-    "emptyHint": "Bir istek URL'si (payload URL) belirleyin ve hangi olayların gönderileceğini seçin.",
+    "emptyHint": "Bir URL belirleyin ve hangi olayların gönderileceğini seçin.",
     "columns": {
-      "endpoint": "Uç Nokta",
+      "endpoint": "URL",
       "events": "Olaylar"
     },
     "active": "Aktif",
-    "disabled": "Devre dışı",
+    "disabled": "Pasif",
     "hideSecret": "Anahtarı gizle",
     "revealSecret": "Anahtarı göster",
     "copySecret": "Anahtarı kopyala",
@@ -379,8 +405,8 @@
     "deleteMessage": "<v>{url}</v> adresine gönderimler durdurulacaktır. Bu işlem geri alınamaz.",
     "dialogNew": "Yeni webhook",
     "dialogEdit": "Webhook'u düzenle",
-    "dialogHint": "İstek URL'sini belirleyin ve hangi proje olaylarının gönderileceğini seçin.",
-    "payloadUrl": "İstek URL'si (Payload URL)",
+    "dialogHint": "Seçilen her olay, imzalı bir POST isteği olarak URL’ye gönderilir.",
+    "payloadUrl": "URL",
     "events": "Olaylar",
     "create": "Webhook oluştur",
     "creating": "Oluşturuluyor…",
@@ -390,14 +416,74 @@
     "endOfHistory": "Geçmişin sonu",
     "queued": "Kuyrukta",
     "attempts": "· {count} deneme",
-    "sent": "Gönderildi",
+    "sent": "İstek",
     "response": "Yanıt",
     "responseWithStatus": "Yanıt · HTTP {status}",
-    "noResponse": "(yanıt yok)",
+    "noResponse": "Boş",
     "statuses": {
       "success": "Başarılı",
       "failed": "Başarısız",
       "pending": "Bekliyor"
+    },
+    "signingSecret": "İmza anahtarı",
+    "showExample": "{event} örneği",
+    "exampleSignature": "Her istek <c>X-Itsaplan-Signature: t=…,v1=…</c> taşır. <c>t</c>, saniye cinsinden Unix zamanıdır. <c>v1</c>, imza anahtarıyla <c>t</c>, bir nokta ve ham gövde için hesaplanan hex HMAC-SHA256’dır.",
+    "eventGroups": {
+      "issue": "İş Maddeleri",
+      "comment": "Yorumlar",
+      "agent_run": "Ajan çalıştırmaları"
+    },
+    "eventTypes": {
+      "issue": {
+        "created": {
+          "label": "Oluşturuldu",
+          "hint": "Bir iş maddesi oluşturulur."
+        },
+        "updated": {
+          "label": "Güncellendi",
+          "hint": "İş maddesinin herhangi bir alanı değişir. Arşivleme ve geri yükleme de sayılır."
+        },
+        "deleted": {
+          "label": "Silindi",
+          "hint": "Bir iş maddesi silinir. Gövde, maddenin son hâlini taşır."
+        },
+        "assigned": {
+          "label": "Atandı",
+          "hint": "Atanan kişi değişir. issue.updated da gönderilir."
+        },
+        "state_changed": {
+          "label": "Durum değişti",
+          "hint": "Madde başka bir sütuna geçer. issue.updated da gönderilir."
+        },
+        "label_changed": {
+          "label": "Etiketler değişti",
+          "hint": "Etiket eklenir veya kaldırılır. labelChange bunları listeler."
+        },
+        "link_changed": {
+          "label": "Bağlantılar değişti",
+          "hint": "İki madde arasındaki bağlantı eklenir veya kaldırılır. Her madde için bir kez gönderilir. issue.updated gönderilmez."
+        }
+      },
+      "comment": {
+        "created": {
+          "label": "Oluşturuldu",
+          "hint": "Bir yorum yazılır."
+        },
+        "updated": {
+          "label": "Güncellendi",
+          "hint": "Bir yorumun metni değişir."
+        },
+        "deleted": {
+          "label": "Silindi",
+          "hint": "Bir yorum silinir."
+        }
+      },
+      "agent_run": {
+        "finished": {
+          "label": "Bitti",
+          "hint": "Bir ajan çalıştırması biter: success, failed veya canceled. Ajanın döndürdüğü şey dahil edilmez."
+        }
+      }
     }
   },
   "git": {
@@ -419,26 +505,25 @@
     "gitlabCliHint": "<link>GitLab CLI</link> gerektirir. Bu komutu depo dizininde çalıştırın.",
     "commandCopied": "Komut kopyalandı. owner/repo kısmını değiştirip çalıştırın.",
     "nativeConnections": "Sağlayıcı bağlantıları",
-    "nativeConnectionsRecommended": "Sağlayıcı bağlantıları · Önerilen",
+    "nativeDescription": "Depo servislerindeki hesaplar. Projeler depolarını bunlardan seçer.",
+    "nativeEmpty": "Henüz bağlı bir servis yok. Projeler, burada bağlanan hesaplar üzerinden depolarla senkronize olur.",
     "nativeConnectionsHint": "Bir Git sağlayıcısına yetki verin, depoları seçin ve webhook yapılandırmasını Plan'a bırakın.",
-    "nativeConnectProvider": "{provider} bağla",
     "nativeAskTeamManager": "Sağlayıcı hesabı bağlaması için bir takım sahibine veya yöneticisine danışın.",
-    "nativeConnectTitle": "{provider} bağla",
+    "nativeConnectHostTitle": "Depo servisi bağla",
+    "nativeConnectHostHint": "Projeler depolarını bu hesaptan seçer.",
     "nativeTokenHint": {
-      "github": "Bağlamak istediğiniz depolar için Metadata (read), Webhooks (write), Pull requests (write) ve Issues (write) izinlerine sahip ayrıntılı (fine-grained) bir belirteç kullanın.",
-      "gitlab": "API erişimine sahip bir kişisel erişim belirteci kullanın. Yalnızca Maintainer veya Owner olduğunuz projeler listelenir.",
-      "gitea": "Bağlamak istediğiniz depolardaki kancaları (hooks) yönetebilen ve işleri (issues) düzenleyebilen bir erişim belirteci kullanın.",
-      "forgejo": "Bağlamak istediğiniz depolardaki kancaları (hooks) yönetebilen ve işleri (issues) düzenleyebilen bir erişim belirteci kullanın.",
-      "bitbucket": "Kullanıcınızı, çalışma alanlarınızı ve depolarınızı okuyabilen, depo webhook'larını yönetebilen ve pull request'lere yorum yapabilen bir Bitbucket Cloud belirteci kullanın."
+      "github": "Metadata okuma ve Webhooks, Pull requests, Issues yazma erişimi olan bir fine-grained belirteç.",
+      "gitlab": "API erişimi olan bir kişisel erişim belirteci. Maintainer veya Owner olduğunuz projeler listelenir.",
+      "gitea": "Depolarda kancaları (hooks) yönetebilen ve iş (issue) yazabilen bir belirteç.",
+      "forgejo": "Depolarda kancaları (hooks) yönetebilen ve iş (issue) yazabilen bir belirteç.",
+      "bitbucket": "Kullanıcınızı, çalışma alanlarınızı ve depolarınızı okuyabilen, webhook'ları yönetebilen ve pull request'lere yorum yazabilen bir erişim belirteci."
     },
-    "nativeBaseUrl": "Sağlayıcı URL'si",
     "nativeAccessToken": "Erişim belirteci (Access token)",
-    "nativeTokenStored": "Belirteç şifrelenmiş olarak saklanır ve API tarafından hiçbir zaman gösterilmez.",
+    "nativeTokenStored": "Şifrelenmiş olarak saklanır.",
     "nativeCancel": "İptal",
     "nativeConnect": "Bağla",
     "nativeConnecting": "Bağlanıyor…",
     "nativeConnected": "{provider} bağlandı",
-    "nativeConnectFailed": "Sağlayıcı bağlanamadı.",
     "nativeChooseRepositories": "Depoları seçin",
     "nativeChooseRepositoriesHint": "{account} hesabının webhook yönetme yetkisine sahip olduğu depolar.",
     "nativeSearchRepositories": "Depolarda ara…",
@@ -454,12 +539,13 @@
     "nativeRepositoryLimit": "Tek seferde en fazla 50 depo bağlayabilirsiniz.",
     "nativeWebhookActive": "Webhook aktif",
     "nativeWebhookError": "İlgilenilmesi gerekiyor",
-    "nativeDisconnectProvider": "Sağlayıcının bağlantısını kes",
+    "nativeDisconnectProvider": "{provider} bağlantısını kes",
+    "nativeDisconnect": "Bağlantıyı kes",
+    "nativeDisconnectTitle": "{provider} bağlantısı kesilsin mi?",
+    "nativeDisconnectWarning": "Projeler, bu hesabın depolarıyla işleri ve pull request'leri senkronize etmeyi bırakır. Plan orada kurduğu webhook'ları kaldırır.",
     "nativeDisconnectRepository": "Deponun bağlantısını kes",
-    "nativeDisconnectConfirm": "{provider} bağlantısı kesilsin ve Plan tarafından yönetilen tüm webhook'lar kaldırılsın mı?",
     "nativeDisconnected": "{provider} bağlantısı kesildi",
     "nativeRepositoryDisconnected": "Depo bağlantısı kesildi",
-    "nativeDisconnectFailed": "Entegrasyon bağlantısı kesilemedi.",
     "gitlabCommandCopied": "Komut kopyalandı. Depo dizininden çalıştırın.",
     "copied": "{label} kopyalandı",
     "repositories": "Bağlı depolar",
@@ -503,7 +589,7 @@
     "issueColumnHint": "İçe aktarılan işler de buraya gelir. Çift yönlü eşitlemede yeniden açılanlar da.",
     "issueColumnNone": "İlk sütun",
     "issueComments": "Yorumları kopyala",
-    "issueCommentsHint": "Depodaki yeni yorumlar panodaki işe kopyalanır. Panoda yazılan yorumlar orada kalır.",
+    "issueCommentsHint": "Depodaki yeni yorumlar panodaki işe kopyalanır.",
     "importIssues": "Açık işleri içe aktar",
     "importIssuesHint": "Panoda zaten olan işler atlanır.",
     "importIssuesAction": "İçe aktar",
@@ -522,12 +608,33 @@
     "changeType": "Türü değiştir…",
     "noType": "Tür yok.",
     "noRepositoryLabels": "Bu depoda etiket yok.",
-    "manualSetupHint": "Hiçbir sağlayıcı hesabının erişemediği bir depo için. Bu yolla işler eşitlenmez."
+    "manualSetupHint": "Hiçbir sağlayıcı hesabının erişemediği bir depo için. Bu yolla işler eşitlenmez.",
+    "issueCommentsPush": "Yorumları depoya gönder",
+    "issueCommentsPushHint": "Burada yazılan yorumlar, yazarının kendi hesabıyla depodaki işe gönderilir.",
+    "issueCommentsPushAs": "Sizinkiler {login} olarak gönderilir.",
+    "issueCommentsPushNotice": "Yalnızca profilinde {provider} hesabını bağlayan üyelerin yorumları gönderilir. Sizinkiler burada kalır.",
+    "accountConnectAction": "{provider} hesabını bağla",
+    "accountConnectTitle": "Depo hesabı bağla",
+    "accountConnectHint": "Eşitlenen işlere yorumlarınızı kendi adınızla gönderin.",
+    "accountHost": "Hizmet",
+    "accountAddress": "Adres",
+    "accountCreateToken": "Token oluştur",
+    "accountNoRepositories": "Belirteç hiçbir depoya erişemiyor.",
+    "syncedRepositoriesEmpty": "Henüz hiçbir proje bu hesabın depolarıyla senkronize olmuyor.",
+    "allRepositories": "Tüm depolar",
+    "allRepositoriesTeamHint": "Belirtecin webhook'ları yönetebildiği depolar.",
+    "allRepositoriesAccountHint": "Belirtecin okuyabildiği depolar, herkese açık olanlar dahil.",
+    "accountTokenHint": "İş yorumlarına yazma izni gerekir. Şifrelenmiş olarak saklanır.",
+    "accountCheck": "Token’ı denetle",
+    "accountSignsInAs": "Token {login} olarak oturum açar.",
+    "accountConnectThis": "Bağla",
+    "accountCheckFailed": "Token denetlenemedi.",
+    "accountConnected": "{provider} hesabı bağlandı"
   },
   "importExport": {
     "jiraPreview": {
       "title": "Jira'dan içe aktar",
-      "description": "Bir Jira Cloud veya Data Center projesini geçmişiyle birlikte taşıyın. Cloud ve kendi sunucunuzda barındırılan Pro sürümünde mevcuttur.",
+      "description": "Bir Jira Cloud veya Data Center projesini geçmişiyle birlikte taşıyın. It's a Plan Pro'da mevcuttur.",
       "items": {
         "hierarchy": "İş türleri, alt görevler ve işler arası bağlantılar",
         "initiatives": "İsterseniz epic'ler girişim olarak",
@@ -540,7 +647,7 @@
     },
     "asanaPreview": {
       "title": "Asana'dan içe aktar",
-      "description": "Bir Asana projesini geçmişiyle birlikte taşıyın. Cloud ve kendi sunucunuzda barındırılan Pro sürümünde mevcuttur.",
+      "description": "Bir Asana projesini geçmişiyle birlikte taşıyın. It's a Plan Pro'da mevcuttur.",
       "items": {
         "hierarchy": "Alt görevler, kilometre taşları, onaylar ve bağımlılıklar",
         "sections": "İsterseniz bölümler etiket ya da girişim olarak",

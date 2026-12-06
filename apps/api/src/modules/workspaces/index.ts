@@ -5,10 +5,15 @@ import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
 import { HttpError } from '#shared/lib';
-import { errors } from '#shared/responses';
+import { accessErrors, errors } from '#shared/responses';
 import { SCIM_BASE_URL } from '#modules/scim/resource';
 import { WorkspaceSlackSettingsBody, WorkspaceSlackSettingsResponse } from '#modules/slack/model';
 import { getWorkspaceSlackSettings, setWorkspaceSlackSettings } from '#modules/slack/service';
+import {
+  WorkspaceDiscordSettingsBody,
+  WorkspaceDiscordSettingsResponse,
+} from '#modules/discord/model';
+import { getWorkspaceDiscordSettings, setWorkspaceDiscordSettings } from '#modules/discord/service';
 import {
   MappableProjectListResponse,
   ScimGroupMappingsBody,
@@ -70,7 +75,7 @@ export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: 
     {
       workspaceManager: true,
       params: workspaceParams,
-      response: { 200: WorkspaceResponse, ...errors(401, 404) },
+      response: { 200: WorkspaceResponse, ...accessErrors },
       detail: { summary: 'Get a workspace', description: 'A workspace you manage.' },
     },
   )
@@ -148,10 +153,42 @@ export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: 
     },
   )
 
+  // The Discord application carries secrets too, so only the owner reads or changes it.
+  .get(
+    '/workspaces/:workspaceId/discord-settings',
+    ({ standing }) => getWorkspaceDiscordSettings(standing.workspaceId),
+    {
+      workspaceOwner: true,
+      params: workspaceParams,
+      response: { 200: WorkspaceDiscordSettingsResponse, ...errors(401, 403, 404) },
+      detail: {
+        summary: 'Get Discord settings',
+        description:
+          "Whether the workspace's projects send Discord notifications, and through which application (secrets redacted).",
+      },
+    },
+  )
+
+  .put(
+    '/workspaces/:workspaceId/discord-settings',
+    ({ standing, body }) => setWorkspaceDiscordSettings(standing.workspaceId, body),
+    {
+      workspaceOwner: true,
+      params: workspaceParams,
+      body: WorkspaceDiscordSettingsBody,
+      response: { 200: WorkspaceDiscordSettingsResponse, ...errors(400, 401, 403, 404) },
+      detail: {
+        summary: 'Update Discord settings',
+        description:
+          'Turn Discord notifications on or off for the workspace, and send them through the instance application or one of its own. A new bot token is verified with Discord before it is stored.',
+      },
+    },
+  )
+
   .get('/workspaces/:workspaceId/managers', ({ standing }) => listManagers(standing.workspaceId), {
     workspaceManager: true,
     params: workspaceParams,
-    response: { 200: WorkspaceManagerListResponse, ...errors(401, 404) },
+    response: { 200: WorkspaceManagerListResponse, ...accessErrors },
     detail: { summary: 'List workspace managers', description: 'The owner, then the admins.' },
   })
 
@@ -162,7 +199,7 @@ export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: 
       workspaceManager: true,
       params: workspaceParams,
       query: searchQuery,
-      response: { 200: WorkspaceCandidateListResponse, ...errors(401, 404) },
+      response: { 200: WorkspaceCandidateListResponse, ...accessErrors },
       detail: {
         summary: 'List workspace admin candidates',
         description:

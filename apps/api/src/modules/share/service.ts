@@ -85,7 +85,7 @@ export interface SharedViewBundle {
     // redactIssue).
     extended: boolean;
   };
-  issues: (IssueRow & { links: BoardIssueLink[]; subtaskCount: number })[];
+  issues: (IssueRow & { links: BoardIssueLink[]; subtaskCount: number; checklists: never[] })[];
 }
 
 // The scaffold for a bundle. Without `extended` it carries only what the reduced
@@ -130,6 +130,7 @@ function redactIssue<T extends IssueRow>(row: T): T {
     cycle: null,
     assigneeUserId: null,
     delegateUserId: null,
+    createdByUserId: null,
     labelIds: [],
     fieldValues: [],
   };
@@ -138,10 +139,10 @@ function redactIssue<T extends IssueRow>(row: T): T {
 // The read-only feed shows the newest activity; a public share never paginates,
 // so it is capped at listFeed's max page (100). An issue with more than that
 // shows its latest 100 entries. Reactions are left out: they name members who wrote
-// nothing in the issue.
+// nothing in the issue. So are the links to the repository, which may be private.
 async function issueFeed(issueId: number): Promise<FeedItemRow[]> {
   const page = await listFeed(issueId, { limit: 100 });
-  return page.items.map((item) => ({ ...item, reactions: [] }));
+  return page.items.map((item) => ({ ...item, reactions: [], repositoryComment: null }));
 }
 
 // Builds the read-only bundle for one issue, shared by the shared-issue page and
@@ -172,7 +173,10 @@ async function issueBundle(
     listSubtasks(issueRow.id),
   ]);
   const shown = (id: number) => !onlyIssueIds || onlyIssueIds.has(id);
-  const shownParent = parent && shown(parent.id) ? parent : null;
+  // The issues it names keep their assignee private too, as redactIssue does.
+  const visibleRef = (ref: IssueRef): IssueRef =>
+    extended ? ref : { ...ref, assigneeUserId: null };
+  const shownParent = parent && shown(parent.id) ? visibleRef(parent) : null;
   const visible = extended ? issueRow : redactIssue(issueRow);
   return {
     project: scaffold,
@@ -181,10 +185,14 @@ async function issueBundle(
       parentId: withParent ? visible.parentId : null,
       shareToken: keepShareToken ? issueRow.shareToken : null,
       shareExtended: keepShareToken && issueRow.shareExtended,
+      // The repository may be private.
+      source: null,
       fields,
-      links: links.filter((link) => shown(link.issue.id)),
+      links: links
+        .filter((link) => shown(link.issue.id))
+        .map((link) => ({ ...link, issue: visibleRef(link.issue) })),
       parent: shownParent,
-      subtasks: subtasks.filter((subtask) => shown(subtask.id)),
+      subtasks: subtasks.filter((subtask) => shown(subtask.id)).map(visibleRef),
       // A public page names the direct parent only, not the issues above it.
       ancestors: shownParent ? [shownParent] : [],
     },
@@ -395,8 +403,12 @@ export async function getSharedView(token: string): Promise<SharedViewBundle | n
     issues: cards.map((i) => ({
       ...(view.shareExtended ? i : redactIssue(i)),
       shareToken: null,
+      // The repository may be private.
+      source: null,
       links: i.links.filter((link) => shown.has(link.issueId)),
       subtaskCount: subtaskCounts.get(i.id) ?? 0,
+      // Checklists stay private on a public board.
+      checklists: [],
     })),
   };
 }

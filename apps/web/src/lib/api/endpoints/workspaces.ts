@@ -1,5 +1,6 @@
 import { request } from '@/lib/api/core/client';
 import type { SlackApp, SlackAppPatch } from '@/lib/api/endpoints/slack';
+import type { DiscordApp, DiscordAppPatch } from '@/lib/api/endpoints/discord';
 
 export type WorkspaceRole = 'owner' | 'admin';
 
@@ -10,6 +11,8 @@ export interface WorkspaceSummary {
   role: WorkspaceRole | null;
   color: string | null;
   canCreateTeam: boolean;
+  // Its owner has more workspaces than the instance allows one person: nothing in it opens.
+  locked: boolean;
 }
 
 // Who creates teams in a workspace: the owner alone, the owner and admins, or anyone in
@@ -179,6 +182,31 @@ export const updateWorkspaceSlackSettings = (
   patch: WorkspaceSlackSettingsPatch,
 ) =>
   request<WorkspaceSlackSettings>(`/workspaces/${workspaceId}/slack-settings`, {
+    method: 'PUT',
+    body: JSON.stringify(patch),
+  });
+
+// The same for Discord: the instance application, named by `instanceApplicationName` (null
+// while god mode has none on), or the workspace's own (`own`).
+export interface WorkspaceDiscordSettings extends DiscordApp {
+  enabled: boolean;
+  own: boolean;
+  instanceApplicationName: string | null;
+}
+
+export interface WorkspaceDiscordSettingsPatch extends DiscordAppPatch {
+  enabled: boolean;
+  own: boolean;
+}
+
+export const getWorkspaceDiscordSettings = (workspaceId: number) =>
+  request<WorkspaceDiscordSettings>(`/workspaces/${workspaceId}/discord-settings`);
+
+export const updateWorkspaceDiscordSettings = (
+  workspaceId: number,
+  patch: WorkspaceDiscordSettingsPatch,
+) =>
+  request<WorkspaceDiscordSettings>(`/workspaces/${workspaceId}/discord-settings`, {
     method: 'PUT',
     body: JSON.stringify(patch),
   });

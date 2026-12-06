@@ -10,8 +10,9 @@ import FilterBar from '@/components/layout/FilterBar';
 import DisplayPopover from '@/components/layout/DisplayPopover';
 import BoardLayout from '@/features/work-items/components/BoardLayout';
 import { useLocalBoardSettings } from '@/hooks/useLocalBoardSettings';
+import { useProjectFeatures } from '@/hooks/useProjectFeatures';
 
-// Where this board's layout and display settings are kept, per initiative.
+// Where this board's layout, display settings and filters are kept, per initiative.
 const INITIATIVE_BOARD_STORE_KEY = 'planner_initiative_board_settings';
 
 // The initiative's issues rendered as the work items board (kanban/table/timeline/
@@ -20,7 +21,13 @@ const INITIATIVE_BOARD_STORE_KEY = 'planner_initiative_board_settings';
 // real issues and the live board refresh keeps it current.
 export default function InitiativeIssuesBoard({ initiativeId }: { initiativeId: number }) {
   const { project, customFields, onOpenIssue, onAddIssue } = useShell();
-  const board = useLocalBoardSettings(INITIATIVE_BOARD_STORE_KEY, initiativeId);
+  const features = useProjectFeatures();
+  const board = useLocalBoardSettings(
+    INITIATIVE_BOARD_STORE_KEY,
+    initiativeId,
+    features,
+    project ? customFields : null,
+  );
   const initiativeOptions = useInitiativeOptionsQuery(project?.project.ref ?? null).data ?? [];
 
   const viewProject = useMemo(() => {
@@ -58,7 +65,7 @@ export default function InitiativeIssuesBoard({ initiativeId }: { initiativeId: 
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <FilterBar
           filters={board.filters}
-          onChange={board.setFilters}
+          onChange={board.changeFilters}
           project={project}
           customFields={customFields}
         />

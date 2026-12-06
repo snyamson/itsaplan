@@ -5,6 +5,8 @@ import { HttpError } from '#shared/lib';
 import { recordActivityEntries, rowSide, textSide, type ActivityInput } from './activity';
 import { emitIssueEvents } from './webhook-payload';
 import { getIssues } from './service';
+import { issueSources } from './sources';
+import type { IssueRef } from './subtasks';
 
 // Relations between issues of one project. A relation is one row (issue_link);
 // which side of it an issue sits on decides how the relation reads for that
@@ -29,15 +31,7 @@ export interface IssueLinkRow {
   kind: IssueLinkKind;
   direction: IssueLinkDirection;
   // The issue on the other end of the relation.
-  issue: {
-    id: number;
-    sequenceNumber: number;
-    identifier: string;
-    title: string;
-    columnId: number;
-    typeId: number | null;
-    archived: boolean;
-  };
+  issue: IssueRef;
 }
 
 // How a relation reads from the other end, used as the activity feed's subject so
@@ -81,6 +75,7 @@ export async function listIssueLinks(issueId: number): Promise<IssueLinkRow[]> {
       title: issue.title,
       columnId: issue.columnId,
       typeId: issue.typeId,
+      assigneeUserId: issue.assigneeUserId,
       archivedAt: issue.archivedAt,
     })
     .from(issueLink)
@@ -107,7 +102,9 @@ export async function listIssueLinks(issueId: number): Promise<IssueLinkRow[]> {
       title: row.title,
       columnId: row.columnId,
       typeId: row.typeId,
+      assigneeUserId: row.assigneeUserId,
       archived: row.archivedAt !== null,
+      source: null,
     },
   }));
 }
@@ -207,6 +204,7 @@ interface EndRow {
   title: string;
   columnId: number;
   typeId: number | null;
+  assigneeUserId: string | null;
   archived: boolean;
   linkId: number | null;
 }
@@ -243,6 +241,7 @@ export async function addIssueLink(
                i.title,
                i.column_id as "columnId",
                i.type_id as "typeId",
+               i.assignee_user_id as "assigneeUserId",
                i.archived_at is not null as archived
           from ${issue} i
           join ${projectTable} p on p.id = i.project_id
@@ -296,7 +295,9 @@ export async function addIssueLink(
       title: target.title,
       columnId: target.columnId,
       typeId: target.typeId,
+      assigneeUserId: target.assigneeUserId,
       archived: target.archived,
+      source: (await issueSources([target.id])).get(target.id) ?? null,
     },
   };
 }

@@ -29,6 +29,7 @@ import AppSidebar from '@/components/layout/AppSidebar';
 import AppHeader from '@/components/layout/AppHeader';
 import CommandLayer from '@/components/layout/CommandLayer';
 import DesktopNotificationsPrompt from '@/components/layout/DesktopNotificationsPrompt';
+import { OPEN_FILTER_MENU_EVENT } from '@/components/layout/FilterMenuButton';
 import ShellBody from '@/components/layout/ShellBody';
 import ShellHeaderTitle from '@/components/layout/ShellHeaderTitle';
 import ShellOverlays from '@/components/layout/ShellOverlays';
@@ -63,6 +64,8 @@ export default function Shell({
     canCreateIssue,
     errorMsg,
     forbidden,
+    locked,
+    projectAnswered,
   } = useShellProject(projectKey, route.activeViewId);
   useAppBadge();
   useDesktopNotifications();
@@ -114,7 +117,13 @@ export default function Shell({
   const newProjectTeamId = (managedTeams.find((one) => one.id === teamId) ?? managedTeams[0])?.id;
   const openNewProject = newProjectTeamId != null ? () => overlays.setShowNewProject(true) : null;
 
-  useProjectRouteSync({ projects, projectsLoaded, projectKey });
+  useProjectRouteSync({
+    projects,
+    projectsLoaded,
+    projectKey,
+    routedAnswered: projectAnswered,
+    routedLocked: locked,
+  });
 
   // The settings sections the member may open; the hotkey lands on the first of
   // them, the same entry the sidebar links to.
@@ -145,6 +154,7 @@ export default function Shell({
 
   useKeyboardShortcuts({
     hasProject: !!project,
+    onBoard: route.onBoard,
     hasAgents,
     overlayOpen: overlays.anyOpen,
     onToggleCommand: () => overlays.setShowCommand((v) => !v),
@@ -155,6 +165,7 @@ export default function Shell({
     onSettings: () => firstSettingsHref && router.push(firstSettingsHref),
     onToggleChat: () => togglePanel('chat'),
     onToggleRuns: () => togglePanel('runs'),
+    onOpenFilter: () => window.dispatchEvent(new Event(OPEN_FILTER_MENU_EVENT)),
   });
 
   // Every view opens an issue through this one callback, so the user's choice
@@ -218,6 +229,7 @@ export default function Shell({
                   route={route}
                   projectName={projectName}
                   issueIdentifier={issueQuery.data?.identifier ?? null}
+                  issueId={issueQuery.data?.id ?? null}
                   issueAncestors={issueQuery.data?.ancestors ?? []}
                 />
               }
@@ -240,6 +252,7 @@ export default function Shell({
               <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                 <ShellBody
                   forbidden={forbidden}
+                  locked={locked}
                   hasProject={!!project}
                   hasError={!!errorMsg}
                   projectsLoaded={projectsLoaded}
@@ -274,8 +287,8 @@ export default function Shell({
             currentIssueId={currentIssueId}
             onViewChange={editor.changeView}
             onNewIssue={openNewIssue}
-            // Handled by the kanban board's selection provider (mounted only on the
-            // board); the constant matches BOARD_SELECT_ALL_EVENT in useSelection.
+            // Handled by the work items selection provider (mounted only with a
+            // layout); the constant matches BOARD_SELECT_ALL_EVENT in useSelection.
             onSelectAll={() => window.dispatchEvent(new Event('board:select-all'))}
             onNewInitiative={() => overlays.setShowNewInitiative(true)}
             onNewProject={openNewProject}

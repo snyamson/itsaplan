@@ -6,11 +6,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Direction } from 'radix-ui';
 import { toast } from 'sonner';
 import { ApiError } from '@/lib/api/core/client';
+import { checklistGateOf } from '@/lib/api/endpoints/checklists';
+import { openChecklistGate } from '@/hooks/useChecklistGate';
 import { localeDirection, type Locale } from '@/i18n/locales';
 import { HotkeysProvider } from '@/context/useHotkeys';
 import { OnboardingTourProvider } from '@/context/onboardingTour';
 import { SyncProvider } from '@/context/syncContext';
 import { RelativeTimeProvider } from '@/context/relativeTimeContext';
+import { MediaVersionsProvider } from '@/context/mediaVersions';
 import { Toaster } from '@/components/ui/sonner';
 import PreferencesSync from '@/components/preferences-sync';
 import SessionScope from '@/components/session-scope';
@@ -45,6 +48,11 @@ export function Providers({ children }: { children: ReactNode }) {
         mutationCache: new MutationCache({
           onError: (error, _vars, _ctx, mutation) => {
             if (mutation.meta?.suppressErrorToast) return;
+            // A move refused for open checklist items opens a dialog that lists them and
+            // lets the person tick them and retry. Without a project page to show it in,
+            // the message is toasted.
+            const gate = checklistGateOf(error);
+            if (gate && openChecklistGate(gate)) return;
             toast.error(errorMessage(error, fallback.current));
           },
         }),
@@ -70,7 +78,9 @@ export function Providers({ children }: { children: ReactNode }) {
           <RelativeTimeProvider>
             <HotkeysProvider>
               <OnboardingTourProvider>
-                <SigningOutGate>{children}</SigningOutGate>
+                <MediaVersionsProvider>
+                  <SigningOutGate>{children}</SigningOutGate>
+                </MediaVersionsProvider>
               </OnboardingTourProvider>
             </HotkeysProvider>
           </RelativeTimeProvider>

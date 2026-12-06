@@ -7,7 +7,9 @@ import { issuePath } from '@/utils/paths';
 import { EMPTY_FILTER_SET, applyFilters, isActiveFilterSet, type FilterSet } from '@/utils/filters';
 import type { WidgetConfig } from '@/utils/dashboardWidgets';
 import { Skeleton } from '@/components/ui/skeleton';
+import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
 import { useActivityFeedQuery } from '../../services/analytics.service';
+import WidgetEmpty from './WidgetEmpty';
 
 // The actions that get their own verb phrase, as messages under
 // `dashboards.activityFeed.verbs`. Each phrase ends where the issue link follows,
@@ -99,7 +101,7 @@ export default function ActivityFeedWidget({
       );
     }
     if (items.length === 0) {
-      return <p className="py-6 text-center text-sm text-muted-foreground">{t('empty')}</p>;
+      return <WidgetEmpty>{t('empty')}</WidgetEmpty>;
     }
     return (
       <ul className="space-y-2">
@@ -107,7 +109,10 @@ export default function ActivityFeedWidget({
           <li key={a.id} className="flex items-start gap-2 text-sm">
             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
             <div className="min-w-0 flex-1">
-              <span className="text-foreground/80">{a.actorName ?? t('someone')}</span>{' '}
+              <span className="text-foreground/80">{a.actorName ?? t('someone')}</span>
+              {a.actorSource && (
+                <ActorSourceIcon source={a.actorSource} className="ms-1 inline align-[-1px]" />
+              )}{' '}
               <span className="text-muted-foreground">{verb(a.kind, a.action)}</span>{' '}
               <Link href={issuePath(projectKey, a.issueSequence)} className="hover:underline">
                 {projectKey}-{a.issueSequence}
@@ -123,7 +128,7 @@ export default function ActivityFeedWidget({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex h-full flex-col gap-3">
       <p className="text-xs text-muted-foreground">{caption}</p>
       {feed()}
     </div>

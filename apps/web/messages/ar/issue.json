@@ -1,4 +1,6 @@
 {
+  "repositoryIssueOpen": "مهمة {provider} · مفتوحة",
+  "repositoryIssueClosed": "مهمة {provider} · مغلقة",
   "system": "النظام",
   "viewValue": "عرض",
   "notFound": "المهمة غير موجودة.",
@@ -29,12 +31,14 @@
     "timeOverBy": "{time} زيادة",
     "startDate": "تاريخ البدء",
     "dueDate": "تاريخ الاستحقاق",
+    "noDueDate": "لا يوجد تاريخ استحقاق",
     "properties": "الخصائص",
     "groupState": "الحالة",
     "groupPeople": "الأشخاص",
     "groupPlanning": "التخطيط",
     "groupLabels": "الوسوم",
-    "groupCustom": "حقول مخصصة",
+    "groupCustom": "حقول المشروع",
+    "groupSummary": "الملخص",
     "empty": "فارغ",
     "openInNewTab": "فتح في تبويب جديد"
   },
@@ -144,12 +148,19 @@
     "applyTemplate": "تطبيق قالب…",
     "noTemplates": "لا توجد قوالب."
   },
+  "addBar": {
+    "subtask": "مهمة فرعية",
+    "checklist": "قائمة تحقّق",
+    "link": "ربط مهمة",
+    "doc": "مستند",
+    "file": "ملف",
+    "development": "فرع أو PR",
+    "worklog": "تسجيل الوقت"
+  },
   "attachments": {
     "title": "المرفقات",
     "add": "إضافة",
     "uploading": "جارٍ الرفع…",
-    "empty": "لا توجد مرفقات بعد.",
-    "emptyHint": "ارمي الملفات هنا، أو استخدم إضافة عشان ترفعها.",
     "dropToUpload": "أفلت الملفات لرفعها",
     "uploadFailed": "فشل الرفع",
     "uploadFailedCount": "{count, plural, zero {تعذّر رفع أي ملف} one {تعذّر رفع الملف} two {تعذّر رفع الملفين} few {تعذّر رفع # ملفات} many {تعذّر رفع # ملفًا} other {تعذّر رفع # ملف}}",
@@ -165,6 +176,7 @@
     "deleteFile": "حذف {name}",
     "deleteTitle": "حذف المرفق",
     "deleteConfirmation": "حذف {name}؟ سيُزال أيضًا من الوصف في كل موضع مضمَّن فيه. لا يمكن التراجع عن ذلك.",
+    "inComments": "{count, plural, one {الملف في تعليق. أزِله من التعليق لتتمكن من حذفه.} two {الملف في تعليقين. أزِله منهما لتتمكن من حذفه.} few {الملف في # تعليقات. أزِله منها لتتمكن من حذفه.} many {الملف في # تعليقًا. أزِله منها لتتمكن من حذفه.} other {الملف في # تعليق. أزِله منها لتتمكن من حذفه.}}",
     "preview": "معاينة {name}",
     "remove": "إزالة {name}",
     "removeShort": "إزالة",
@@ -177,8 +189,6 @@
   },
   "checklists": {
     "title": "قوائم التحقّق",
-    "empty": "لا توجد قوائم تحقّق بعد.",
-    "emptyHint": "استخدم إضافة عشان تتابع الخطوات الصغيرة من غير ما تعمل مهام فرعية.",
     "titlePlaceholder": "عنوان قائمة التحقّق…",
     "addItem": "إضافة عنصر…",
     "dragToReorder": "اسحب لإعادة الترتيب",
@@ -188,8 +198,6 @@
   },
   "worklog": {
     "title": "الوقت المسجّل",
-    "empty": "لا يوجد وقت مسجّل بعد.",
-    "emptyHint": "استخدم إضافة لتسجيل الوقت الذي قضيته على هذه المهمة.",
     "time": "الوقت المستغرق",
     "timePlaceholder": "1h 30m",
     "note": "ملاحظة",
@@ -200,7 +208,6 @@
   "links": {
     "title": "الروابط",
     "remove": "إزالة الرابط إلى {issue}",
-    "emptyHint": "استخدم إضافة عشان تربط مهمة بتحجب المهمة دي أو مكرّرة منها أو ليها علاقة بيها.",
     "newIssue": "مهمة جديدة"
   },
   "linkDialog": {
@@ -215,8 +222,6 @@
     "parent": "المهمة الأصل",
     "newSubtask": "مهمة فرعية جديدة",
     "addExisting": "إضافة مهمة موجودة كمهمة فرعية",
-    "empty": "لا توجد مهام فرعية بعد.",
-    "emptyHint": "استخدم إضافة عشان تقسّم المهمة دي لمهام فرعية.",
     "detach": "فصل {subtask}",
     "detachFromParent": "الفصل عن {parent}",
     "subtaskOf": "مهمة فرعية من {issue}",
@@ -269,9 +274,16 @@
     "deleteComment": "حذف التعليق",
     "deleteCommentTitle": "حذف هذا التعليق؟",
     "deleteCommentConfirmation": "سيتم حذف التعليق وجميع ردوده نهائيًا.",
+    "deleteSyncedCommentConfirmation": "سيتم حذف التعليق نهائيًا. تبقى ردوده.",
     "reactions": "التفاعلات",
     "addReaction": "إضافة تفاعل",
-    "reactedBy": "{names} تفاعل بـ {emoji}"
+    "reactedBy": "{names} تفاعل بـ {emoji}",
+    "unsentTitle": "لن يصل هذا التعليق إلى {provider}",
+    "unsentBody": "تُرسل التعليقات على هذه المشكلة إلى {provider} بحساب كل كاتب. لم تربط حسابك، لذا يبقى هذا التعليق هنا.",
+    "unsentHide": "عدم الإظهار مرة أخرى",
+    "unsentPostHere": "النشر هنا فقط",
+    "unsentConnect": "ربط {provider}",
+    "openOnHost": "فتح في {provider}"
   },
   "stats": {
     "title": "الإحصاءات",
@@ -289,7 +301,10 @@
     "startTime": "وقت البدء",
     "endTime": "وقت الانتهاء",
     "pickOption": "اختار خيار…",
-    "noOption": "من غير اختيار"
+    "noOption": "من غير اختيار",
+    "addField": "إضافة حقل",
+    "findField": "ابحث عن حقل…",
+    "noFields": "لم يُعثر على حقول."
   },
   "editor": {
     "descriptionPlaceholder": "إضافة وصف…"
@@ -381,7 +396,6 @@
     "unlink": "إلغاء ربط عنصر التطوير",
     "branch": "فرع",
     "add": "إضافة",
-    "empty": "اربط طلب سحب موجودًا أو أنشئ طلبًا من فرع",
     "linkExisting": "ربط طلب موجود",
     "linkExistingDescription": "اختر طلب سحب أو دمج من مستودع متصل.",
     "createPullRequest": "إنشاء طلب سحب",
@@ -419,7 +433,6 @@
     "createdSuccess": "تم إنشاء طلب السحب وربطه",
     "createFailed": "تعذر إنشاء طلب السحب",
     "draft": "مسودة",
-    "ready": "جاهز للدمج",
     "open": "مفتوح",
     "merged": "مدموج",
     "closed": "مغلق",
@@ -433,8 +446,7 @@
       "failed": "فشل",
       "canceled": "ملغي",
       "skipped": "تم تخطيه"
-    },
-    "repositoryIssue": "مهمة {provider}"
+    }
   },
   "documents": {
     "title": "المستندات",
@@ -445,6 +457,7 @@
     "untitled": "بلا عنوان"
   },
   "archived": "مؤرشفة",
+  "saved": "تم الحفظ",
   "activityHeading": "النشاط",
   "feedTabAll": "الكل",
   "feedTabComments": "التعليقات",
@@ -476,7 +489,6 @@
     "state": "الحالة",
     "type": "النوع",
     "labels": "الوسوم",
-    "labelCount": "{count, plural, zero {لا وسوم} one {وسم واحد} two {وسمان} few {# وسوم} many {# وسمًا} other {# وسم}}",
     "noMember": "مش متحدد",
     "pickMember": "اختار حد…",
     "noCandidates": "مفيش حد تختاره."

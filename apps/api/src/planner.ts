@@ -29,7 +29,7 @@ import { viewRoutes } from './modules/views';
 import { shareRoutes } from './modules/share';
 import { actionRoutes } from './modules/actions';
 import { webhookRoutes } from './modules/webhooks';
-import { gitSettingsRoutes } from './modules/git';
+import { gitAccountRoutes, gitSettingsRoutes } from './modules/git';
 import { dashboardRoutes } from './modules/dashboards';
 import { noteBoardRoutes } from './modules/note-boards';
 import { documentRoutes } from './modules/documents';
@@ -51,6 +51,7 @@ import { userPreferenceRoutes } from './modules/user-preferences';
 import { connectedAppRoutes } from './modules/connected-apps';
 import { telegramRoutes } from './modules/telegram';
 import { slackRoutes } from './modules/slack';
+import { discordRoutes } from './modules/discord';
 import { pushRoutes } from './modules/push';
 import { syncRoutes } from './modules/sync';
 import { linkPreviewRoutes } from './modules/link-previews';
@@ -105,6 +106,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(actionRoutes)
   .use(webhookRoutes)
   .use(gitSettingsRoutes)
+  .use(gitAccountRoutes)
   .use(agentScheduleRoutes)
   .use(modelPriceRoutes)
   .use(agentRunnerRoutes)
@@ -124,6 +126,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(connectedAppRoutes)
   .use(telegramRoutes)
   .use(slackRoutes)
+  .use(discordRoutes)
   .use(pushRoutes)
   .use(syncRoutes)
   .use(linkPreviewRoutes)

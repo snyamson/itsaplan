@@ -2,7 +2,12 @@ import { t } from 'elysia';
 import { MAX_SUBTASK_DEPTH } from '@repo/db';
 import { agentExecutionState, runReceivedAt } from '#modules/agents/model';
 import { ActivityPayloadResponse } from '#shared/activity';
-import { DevelopmentLinkResponse, LinkedRepositoryIssueResponse } from '#modules/git/model';
+import {
+  ActorSourceResponse,
+  DevelopmentLinkResponse,
+  LinkedRepositoryIssueResponse,
+  RepositoryCommentResponse,
+} from '#modules/git/model';
 import { AgentTraceDetailResponse } from '#modules/agents/core/model';
 import { instantQuery, isoDate } from '#shared/schemas';
 
@@ -68,13 +73,23 @@ export const DevelopmentBranchPageResponse = t.Object({
 // --- Response DTO schemas (mirror the service interfaces the handlers return) -----
 
 // IssueFieldValueEntry from the service: a compact custom field value on an issue. It
-// holds the scalar value, the end of a datetime_range, and the selected option ids.
+// holds the scalar value, the end of a datetime_range, the selected option ids, and
+// the people a multi_member field holds (only on that type).
 export const IssueFieldValueEntry = t.Object({
   fieldId: t.Number(),
   value: t.Nullable(t.Union([t.String(), t.Number(), t.Boolean()])),
   valueEnd: t.Nullable(t.String()),
   optionIds: t.Array(t.Number()),
+  userIds: t.Optional(t.Array(t.String())),
 });
+
+// Where an issue came from (attachIssueSources in sources.ts).
+export const IssueSource = t.Nullable(
+  t.String({
+    description:
+      'Where the issue came from: the repository host of the repository issue it is synced with, such as github, or a source an extension adds. Null for an issue made here.',
+  }),
+);
 
 // IssueRow from the service.
 export const IssueResponse = t.Object({
@@ -93,6 +108,8 @@ export const IssueResponse = t.Object({
   cycle: t.Nullable(t.Object({ id: t.Number(), name: t.String(), status: t.String() })),
   assigneeUserId: t.Nullable(t.String()),
   delegateUserId: t.Nullable(t.String()),
+  // Who created the issue, or null when the author has no account here. Read-only.
+  createdByUserId: t.Nullable(t.String()),
   columnId: t.Number(),
   // The issue this one is a subtask of, or null. Create and update set it.
   parentId: t.Nullable(t.Number()),
@@ -116,6 +133,7 @@ export const IssueResponse = t.Object({
   shareExpiresAt: t.Nullable(t.String()),
   labelIds: t.Array(t.Number()),
   fieldValues: t.Array(IssueFieldValueEntry),
+  source: IssueSource,
 });
 
 // IssueFieldValueRow from the service: one applicable custom field with its value on
@@ -127,6 +145,7 @@ export const IssueFieldValueRow = t.Object({
   value: t.Nullable(t.Union([t.String(), t.Number(), t.Boolean()])),
   valueEnd: t.Nullable(t.String()),
   optionIds: t.Array(t.Number()),
+  userIds: t.Optional(t.Array(t.String())),
 });
 
 // IssueRef from subtasks.ts: another issue named with the state it is in — an
@@ -138,7 +157,9 @@ export const IssueRefResponse = t.Object({
   title: t.String(),
   columnId: t.Number(),
   typeId: t.Nullable(t.Number()),
+  assigneeUserId: t.Nullable(t.String()),
   archived: t.Boolean(),
+  source: IssueSource,
 });
 
 export const SubtreeIssueResponse = t.Composite([
@@ -316,6 +337,9 @@ export const BoardIssueResponse = t.Composite([
     // How many subtasks the issue has, archived ones included — the board lists
     // only active issues, so it cannot count them from the payload itself.
     subtaskCount: t.Number(),
+    // So the board knows before a move into a completed column whether the project's
+    // rule on closed checklists refuses it. Empty on a public board.
+    checklists: t.Array(ChecklistResponse),
   }),
 ]);
 
@@ -327,6 +351,7 @@ export const IssueSearchHitResponse = t.Object({
   identifier: t.String(),
   title: t.String(),
   columnId: t.Number(),
+  column: t.Object({ name: t.String(), stateType: t.String(), color: t.String() }),
   position: t.Number(),
   typeId: t.Nullable(t.Number()),
   initiativeId: t.Nullable(t.Number()),
@@ -334,6 +359,7 @@ export const IssueSearchHitResponse = t.Object({
   parentId: t.Nullable(t.Number()),
   parent: t.Nullable(t.Object({ id: t.Number(), identifier: t.String(), title: t.String() })),
   assigneeUserId: t.Nullable(t.String()),
+  assignee: t.Nullable(t.Object({ name: t.String(), image: t.Nullable(t.String()) })),
   delegateUserId: t.Nullable(t.String()),
   priority: t.Nullable(t.String()),
   dueDate: t.Nullable(t.String()),
@@ -346,6 +372,13 @@ export const IssueSearchHitResponse = t.Object({
   updatedAt: t.String(),
   statusSince: t.String(),
   completedAt: t.Nullable(t.String()),
+  source: IssueSource,
+  snippet: t.Nullable(
+    t.String({
+      description:
+        'From a text search: the text around the match, when the title lacks a query word.',
+    }),
+  ),
 });
 
 export const CrossProjectIssueHitResponse = t.Composite([
@@ -374,12 +407,14 @@ export const FeedItemResponse = t.Object({
   replyToId: t.Nullable(t.Number()),
   actorUserId: t.Nullable(t.String()),
   actorName: t.Nullable(t.String()),
+  actorSource: ActorSourceResponse,
   body: t.Nullable(t.String()),
   action: t.Nullable(t.String()),
   payload: ActivityPayloadResponse,
   createdAt: t.String(),
   editedAt: t.Nullable(t.String()),
   reactions: t.Array(CommentReactionResponse),
+  repositoryComment: RepositoryCommentResponse,
 });
 
 export const FeedCursorResponse = t.Nullable(t.Object({ ts: t.String(), id: t.Number() }));
@@ -532,6 +567,12 @@ export const bulkAddLabelsBody = t.Object({
   add: t.Array(t.Integer(), { minItems: 1, description: 'Label ids to add.' }),
 });
 
+export const completeIssuesBody = t.Object({
+  ids: t.Array(t.Integer(), { minItems: 1, description: 'Issue ids to move.' }),
+  columnId: t.Integer({ description: 'Column id from get_project.columns.' }),
+  itemIds: t.Array(t.Integer(), { description: 'Checklist item ids to tick.' }),
+});
+
 export const bulkArchiveIssuesBody = t.Object({
   ids: t.Array(t.Integer(), { minItems: 1, description: 'Issue ids to archive.' }),
   subtasks: t.Optional(SubtaskModeSchema),
@@ -547,24 +588,40 @@ export const bulkDeleteIssuesBody = t.Object({
 export const searchIssuesQuery = t.Object({
   q: t.Optional(
     t.String({
-      description: 'Text to find in the title, description, issue number or custom field text.',
+      maxLength: 200,
+      description:
+        'Text to find in the title, description, comments, issue number or custom field text.',
     }),
   ),
   limit: t.Optional(t.Numeric({ description: '1-500. Default 50.' })),
+  allProjects: t.Optional(
+    t.Union([t.Literal('true'), t.Literal('false')], {
+      description:
+        "'true' when the issues of your other projects are shown beside these: hits hold " +
+        'some of the words only when no issue in any of your projects holds every word.',
+    }),
+  ),
 });
 
 export const searchAllIssuesQuery = t.Object({
   q: t.String({
     minLength: 1,
+    maxLength: 200,
     description:
-      'Text to find in the title, description, issue ' +
+      'Text to find in the title, description, comments, issue ' +
       'number ("KEY-42" or a number) or custom field text.',
   }),
   limit: t.Optional(t.Numeric({ description: '1-50. Default 20.' })),
   perProjectLimit: t.Optional(
     t.Numeric({ description: 'Max results per project, 1-50. Default 5.' }),
   ),
-  excludeProjectId: t.Optional(t.Numeric({ description: "Leave out this project's issues." })),
+  excludeProjectId: t.Optional(
+    t.Numeric({
+      description:
+        "Leave out this project's issues. Its issues with every word still keep out the " +
+        'hits that hold only some.',
+    }),
+  ),
 });
 
 export const listIssuesQuery = t.Object({
@@ -576,6 +633,7 @@ export const listIssuesQuery = t.Object({
   assigneeUserId: t.Optional(t.String()),
   delegateUserId: t.Optional(t.String()),
   priority: t.Optional(t.String()),
+  ids: t.Optional(t.String({ description: 'Comma-separated issue ids. Lists only these.' })),
   labelIds: t.Optional(
     t.String({ description: 'Comma-separated label ids. The issue must have all of them.' }),
   ),
@@ -719,6 +777,11 @@ export const setIssueFieldValueBody = t.Object({
   ),
   valueEnd: t.Optional(t.Nullable(t.String())),
   optionIds: t.Optional(t.Array(t.Integer())),
+  userIds: t.Optional(
+    t.Array(t.String(), {
+      description: 'For a multi_member field: everyone it holds. Replaces the current list.',
+    }),
+  ),
 });
 
 export const issueFieldParams = t.Object({ issueId: t.Numeric(), fieldId: t.Numeric() });

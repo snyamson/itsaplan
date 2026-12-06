@@ -1,6 +1,7 @@
 import {
   CalendarArrowUp,
   CalendarClock,
+  ClipboardClock,
   Clock,
   Hash,
   RefreshCw,
@@ -24,7 +25,8 @@ import {
 } from '@/features/issue/components/shared/IssueBadges';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { StateIcon } from '@/features/issue/components/shared/IssueIcons';
+import StateIcon from '@/components/common/StateIcon';
+import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
 import { IssueIdentifier } from '../shared/IssueIdentifier';
 import { IssueCardLinks } from './IssueCardLinks';
 import { IssueCardSubtasks } from './IssueCardSubtasks';
@@ -43,6 +45,7 @@ export function IssueCardBody({
   onOpen?: (id: number) => void;
 }) {
   const t = useTranslations('workItems');
+  const tFields = useTranslations('issue.fields');
   const has = (p: DisplayProperty) => properties.includes(p);
   const type = issue.typeId != null ? maps.typeById.get(issue.typeId) : undefined;
   const assignee =
@@ -52,6 +55,8 @@ export function IssueCardBody({
   const initiative = issue.initiative ?? undefined;
   const cycle = issue.cycle ?? undefined;
   const column = maps.columnById.get(issue.columnId);
+  const source = has('source') ? issue.source : null;
+  const leadShown = source !== null || has('id');
   const metaShown =
     has('statusAge') ||
     (has('dueDate') && issue.dueDate) ||
@@ -61,6 +66,7 @@ export function IssueCardBody({
     (has('cycle') && cycle) ||
     (has('estimatePoints') && issue.estimatePoints != null) ||
     (has('estimateTime') && issue.estimateMinutes != null) ||
+    (has('loggedTime') && issue.loggedMinutes > 0) ||
     (has('labels') && issue.labelIds.length > 0);
   const footerShown =
     has('created') ||
@@ -70,16 +76,21 @@ export function IssueCardBody({
 
   return (
     <>
-      {(has('id') || (has('priority') && issue.priority)) && (
+      {(leadShown || (has('priority') && issue.priority)) && (
         <div
-          className={cn('mb-2 flex items-center', has('id') ? 'justify-between' : 'justify-end')}
+          className={cn('mb-2 flex items-center', leadShown ? 'justify-between' : 'justify-end')}
         >
-          {has('id') && (
-            <IssueIdentifier
-              issue={issue}
-              className="text-xs text-muted-foreground"
-              onOpenAncestor={onOpen}
-            />
+          {leadShown && (
+            <span className="flex min-w-0 items-center gap-1.5">
+              {source && <ActorSourceIcon source={source} />}
+              {has('id') && (
+                <IssueIdentifier
+                  issue={issue}
+                  className="text-xs text-muted-foreground"
+                  onOpenAncestor={onOpen}
+                />
+              )}
+            </span>
           )}
           {has('priority') && issue.priority && <PriorityBadge priority={issue.priority} />}
         </div>
@@ -164,6 +175,19 @@ export function IssueCardBody({
               {formatMinutes(issue.estimateMinutes)}
             </Badge>
           )}
+          {has('loggedTime') && issue.loggedMinutes > 0 && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge variant="outline" className={PILL}>
+                  <ClipboardClock className="size-2.5" />
+                  {formatMinutes(issue.loggedMinutes)}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                {tFields('timeLoggedValue', { time: formatMinutes(issue.loggedMinutes) })}
+              </TooltipContent>
+            </Tooltip>
+          )}
           {has('labels') &&
             issue.labelIds.map((id) => {
               const label = maps.labelById.get(id);
@@ -201,8 +225,13 @@ export function IssueCardBody({
         </div>
       )}
 
-      <IssueCardSubtasks issueId={issue.id} maps={maps} onOpen={onOpen} />
-      <IssueCardLinks links={issue.links} maps={maps} onOpen={onOpen} />
+      <IssueCardSubtasks
+        issueId={issue.id}
+        maps={maps}
+        showSource={has('source')}
+        onOpen={onOpen}
+      />
+      <IssueCardLinks links={issue.links} maps={maps} showSource={has('source')} onOpen={onOpen} />
     </>
   );
 }

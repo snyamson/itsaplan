@@ -60,7 +60,8 @@
         "toggle": "Afficher ou masquer la barre latérale"
       },
       "chat": {
-        "toggle": "Afficher ou masquer le chat IA"
+        "toggle": "Afficher ou masquer le chat IA",
+        "stop": "Arrêter la réponse de l'agent"
       },
       "runs": {
         "toggle": "Afficher ou masquer les exécutions d'agents"
@@ -79,6 +80,9 @@
       },
       "board": {
         "select-all": "Sélectionner tous les tickets du tableau"
+      },
+      "filter": {
+        "open": "Ouvrir le menu des filtres"
       }
     },
     "conflict": "Également utilisé par {command}. Modifiez l'un des deux."
@@ -90,6 +94,7 @@
     "send": "Envoyer",
     "sendHint": "Entrée pour envoyer, ⌘/Ctrl+Entrée pour un retour à la ligne",
     "stop": "Arrêter",
+    "stopHint": "Échap pour arrêter",
     "stopped": "Arrêté",
     "loadingEarlier": "Chargement des messages précédents…",
     "messages": "Messages de la conversation",
@@ -199,6 +204,17 @@
   "toggleSidebar": "Afficher ou masquer la barre latérale",
   "system": "Système",
   "genericError": "Une erreur est survenue",
+  "checklistGate": {
+    "title": "Déplacer vers {column}",
+    "rule": "Dans ce projet, un ticket ne se ferme que lorsque ses checklists sont terminées. Cochez ce qui est fait.",
+    "ruleMany": "Certains tickets ont des éléments ouverts. Cochez ce qui est fait ou déplacez dès maintenant ceux qui sont prêts.",
+    "left": "{count, plural, one {# élément restant} other {# éléments restants}}",
+    "allTicked": "Tout est coché",
+    "issueLeft": "{count} restants",
+    "ready": "Prêt",
+    "moveReady": "Déplacer les prêts ({count})",
+    "moveAll": "Tout déplacer ({count})"
+  },
   "commandPalette": "Palette de commandes",
   "commandPaletteHint": "Rechercher une commande à lancer…",
   "scrollToEnd": "Aller à la fin",
@@ -217,6 +233,8 @@
     "noImages": "Aucune image jointe pour l'instant. Envoyez-en une depuis le panneau Pièces jointes, ou déposez-la directement dans l'éditeur.",
     "image": "Image",
     "linkPreview": "Link preview",
+    "personCard": "Fiche de la personne",
+    "openIssues": "{count, plural, one {# ticket ouvert} other {# tickets ouverts}}",
     "loadingPreview": "Loading preview…",
     "previewUnavailable": "A preview is not available. Open the link to view this page.",
     "internalPage": "Snyamson Workspace page",
@@ -340,5 +358,17 @@
     "redirectUrlHint": "Ajoutez-la dans Slack, sous OAuth & Permissions → Redirect URLs.",
     "workspace": "Espace de travail Slack",
     "workspaceHint": "L'espace de travail Slack où l'app est installée. Seuls ses comptes peuvent se connecter."
-  }
+  },
+  "discordApp": {
+    "setup": "Créez une application sur discord.com/developers/applications. Copiez le token du bot depuis Bot et le secret client depuis OAuth2, où vous ajoutez aussi la Redirect URL. Ajoutez ensuite le bot à votre serveur Discord : il ne peut écrire qu'aux personnes qui partagent un serveur avec lui.",
+    "botToken": "Token du bot",
+    "botTokenHint": "Sur la page Bot de l'application. Discord le vérifie à l'enregistrement.",
+    "clientSecret": "Secret client",
+    "clientSecretHint": "Dans OAuth2. Les membres connectent leur compte Discord avec lui.",
+    "redirectUrl": "Redirect URL",
+    "redirectUrlHint": "Ajoutez-la dans Discord, sous OAuth2 → Redirects.",
+    "application": "Application Discord",
+    "applicationHint": "L'application à laquelle appartient le token du bot. Les membres voient son nom lors de la connexion."
+  },
+  "fromHost": "Depuis {host}"
 }

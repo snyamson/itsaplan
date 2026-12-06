@@ -13,11 +13,13 @@ export default function ShellHeaderTitle({
   route,
   projectName,
   issueIdentifier,
+  issueId,
   issueAncestors,
 }: {
   route: ShellRoute;
   projectName: string;
   issueIdentifier: string | null;
+  issueId: number | null;
   issueAncestors: IssueRef[];
 }) {
   const t = useTranslations('nav');
@@ -35,6 +37,9 @@ export default function ShellHeaderTitle({
     if (sub === 'initiatives') return t('initiatives');
     if (sub === 'cycles') return t('cycles');
     if (aiTeamSection) return known(aiTeamSection) ? sectionText(aiTeamSection).label : t('aiTeam');
+    if (sub && sections.some((s) => s.group === 'work' && s.slug === sub)) {
+      return sectionText(sub).label;
+    }
     if (sub === 'agents') return t('aiAgents');
     if (sub === 'api') return t('api');
     return projectName;
@@ -46,6 +51,7 @@ export default function ShellHeaderTitle({
         projectKey={route.projectKey}
         projectName={projectName}
         identifier={issueIdentifier}
+        issueId={issueId}
         ancestors={issueAncestors}
       />
     );

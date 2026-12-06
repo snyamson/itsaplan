@@ -177,7 +177,8 @@
       "actions": {
         "create": "Yeni",
         "update": "Üzerine yaz",
-        "skip": "Atla (sistem rolü)"
+        "skip": "Atla (sistem rolü)",
+        "invalid": "Atla (izin sırası uygun değil)"
       }
     },
     "transferErrors": {
@@ -338,8 +339,8 @@
     "noKindMatches": "Seçilen gruplarda kimlik bilgisi yok.",
     "group": "Grup",
     "connected": "Kimlik bilgisi eklendi",
-    "locked": "Cloud veya Pro gerekir",
-    "lockedHint": "Araçları Cloud'da ve kendi sunucunuzda çalışan Pro sürümünde çalışır. Kimlik bilgisi korunur ama burada hiçbir ajan onu kullanmaz.",
+    "locked": "It's a Plan Pro gerekir",
+    "lockedHint": "Araçları It's a Plan Pro'da çalışır. Kimlik bilgisi korunur ama burada hiçbir ajan onu kullanmaz.",
     "alreadyConnected": "Takımın {integration} için zaten bir kimlik bilgisi var",
     "alreadyConnectedHint": "İkinci bir hesap için başka bir kimlik bilgisi ekleyin. Etiket bunları ayırt eder.",
     "agentTools": "Kullanılabilir araçlar",
@@ -460,14 +461,15 @@
     "noAccess": "Bu takımın araçlarına erişiminiz yok.",
     "unavailable": "Kullanılamıyor",
     "unavailableHint": "Bu sunucuda bu araç yok. Olduğu gibi korunur ama hiçbir ajan onu almaz.",
-    "locked": "Cloud veya Pro gerekir",
-    "lockedHint": "Cloud veya Pro ile oluşturuldu. Olduğu gibi korunur ama burada hiçbir ajan onu almaz.",
-    "lockedSection": "Cloud ve Pro'da",
-    "lockedIntegration": "{integration}, Cloud ve Pro'da kullanılabilir",
-    "lockedIntegrationHint": "Ajanlar araçlarını Cloud'da ve kendi sunucunuzda çalışan Pro sürümünde alır. Burada ne yaptıklarını görebilirsiniz.",
+    "locked": "It's a Plan Pro gerekir",
+    "lockedHint": "It's a Plan Pro ile oluşturuldu. Olduğu gibi korunur ama burada hiçbir ajan onu almaz.",
+    "lockedSection": "It's a Plan Pro'da",
+    "recommended": "Önerilen",
+    "lockedIntegration": "{integration}, It's a Plan Pro'da kullanılabilir",
+    "lockedIntegrationHint": "Ajanlar araçlarını It's a Plan Pro'da alır. Burada ne yaptıklarını görebilirsiniz.",
     "ownTool": "HTTP aracı oluştur",
     "ownToolUnavailableTitle": "Ajanlarınız her API'yi çağırabilsin",
-    "ownToolUnavailableHint": "Ajanlarınız, belirlediğiniz adres ve API anahtarıyla kendi hizmetlerinizi de çağırabilir. Cloud ve kendi sunucunuzda çalışan Pro sürümünde mevcuttur.",
+    "ownToolUnavailableHint": "Ajanlarınız, belirlediğiniz adres ve API anahtarıyla kendi hizmetlerinizi de çağırabilir. It's a Plan Pro'da mevcuttur.",
     "ownToolPreview": {
       "heading": "Yeni HTTP aracı",
       "title": "Başlık",
@@ -644,6 +646,14 @@
     "noActions": "Kullanılabilir eylem yok.",
     "clearAll": "Tümünü temizle",
     "selectAll": "Tümünü seç",
+    "selectAllIn": "{group} içinde tümünü seç",
+    "clearAllIn": "{group} içinde tümünü temizle",
+    "turnOffAllIn": "{group} içinde tümünü kapat",
+    "turnOffConfirm": "{name} kapatılsın mı?",
+    "turnOffAllConfirm": "{group} içindeki tümü kapatılsın mı?",
+    "turnOffConfirmHint": "Değişiklik, ajanı kaydettiğinizde uygulanır.",
+    "turnOffAction": "Kapat",
+    "chooseMoreIn": "{group} içinde {count} tane daha",
     "skills": "Yetenekler",
     "skillsHint": "Ajanın yükleyebileceği yeniden kullanılabilir talimatlar",
     "noSkills": "Henüz yetenek yok",
@@ -785,7 +795,7 @@
     "rail": "Çalışma Alanları",
     "create": "Yeni çalışma alanı",
     "createUnavailableTitle": "Daha fazla çalışma alanı",
-    "createUnavailableHint": "Kişi başına daha fazla çalışma alanı Cloud ve Pro sürümlerinde mevcuttur.",
+    "createUnavailableHint": "Kişi başına daha fazla çalışma alanı It's a Plan Pro'da mevcuttur.",
     "general": "Genel",
     "roles": {
       "owner": "Sahip",
@@ -964,8 +974,26 @@
       "instanceAppHint": "Örnek yöneticisi tarafından kuruldu. Üyelerin {workspace} Slack çalışma alanında hesabı olmalıdır.",
       "instanceMissing": "Örnek yöneticisi bir Slack uygulaması kurmadı. Burada kurmak için \"Kendi uygulaması\" seçeneğini seçin."
     },
+    "discord": {
+      "title": "Discord",
+      "description": "Bu çalışma alanındaki projelerin bildirim gönderdiği Discord uygulaması.",
+      "saved": "Discord ayarları kaydedildi",
+      "notifications": "Discord bildirimleri",
+      "notificationsHint": "Açıkken Discord hesabını bağlayan üyeler, seçtikleri olaylar için doğrudan mesaj alır.",
+      "app": "Discord uygulaması",
+      "instanceApp": "Örnek uygulaması",
+      "ownApp": "Kendi uygulaması",
+      "instanceAppHint": "Örnek yöneticisi tarafından kuruldu. Üyeler, {application} botuyla aynı Discord sunucusundaysa bottan mesaj alır.",
+      "instanceMissing": "Örnek yöneticisi bir Discord uygulaması kurmadı. Burada kurmak için \"Kendi uygulaması\" seçeneğini seçin."
+    },
     "queue": {
       "title": "Ajan çalıştırmaları"
+    },
+    "locked": {
+      "title": "Bu çalışma alanı kilitli",
+      "description": "Sahibinin bu örneğin izin verdiğinden fazla çalışma alanı var. Hiçbir şey silinmez; It's a Plan Pro ile yeniden açılır.",
+      "badge": "Kilitli",
+      "named": "{name} (kilitli)"
     }
   }
 }

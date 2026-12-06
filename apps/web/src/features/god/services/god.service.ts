@@ -23,7 +23,7 @@ import {
   type EmailTemplatesBody,
   type SharingSettings,
   type ApiDocsSettings,
-  type ApiKeySettings,
+  type ApiKeySettingsBody,
   type JobSettingsPatch,
   getInstanceAuthSettings,
   updateInstanceAuthSettings,
@@ -38,6 +38,9 @@ import {
   getInstanceSlackSettings,
   updateInstanceSlackSettings,
   type InstanceSlackSettingsPatch,
+  getInstanceDiscordSettings,
+  updateInstanceDiscordSettings,
+  type InstanceDiscordSettingsPatch,
   updateInstanceTelegramSettings,
   getInstanceProjectDefaults,
   updateInstanceProjectDefaults,
@@ -191,6 +194,26 @@ export function useUpdateInstanceSlackSettings() {
   });
 }
 
+// The instance Discord application, the same way as the Slack app.
+export function useInstanceDiscordSettingsQuery() {
+  return useQuery({
+    queryKey: qk.instanceDiscordSettings,
+    queryFn: () => getInstanceDiscordSettings(),
+  });
+}
+
+export function useUpdateInstanceDiscordSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: InstanceDiscordSettingsPatch) => updateInstanceDiscordSettings(patch),
+    onSuccess: (data) => {
+      qc.setQueryData(qk.instanceDiscordSettings, data);
+      void qc.invalidateQueries({ queryKey: qk.discordAccount });
+      void qc.invalidateQueries({ queryKey: qk.notificationPreferences });
+    },
+  });
+}
+
 // The instance Telegram bot: the bot users link their accounts through, and the
 // default sender for Telegram notifications.
 export function useInstanceTelegramSettingsQuery() {
@@ -265,7 +288,7 @@ export function useInstanceApiKeySettingsQuery() {
 export function useUpdateInstanceApiKeySettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: ApiKeySettings) => updateInstanceApiKeySettings(body),
+    mutationFn: (body: ApiKeySettingsBody) => updateInstanceApiKeySettings(body),
     onSuccess: (data) => qc.setQueryData(qk.instanceApiKeySettings, data),
   });
 }
@@ -396,14 +419,12 @@ export function useInstanceUserQuery(userId: string) {
 export function useDeleteInstanceUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { userId: string; withProjects: boolean }) =>
-      deleteInstanceUser(input.userId, input.withProjects),
-    onSuccess: (_data, input) => {
-      qc.removeQueries({ queryKey: qk.instanceUser(input.userId) });
+    mutationFn: deleteInstanceUser,
+    onSuccess: (_data, userId) => {
+      qc.removeQueries({ queryKey: qk.instanceUser(userId) });
       void qc.invalidateQueries({ queryKey: qk.anyInstanceUsers });
-      // Deleting the projects the user owned alone changes the sidebar's project
-      // list and every project-scoped list the session holds.
-      if (input.withProjects) void qc.invalidateQueries({ queryKey: qk.projects });
+      // What the account owned alone passes to its workspace's owner, who may be the reader.
+      void qc.invalidateQueries({ queryKey: qk.projects });
     },
   });
 }

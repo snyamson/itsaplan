@@ -61,6 +61,9 @@ export const inboxPath = (ref: string) => `${projectPath(ref)}/inbox`;
 
 export const mailPath = (ref: string) => `${projectPath(ref)}/mail`;
 
+// A section of the 'work' group a build adds (see SettingsSection).
+export const workSectionPath = (ref: string, section: string) => `${projectPath(ref)}/${section}`;
+
 export const aiAgentsPath = (ref: string) => `${projectPath(ref)}/agents`;
 
 export const mcpServerPath = (ref: string) => `${projectPath(ref)}/mcp`;
@@ -123,7 +126,7 @@ export const cyclesPath = (ref: string) => `${projectPath(ref)}/cycles`;
 // Each layout of the cycles list is a route of its own, so a reload or a shared
 // link reopens the one the user was on. The list path itself holds no layout: it
 // redirects to the one remembered for the project (see CyclesRedirect).
-const CYCLES_VIEWS = ['table', 'timeline'] as const;
+const CYCLES_VIEWS = ['table', 'timeline', 'velocity'] as const;
 
 export type CyclesView = (typeof CYCLES_VIEWS)[number];
 
@@ -132,8 +135,14 @@ export const isCyclesView = (value: string): value is CyclesView =>
 
 export const cyclesViewPath = (ref: string, view: CyclesView) => `${cyclesPath(ref)}/${view}`;
 
+export type CycleTab = 'issues' | 'progress';
+
 // A layout is a word and a cycle is a number, so both sit directly under /cycles.
-export const cyclePath = (ref: string, cycleId: number) => `${cyclesPath(ref)}/${cycleId}`;
+// The cycle's tabs are routes of their own, the way the initiative's are.
+export const cyclePath = (ref: string, cycleId: number, tab: CycleTab = 'issues') => {
+  const base = `${cyclesPath(ref)}/${cycleId}`;
+  return tab === 'issues' ? base : `${base}/${tab}`;
+};
 
 // Where the app root sends the user, from their start page preference. The section
 // opens in the project they were last in (see app/page.tsx).

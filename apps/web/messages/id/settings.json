@@ -17,8 +17,7 @@
       "cron": "Sesuai jadwal",
       "status": "Saat issue masuk ke status"
     },
-    "moreTypes": "Lebih banyak pemicu di Cloud dan Pro",
-    "moreTypesHint": "Issue baru, penugasan, label, dan komentar",
+    "moreTypes": "Tersedia di It's a Plan Pro",
     "taskOptional": "Tugas (opsional)",
     "issueTaskPlaceholder": "Tulis kriteria penerimaan di deskripsi issue.",
     "issueTaskHint": "Agen menerima issue dan apa yang terjadi padanya. Tambahkan apa yang harus dilakukan.",
@@ -51,8 +50,8 @@
     "runsSuffix": "{description} UTC",
     "statusActive": "Aktif",
     "statusPaused": "Dijeda",
-    "unavailable": "Perlu Cloud atau Pro",
-    "unavailableHint": "Dibuat dengan Cloud atau Pro. Disimpan apa adanya, tetapi tidak berjalan di sini.",
+    "unavailable": "Perlu It's a Plan Pro",
+    "unavailableHint": "Dibuat dengan It's a Plan Pro. Disimpan apa adanya, tetapi tidak berjalan di sini.",
     "viewTask": "Lihat tugas",
     "noRunsShort": "Belum pernah dijalankan",
     "pause": "Jeda jadwal",
@@ -87,7 +86,27 @@
     "createAgent": "Buat agen",
     "empty": "Belum ada jadwal",
     "emptyHint": "Pilih agen, tugas, dan seberapa sering tugas dijalankan.",
-    "deleteMessage": "Jadwal <v>{name}</v> dan riwayat eksekusinya akan dihapus. Tindakan ini tidak dapat dibatalkan."
+    "deleteMessage": "Jadwal <v>{name}</v> dan riwayat eksekusinya akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+    "events": {
+      "issue": {
+        "created": "Issue dibuat",
+        "assigned": "Issue ditugaskan",
+        "label_added": "Label ditambahkan"
+      },
+      "comment": {
+        "created": "Komentar ditambahkan"
+      },
+      "request": {
+        "received": "Permintaan masuk",
+        "accepted": "Permintaan diterima",
+        "merged": "Permintaan digabungkan",
+        "declined": "Permintaan ditolak"
+      }
+    },
+    "groups": {
+      "issue": "Issue",
+      "request": "Permintaan"
+    }
   },
   "agents": {
     "empty": "Belum ada agen",
@@ -143,6 +162,12 @@
     "timeEstimateHint": "Dimasukkan dalam jam dan menit, misalnya 1j 30m.",
     "timeLogging": "Pencatatan waktu",
     "timeLoggingHint": "Anggota mencatat waktu yang dihabiskan untuk suatu issue.",
+    "checklists": "Checklist",
+    "checklistsHint": "Kapan issue bisa diselesaikan.",
+    "requireClosedChecklists": "Selesaikan issue hanya jika checklist-nya sudah tuntas",
+    "requireClosedChecklistsHint": "Issue dengan item yang belum dicentang tidak bisa dipindah ke status selesai.",
+    "statusOn": "Aktif",
+    "statusOff": "Nonaktif",
     "archive": "Arsip",
     "archiveHint": "Arsipkan issue tertutup yang usang agar papan tetap rapi.",
     "completedIssues": "Issue selesai",
@@ -272,7 +297,8 @@
       "datetime_range": "rentang tanggal & waktu",
       "select": "pilihan tunggal",
       "multi_select": "pilihan ganda",
-      "member": "anggota"
+      "member": "anggota",
+      "multi_member": "anggota (beberapa)"
     },
     "global": "Global (semua tipe)",
     "globalShort": "Global",
@@ -329,6 +355,7 @@
       "thenSet": "Lalu atur"
     },
     "when": "Kapan",
+    "whenAny": "Saat salah satu dari",
     "alwaysAvailable": "Selalu tersedia",
     "noChanges": "Tidak ada perubahan",
     "edit": "Ubah tindakan",
@@ -339,15 +366,14 @@
     "deleteMessage": "Tindakan ini akan dihapus dari setiap issue. Tindakan ini tidak dapat dibatalkan.",
     "dialogNew": "Tindakan baru",
     "dialogEdit": "Ubah tindakan",
-    "dialogHint": "Pilih ikon, beri nama tindakan, serta atur issue mana yang menjadi sasarannya dan apa yang diubah.",
     "namePlaceholder": "Nama tindakan (mis. Setujui)",
     "availableWhen": "Tersedia saat",
-    "noConditions": "Tanpa syarat. Selalu tersedia.",
+    "addCondition": "Syarat",
     "thenSet": "Lalu atur",
+    "preview": "Di issue:",
     "create": "Buat tindakan",
     "creating": "Membuat…",
     "save": "Simpan tindakan",
-    "addField": "Tambah bidang",
     "removeField": "Hapus bidang",
     "icon": "Ikon tindakan",
     "searchIcons": "Cari ikon",
@@ -357,13 +383,13 @@
   "webhooks": {
     "new": "Webhook baru",
     "emptyTitle": "Belum ada webhook",
-    "emptyHint": "Tetapkan URL payload dan pilih peristiwa yang akan dikirim.",
+    "emptyHint": "Tetapkan URL dan pilih peristiwa yang akan dikirim.",
     "columns": {
-      "endpoint": "Endpoint",
+      "endpoint": "URL",
       "events": "Peristiwa"
     },
     "active": "Aktif",
-    "disabled": "Dinonaktifkan",
+    "disabled": "Tidak aktif",
     "hideSecret": "Sembunyikan rahasia",
     "revealSecret": "Tampilkan rahasia",
     "copySecret": "Salin rahasia",
@@ -379,8 +405,8 @@
     "deleteMessage": "Pengiriman ke <v>{url}</v> akan dihentikan. Tindakan ini tidak dapat dibatalkan.",
     "dialogNew": "Webhook baru",
     "dialogEdit": "Ubah webhook",
-    "dialogHint": "Tetapkan URL payload dan pilih peristiwa proyek mana yang akan dikirim.",
-    "payloadUrl": "URL payload",
+    "dialogHint": "Setiap peristiwa yang dipilih dikirim ke URL sebagai permintaan POST yang ditandatangani.",
+    "payloadUrl": "URL",
     "events": "Peristiwa",
     "create": "Buat webhook",
     "creating": "Membuat…",
@@ -390,14 +416,74 @@
     "endOfHistory": "Akhir riwayat",
     "queued": "Dalam antrean",
     "attempts": "·{count} percobaan",
-    "sent": "Terkirim",
+    "sent": "Permintaan",
     "response": "Respons",
     "responseWithStatus": "Respons · HTTP {status}",
-    "noResponse": "(tidak ada respons)",
+    "noResponse": "Kosong",
     "statuses": {
       "success": "Berhasil",
       "failed": "Gagal",
       "pending": "Tertunda"
+    },
+    "signingSecret": "Rahasia tanda tangan",
+    "showExample": "Contoh {event}",
+    "exampleSignature": "Setiap permintaan membawa <c>X-Itsaplan-Signature: t=…,v1=…</c>. <c>t</c> adalah waktu Unix dalam detik. <c>v1</c> adalah HMAC-SHA256 dalam hex dari <c>t</c>, titik, dan isi mentah, dengan rahasia tanda tangan sebagai kunci.",
+    "eventGroups": {
+      "issue": "Item pekerjaan",
+      "comment": "Komentar",
+      "agent_run": "Eksekusi agen"
+    },
+    "eventTypes": {
+      "issue": {
+        "created": {
+          "label": "Dibuat",
+          "hint": "Sebuah item pekerjaan dibuat."
+        },
+        "updated": {
+          "label": "Diperbarui",
+          "hint": "Bidang apa pun pada item berubah. Mengarsipkan dan memulihkan juga terhitung."
+        },
+        "deleted": {
+          "label": "Dihapus",
+          "hint": "Sebuah item dihapus. Isi permintaan memuat item seperti terakhir kali."
+        },
+        "assigned": {
+          "label": "Ditugaskan",
+          "hint": "Penanggung jawab berubah. issue.updated juga dikirim."
+        },
+        "state_changed": {
+          "label": "Status berubah",
+          "hint": "Item pindah ke kolom lain. issue.updated juga dikirim."
+        },
+        "label_changed": {
+          "label": "Label berubah",
+          "hint": "Label ditambahkan atau dihapus. labelChange mencantumkannya."
+        },
+        "link_changed": {
+          "label": "Tautan berubah",
+          "hint": "Tautan antara dua item ditambahkan atau dihapus. Dikirim sekali untuk setiap item. issue.updated tidak dikirim."
+        }
+      },
+      "comment": {
+        "created": {
+          "label": "Dibuat",
+          "hint": "Sebuah komentar dikirim."
+        },
+        "updated": {
+          "label": "Diperbarui",
+          "hint": "Teks sebuah komentar berubah."
+        },
+        "deleted": {
+          "label": "Dihapus",
+          "hint": "Sebuah komentar dihapus."
+        }
+      },
+      "agent_run": {
+        "finished": {
+          "label": "Selesai",
+          "hint": "Eksekusi agen berakhir: success, failed, atau canceled. Hasil dari agen tidak disertakan."
+        }
+      }
     }
   },
   "git": {
@@ -419,26 +505,25 @@
     "gitlabCliHint": "Memerlukan <link>GitLab CLI</link>. Jalankan perintah ini dari direktori repositori.",
     "commandCopied": "Perintah disalin. Ganti owner/repo, lalu jalankan.",
     "nativeConnections": "Koneksi penyedia",
-    "nativeConnectionsRecommended": "Koneksi penyedia · Disarankan",
+    "nativeDescription": "Akun di layanan repositori. Proyek memilih repositorinya dari akun ini.",
+    "nativeEmpty": "Belum ada layanan yang terhubung. Proyek disinkronkan dengan repositori melalui akun yang terhubung di sini.",
     "nativeConnectionsHint": "Otorisasi penyedia Git, pilih repositori, dan biarkan Plan mengonfigurasi webhook-nya.",
-    "nativeConnectProvider": "Hubungkan {provider}",
     "nativeAskTeamManager": "Minta pemilik atau manajer tim untuk menghubungkan akun penyedia.",
-    "nativeConnectTitle": "Hubungkan {provider}",
+    "nativeConnectHostTitle": "Hubungkan layanan repositori",
+    "nativeConnectHostHint": "Proyek memilih repositorinya dari akun ini.",
     "nativeTokenHint": {
-      "github": "Gunakan fine-grained token dengan akses Metadata read, Webhooks write, Pull requests write, dan Issues write untuk repositori yang ingin Anda hubungkan.",
-      "gitlab": "Gunakan token akses pribadi dengan akses API. Hanya proyek tempat Anda menjadi Maintainer atau Owner yang dicantumkan.",
-      "gitea": "Gunakan token akses yang dapat mengelola hook dan mengubah issue di repositori yang ingin Anda hubungkan.",
-      "forgejo": "Gunakan token akses yang dapat mengelola hook dan mengubah issue di repositori yang ingin Anda hubungkan.",
-      "bitbucket": "Gunakan token akses Bitbucket Cloud yang dapat membaca pengguna, ruang kerja, dan repositori Anda, mengelola webhook repositori, serta memberi komentar pada pull request."
+      "github": "Token fine-grained dengan akses baca Metadata, serta akses tulis Webhooks, Pull requests, dan Issues.",
+      "gitlab": "Personal access token dengan akses API. Proyek tempat Anda menjadi Maintainer atau Owner akan ditampilkan.",
+      "gitea": "Token yang dapat mengelola hook dan menulis issue di repositori.",
+      "forgejo": "Token yang dapat mengelola hook dan menulis issue di repositori.",
+      "bitbucket": "Token akses yang dapat membaca pengguna, workspace, dan repositori Anda, mengelola webhook, serta berkomentar di pull request."
     },
-    "nativeBaseUrl": "URL penyedia",
     "nativeAccessToken": "Token akses",
-    "nativeTokenStored": "Token dienkripsi saat disimpan dan tidak pernah dikembalikan oleh API.",
+    "nativeTokenStored": "Disimpan terenkripsi.",
     "nativeCancel": "Batal",
     "nativeConnect": "Hubungkan",
     "nativeConnecting": "Menghubungkan…",
     "nativeConnected": "{provider} terhubung",
-    "nativeConnectFailed": "Gagal menghubungkan penyedia.",
     "nativeChooseRepositories": "Pilih repositori",
     "nativeChooseRepositoriesHint": "Repositori yang tersedia untuk {account} dengan izin untuk mengelola webhook.",
     "nativeSearchRepositories": "Cari repositori…",
@@ -454,12 +539,13 @@
     "nativeRepositoryLimit": "Hubungkan hingga 50 repositori sekaligus.",
     "nativeWebhookActive": "Webhook aktif",
     "nativeWebhookError": "Perlu perhatian",
-    "nativeDisconnectProvider": "Putuskan sambungan penyedia",
+    "nativeDisconnectProvider": "Putuskan {provider}",
+    "nativeDisconnect": "Putuskan",
+    "nativeDisconnectTitle": "Putuskan {provider}?",
+    "nativeDisconnectWarning": "Proyek berhenti menyinkronkan issue dan pull request dengan repositorinya. Plan menghapus webhook yang dibuatnya di sana.",
     "nativeDisconnectRepository": "Putuskan sambungan repositori",
-    "nativeDisconnectConfirm": "Putuskan sambungan {provider} dan hapus setiap webhook yang dikelola oleh Plan?",
     "nativeDisconnected": "{provider} terputus",
     "nativeRepositoryDisconnected": "Repositori terputus",
-    "nativeDisconnectFailed": "Gagal memutuskan integrasi.",
     "gitlabCommandCopied": "Perintah disalin. Jalankan dari direktori repositori.",
     "copied": "{label} disalin",
     "repositories": "Repositori terhubung",
@@ -503,7 +589,7 @@
     "issueColumnHint": "Issue yang diimpor juga masuk ke sini. Pada sinkronisasi dua arah, issue yang dibuka kembali juga.",
     "issueColumnNone": "Kolom pertama",
     "issueComments": "Salin komentar",
-    "issueCommentsHint": "Komentar baru di repositori disalin ke issue di papan. Komentar yang dibuat di papan tetap di sana.",
+    "issueCommentsHint": "Komentar baru dari repositori disalin ke isu papan.",
     "importIssues": "Impor issue terbuka",
     "importIssuesHint": "Issue yang sudah ada di papan dilewati.",
     "importIssuesAction": "Impor",
@@ -522,12 +608,33 @@
     "changeType": "Ubah tipe…",
     "noType": "Tidak ada tipe.",
     "noRepositoryLabels": "Repositori ini tidak memiliki label.",
-    "manualSetupHint": "Untuk repositori yang tidak dapat dijangkau akun penyedia mana pun. Dengan cara ini, issue tidak disinkronkan."
+    "manualSetupHint": "Untuk repositori yang tidak dapat dijangkau akun penyedia mana pun. Dengan cara ini, issue tidak disinkronkan.",
+    "issueCommentsPush": "Kirim komentar ke repositori",
+    "issueCommentsPushHint": "Komentar yang ditulis di sini diposting ke isu repositori dengan akun penulisnya sendiri.",
+    "issueCommentsPushAs": "Komentar Anda dikirim sebagai {login}.",
+    "issueCommentsPushNotice": "Hanya komentar anggota yang menghubungkan akun {provider} di profilnya yang dikirim. Komentar Anda tetap di sini.",
+    "accountConnectAction": "Hubungkan akun {provider}",
+    "accountConnectTitle": "Hubungkan akun repositori",
+    "accountConnectHint": "Posting komentar di issue yang disinkronkan atas nama Anda.",
+    "accountHost": "Layanan",
+    "accountAddress": "Alamat",
+    "accountCreateToken": "Buat token",
+    "accountNoRepositories": "Token tidak dapat mengakses repositori apa pun.",
+    "syncedRepositoriesEmpty": "Belum ada proyek yang disinkronkan dengan repositorinya.",
+    "allRepositories": "Semua repositori",
+    "allRepositoriesTeamHint": "Repositori tempat token dapat mengelola webhook.",
+    "allRepositoriesAccountHint": "Repositori yang dapat dibaca token, termasuk yang publik.",
+    "accountTokenHint": "Perlu akses tulis komentar issue. Disimpan terenkripsi.",
+    "accountCheck": "Periksa token",
+    "accountSignsInAs": "Token ini masuk sebagai {login}.",
+    "accountConnectThis": "Hubungkan",
+    "accountCheckFailed": "Tidak dapat memeriksa token.",
+    "accountConnected": "Akun {provider} terhubung"
   },
   "importExport": {
     "jiraPreview": {
       "title": "Impor dari Jira",
-      "description": "Pindahkan proyek Jira Cloud atau Data Center beserta riwayatnya. Tersedia di Cloud dan Pro self-hosted.",
+      "description": "Pindahkan proyek Jira Cloud atau Data Center beserta riwayatnya. Tersedia di It's a Plan Pro.",
       "items": {
         "hierarchy": "Jenis issue, subtugas, dan tautan antar-issue",
         "initiatives": "Epic sebagai inisiatif, jika Anda memilihnya",
@@ -540,7 +647,7 @@
     },
     "asanaPreview": {
       "title": "Impor dari Asana",
-      "description": "Pindahkan proyek Asana beserta riwayatnya. Tersedia di Cloud dan Pro self-hosted.",
+      "description": "Pindahkan proyek Asana beserta riwayatnya. Tersedia di It's a Plan Pro.",
       "items": {
         "hierarchy": "Subtugas, milestone, persetujuan, dan dependensi",
         "sections": "Bagian sebagai label atau inisiatif, jika Anda memilihnya",

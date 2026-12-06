@@ -17,8 +17,7 @@
       "cron": "Secondo una pianificazione",
       "status": "Quando un'issue entra in uno stato"
     },
-    "moreTypes": "Più trigger in Cloud e Pro",
-    "moreTypesHint": "Nuove issue, assegnazioni, etichette e commenti",
+    "moreTypes": "Disponibile in It's a Plan Pro",
     "taskOptional": "Task (facoltativo)",
     "issueTaskPlaceholder": "Scrivi i criteri di accettazione nella descrizione dell'issue.",
     "issueTaskHint": "L'agente riceve l'issue e ciò che le è successo. Aggiungi cosa farne.",
@@ -51,8 +50,8 @@
     "runsSuffix": "{description} UTC",
     "statusActive": "Attivo",
     "statusPaused": "In pausa",
-    "unavailable": "Richiede Cloud o Pro",
-    "unavailableHint": "Creato con Cloud o Pro. Resta com'è, ma non viene eseguito qui.",
+    "unavailable": "Richiede It's a Plan Pro",
+    "unavailableHint": "Creato con It's a Plan Pro. Resta com'è, ma non viene eseguito qui.",
     "viewTask": "Vedi task",
     "noRunsShort": "Nessuna esecuzione",
     "pause": "Metti in pausa la pianificazione",
@@ -87,7 +86,27 @@
     "createAgent": "Crea un agente",
     "empty": "Nessuna pianificazione",
     "emptyHint": "Scegli un agente, un task e con quale frequenza viene eseguito.",
-    "deleteMessage": "La pianificazione <v>{name}</v> e il suo storico esecuzioni verranno rimossi. Non è possibile annullare."
+    "deleteMessage": "La pianificazione <v>{name}</v> e il suo storico esecuzioni verranno rimossi. Non è possibile annullare.",
+    "events": {
+      "issue": {
+        "created": "Viene creata un'issue",
+        "assigned": "Viene assegnata un'issue",
+        "label_added": "Viene aggiunta un'etichetta"
+      },
+      "comment": {
+        "created": "Viene aggiunto un commento"
+      },
+      "request": {
+        "received": "Arriva una richiesta",
+        "accepted": "Una richiesta viene accettata",
+        "merged": "Una richiesta viene unita",
+        "declined": "Una richiesta viene rifiutata"
+      }
+    },
+    "groups": {
+      "issue": "Issue",
+      "request": "Richiesta"
+    }
   },
   "agents": {
     "empty": "Nessun agente",
@@ -143,6 +162,12 @@
     "timeEstimateHint": "Inserito come ore e minuti, ad esempio 1h 30m.",
     "timeLogging": "Tracciamento del tempo",
     "timeLoggingHint": "I membri registrano il tempo che passano su un'issue.",
+    "checklists": "Checklist",
+    "checklistsHint": "Quando un'issue può essere completata.",
+    "requireClosedChecklists": "Completa un'issue solo quando le sue checklist sono finite",
+    "requireClosedChecklistsHint": "Un'issue con una voce non spuntata non può passare a uno stato completato.",
+    "statusOn": "Attivo",
+    "statusOff": "Disattivo",
     "archive": "Archivio",
     "archiveHint": "Archivia le issue chiuse da tempo in modo che la bacheca resti chiara.",
     "completedIssues": "Issue completate",
@@ -272,7 +297,8 @@
       "datetime_range": "intervallo di data e ora",
       "select": "selezione",
       "multi_select": "multi-selezione",
-      "member": "membro"
+      "member": "membro",
+      "multi_member": "membri"
     },
     "global": "Globale (tutti i tipi)",
     "globalShort": "Globale",
@@ -329,6 +355,7 @@
       "thenSet": "Poi imposta"
     },
     "when": "Quando",
+    "whenAny": "Quando una tra",
     "alwaysAvailable": "Sempre disponibile",
     "noChanges": "Nessuna modifica",
     "edit": "Modifica azione",
@@ -339,15 +366,14 @@
     "deleteMessage": "Questa azione verrà rimossa da ogni issue. Non è possibile annullare.",
     "dialogNew": "Nuova azione",
     "dialogEdit": "Modifica azione",
-    "dialogHint": "Scegli un'icona, dai un nome all'azione e imposta su quali issue si applica e cosa modifica.",
     "namePlaceholder": "Nome dell'azione (es. Approva)",
     "availableWhen": "Disponibile quando",
-    "noConditions": "Nessuna condizione. Sempre disponibile.",
+    "addCondition": "Condizione",
     "thenSet": "Poi imposta",
+    "preview": "Su una issue:",
     "create": "Crea azione",
     "creating": "Creazione…",
     "save": "Salva azione",
-    "addField": "Aggiungi campo",
     "removeField": "Rimuovi campo",
     "icon": "Icona dell'azione",
     "searchIcons": "Cerca icone",
@@ -357,13 +383,13 @@
   "webhooks": {
     "new": "Nuovo webhook",
     "emptyTitle": "Nessun webhook",
-    "emptyHint": "Imposta un URL payload e scegli quali eventi inviare.",
+    "emptyHint": "Imposta un URL e scegli quali eventi inviare.",
     "columns": {
-      "endpoint": "Endpoint",
+      "endpoint": "URL",
       "events": "Eventi"
     },
     "active": "Attivo",
-    "disabled": "Disattivato",
+    "disabled": "Inattivo",
     "hideSecret": "Nascondi secret",
     "revealSecret": "Mostra secret",
     "copySecret": "Copia secret",
@@ -379,8 +405,8 @@
     "deleteMessage": "Le consegne a <v>{url}</v> si fermeranno. Non è possibile annullare.",
     "dialogNew": "Nuovo webhook",
     "dialogEdit": "Modifica webhook",
-    "dialogHint": "Imposta l'URL payload e scegli quali eventi di progetto inviare.",
-    "payloadUrl": "URL payload",
+    "dialogHint": "Ogni evento scelto viene inviato all’URL come richiesta POST firmata.",
+    "payloadUrl": "URL",
     "events": "Eventi",
     "create": "Crea webhook",
     "creating": "Creazione…",
@@ -390,14 +416,74 @@
     "endOfHistory": "Fine dello storico",
     "queued": "In coda",
     "attempts": "·{count} tentativi",
-    "sent": "Inviato",
+    "sent": "Richiesta",
     "response": "Risposta",
     "responseWithStatus": "Risposta · HTTP {status}",
-    "noResponse": "(nessuna risposta)",
+    "noResponse": "Vuota",
     "statuses": {
       "success": "Successo",
       "failed": "Fallita",
       "pending": "In sospeso"
+    },
+    "signingSecret": "Segreto di firma",
+    "showExample": "Esempio di {event}",
+    "exampleSignature": "Ogni richiesta porta <c>X-Itsaplan-Signature: t=…,v1=…</c>. <c>t</c> è l’ora Unix in secondi. <c>v1</c> è l’HMAC-SHA256 in hex di <c>t</c>, un punto e il corpo grezzo, con il segreto di firma come chiave.",
+    "eventGroups": {
+      "issue": "Elementi di lavoro",
+      "comment": "Commenti",
+      "agent_run": "Esecuzioni agenti"
+    },
+    "eventTypes": {
+      "issue": {
+        "created": {
+          "label": "Creato",
+          "hint": "Viene creato un elemento di lavoro."
+        },
+        "updated": {
+          "label": "Aggiornato",
+          "hint": "Cambia un campo qualsiasi dell’elemento. Contano anche l’archiviazione e il ripristino."
+        },
+        "deleted": {
+          "label": "Eliminato",
+          "hint": "Viene eliminato un elemento. Il corpo contiene l’elemento com’era l’ultima volta."
+        },
+        "assigned": {
+          "label": "Assegnato",
+          "hint": "Cambia l’assegnatario. Viene inviato anche issue.updated."
+        },
+        "state_changed": {
+          "label": "Stato cambiato",
+          "hint": "L’elemento passa a un’altra colonna. Viene inviato anche issue.updated."
+        },
+        "label_changed": {
+          "label": "Etichette cambiate",
+          "hint": "Vengono aggiunte o rimosse etichette. labelChange le elenca."
+        },
+        "link_changed": {
+          "label": "Collegamenti cambiati",
+          "hint": "Viene aggiunto o rimosso un collegamento tra due elementi. Inviato una volta per ogni elemento. issue.updated non viene inviato."
+        }
+      },
+      "comment": {
+        "created": {
+          "label": "Creato",
+          "hint": "Viene pubblicato un commento."
+        },
+        "updated": {
+          "label": "Aggiornato",
+          "hint": "Cambia il testo di un commento."
+        },
+        "deleted": {
+          "label": "Eliminato",
+          "hint": "Viene eliminato un commento."
+        }
+      },
+      "agent_run": {
+        "finished": {
+          "label": "Terminata",
+          "hint": "Termina un’esecuzione di un agente: success, failed o canceled. Ciò che l’agente ha restituito non è incluso."
+        }
+      }
     }
   },
   "git": {
@@ -419,26 +505,25 @@
     "gitlabCliHint": "Richiede il <link>GitLab CLI</link>. Esegui questo comando dalla directory del repository.",
     "commandCopied": "Comando copiato. Sostituisci owner/repo, poi eseguilo.",
     "nativeConnections": "Connessioni provider",
-    "nativeConnectionsRecommended": "Connessioni provider · Consigliato",
+    "nativeDescription": "Account sui servizi di repository. I progetti scelgono da qui i loro repository.",
+    "nativeEmpty": "Nessun servizio collegato. I progetti si sincronizzano con i repository tramite gli account collegati qui.",
     "nativeConnectionsHint": "Autorizza un provider Git, scegli i repository e lascia che Plan configuri i loro webhook.",
-    "nativeConnectProvider": "Collega {provider}",
     "nativeAskTeamManager": "Chiedi a un proprietario o manager della squadra di collegare un account provider.",
-    "nativeConnectTitle": "Collega {provider}",
+    "nativeConnectHostTitle": "Collega un servizio di repository",
+    "nativeConnectHostHint": "I progetti sceglieranno i repository da questo account.",
     "nativeTokenHint": {
-      "github": "Usa un token fine-grained con accesso in lettura a Metadata e in scrittura a Webhooks, Pull requests e Issues per i repository che vuoi collegare.",
-      "gitlab": "Usa un personal access token con accesso API. Vengono elencati solo i progetti in cui sei Maintainer o Owner.",
-      "gitea": "Usa un access token che può amministrare gli hook e modificare le issue nei repository che vuoi collegare.",
-      "forgejo": "Usa un access token che può amministrare gli hook e modificare le issue nei repository che vuoi collegare.",
-      "bitbucket": "Usa un access token di Bitbucket Cloud che può leggere il tuo utente, i workspace e i repository, amministrare i webhook dei repository e commentare i pull request."
+      "github": "Un token fine-grained con Metadata in lettura, e Webhooks, Pull requests e Issues in scrittura.",
+      "gitlab": "Un personal access token con accesso alle API. Sono elencati i progetti in cui sei Maintainer o Owner.",
+      "gitea": "Un token che può amministrare gli hook e scrivere issue nei repository.",
+      "forgejo": "Un token che può amministrare gli hook e scrivere issue nei repository.",
+      "bitbucket": "Un access token che legge il tuo utente, i workspace e i repository, amministra i webhook e commenta le pull request."
     },
-    "nativeBaseUrl": "URL del provider",
     "nativeAccessToken": "Access token",
-    "nativeTokenStored": "Il token è cifrato a riposo e non viene mai restituito dall'API.",
+    "nativeTokenStored": "Conservato cifrato.",
     "nativeCancel": "Annulla",
     "nativeConnect": "Collega",
     "nativeConnecting": "Connessione…",
     "nativeConnected": "{provider} collegato",
-    "nativeConnectFailed": "Non è stato possibile collegare il provider.",
     "nativeChooseRepositories": "Scegli i repository",
     "nativeChooseRepositoriesHint": "Repository disponibili a {account} con permesso di gestire i webhook.",
     "nativeSearchRepositories": "Cerca repository…",
@@ -454,12 +539,13 @@
     "nativeRepositoryLimit": "Collega fino a 50 repository alla volta.",
     "nativeWebhookActive": "Webhook attivo",
     "nativeWebhookError": "Richiede attenzione",
-    "nativeDisconnectProvider": "Scollega provider",
+    "nativeDisconnectProvider": "Disconnetti {provider}",
+    "nativeDisconnect": "Disconnetti",
+    "nativeDisconnectTitle": "Disconnettere {provider}?",
+    "nativeDisconnectWarning": "I progetti smettono di sincronizzare issue e pull request con i suoi repository. Plan rimuove i webhook che vi ha creato.",
     "nativeDisconnectRepository": "Scollega repository",
-    "nativeDisconnectConfirm": "Scollego {provider} e rimuovo ogni webhook gestito da Plan?",
     "nativeDisconnected": "{provider} scollegato",
     "nativeRepositoryDisconnected": "Repository scollegato",
-    "nativeDisconnectFailed": "Non è stato possibile scollegare l'integrazione.",
     "gitlabCommandCopied": "Comando copiato. Esegui dalla directory del repository.",
     "copied": "{label} copiato",
     "repositories": "Repository collegati",
@@ -503,7 +589,7 @@
     "issueColumnHint": "Anche le issue importate finiscono qui. Con la sincronizzazione bidirezionale, anche quelle riaperte.",
     "issueColumnNone": "Prima colonna",
     "issueComments": "Copia i commenti",
-    "issueCommentsHint": "I nuovi commenti del repository vengono copiati nell'issue della board. I commenti scritti nella board restano lì.",
+    "issueCommentsHint": "I nuovi commenti del repository vengono copiati nella issue della board.",
     "importIssues": "Importa issue aperte",
     "importIssuesHint": "Le issue già presenti nella board vengono saltate.",
     "importIssuesAction": "Importa",
@@ -522,12 +608,33 @@
     "changeType": "Cambia tipo…",
     "noType": "Nessun tipo.",
     "noRepositoryLabels": "Questo repository non ha etichette.",
-    "manualSetupHint": "Per un repository che nessun account provider può raggiungere. Così le issue non si sincronizzano."
+    "manualSetupHint": "Per un repository che nessun account provider può raggiungere. Così le issue non si sincronizzano.",
+    "issueCommentsPush": "Invia i commenti al repository",
+    "issueCommentsPushHint": "I commenti scritti qui vengono pubblicati nella issue del repository con l'account del loro autore.",
+    "issueCommentsPushAs": "I tuoi vengono inviati come {login}.",
+    "issueCommentsPushNotice": "Vengono inviati solo i commenti dei membri che hanno collegato il proprio account {provider} nel profilo. I tuoi restano qui.",
+    "accountConnectAction": "Collega account {provider}",
+    "accountConnectTitle": "Collega un account del repository",
+    "accountConnectHint": "Pubblica a tuo nome i commenti sulle issue sincronizzate.",
+    "accountHost": "Servizio",
+    "accountAddress": "Indirizzo",
+    "accountCreateToken": "Crea un token",
+    "accountNoRepositories": "Il token non ha accesso ad alcun repository.",
+    "syncedRepositoriesEmpty": "Nessun progetto si sincronizza ancora con i suoi repository.",
+    "allRepositories": "Tutti i repository",
+    "allRepositoriesTeamHint": "Repository in cui il token può gestire i webhook.",
+    "allRepositoriesAccountHint": "Repository che il token può leggere, compresi quelli pubblici.",
+    "accountTokenHint": "Serve l'accesso in scrittura ai commenti delle issue. Viene salvato cifrato.",
+    "accountCheck": "Verifica token",
+    "accountSignsInAs": "Il token accede come {login}.",
+    "accountConnectThis": "Collega",
+    "accountCheckFailed": "Impossibile verificare il token.",
+    "accountConnected": "Account {provider} collegato"
   },
   "importExport": {
     "jiraPreview": {
       "title": "Importa da Jira",
-      "description": "Sposta un progetto Jira Cloud o Data Center con la sua storia. Disponibile in Cloud e Pro self-hosted.",
+      "description": "Sposta un progetto Jira Cloud o Data Center con la sua storia. Disponibile in It's a Plan Pro.",
       "items": {
         "hierarchy": "Tipi di issue, sotto-task e link tra issue",
         "initiatives": "Epics come iniziative, se lo scegli",
@@ -540,7 +647,7 @@
     },
     "asanaPreview": {
       "title": "Importa da Asana",
-      "description": "Sposta un progetto Asana con la sua storia. Disponibile in Cloud e Pro self-hosted.",
+      "description": "Sposta un progetto Asana con la sua storia. Disponibile in It's a Plan Pro.",
       "items": {
         "hierarchy": "Sotto-task, milestone, approvazioni e dipendenze",
         "sections": "Sezioni come etichette o iniziative, se lo scegli",
