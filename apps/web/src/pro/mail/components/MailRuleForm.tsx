@@ -24,20 +24,21 @@ export default function MailRuleForm({
   onCancel: () => void;
 }) {
   const t = useTranslations('pro.mail');
-  const targets = sortFolders(folders).filter(({ role }) => role !== 'drafts' && role !== 'sent');
-  const own = targets.filter(({ role }) => !role);
+  // A rule can only file into folders of your own; Junk and Trash are actions.
+  const targets = sortFolders(folders).filter(({ role }) => !role);
+  const fallback = targets.length ? 'move' : 'trash';
   const [field, setField] = useState(rule?.field ?? 'sender');
   const [operator, setOperator] = useState(rule?.operator ?? 'contains');
   const [value, setValue] = useState(rule?.value ?? '');
-  const [action, setAction] = useState(rule?.action ?? 'move');
-  const [folder, setFolder] = useState(rule?.folder ?? (own[0] ?? targets[0])?.id ?? '');
+  const [action, setAction] = useState(rule?.action ?? fallback);
+  const [folder, setFolder] = useState(rule?.folder ?? targets[0]?.id ?? '');
   const [forwardTo, setForwardTo] = useState(rule?.forwardTo ?? '');
   const [keepCopy, setKeepCopy] = useState(rule?.keepCopy ?? true);
 
   const pickField = (next: MailRuleInput['field']) => {
     setField(next);
     // Forwarding happens before the body can be read.
-    if (next === 'body' && action === 'forward') setAction('move');
+    if (next === 'body' && action === 'forward') setAction(fallback);
   };
 
   return (

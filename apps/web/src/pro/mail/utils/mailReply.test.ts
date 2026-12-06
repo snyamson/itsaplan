@@ -79,4 +79,14 @@ describe('replying', () => {
     assert.ok(draft.quoted.length < 120_000);
     assert.ok(draft.quoted.includes('yyy'));
   });
+
+  it('leaves out the sender styles, which could hide what you write', () => {
+    const draft = replyDraft(
+      { ...message, html: '<style>div{display:none}</style><p>Hello</p>' },
+      'reply',
+      'me@mail.test',
+    );
+    assert.ok(!draft.quoted.includes('<style'));
+    assert.ok(draft.quoted.includes('<p>Hello</p>'));
+  });
 });

@@ -91,7 +91,10 @@ export default function MailScreen({
               <MailComposer
                 key={writing.number}
                 seed={writing.seed}
-                onClose={() => setWriting(null)}
+                // A send that finishes late must not close the next draft.
+                onClose={() =>
+                  setWriting((current) => (current?.number === writing.number ? null : current))
+                }
               />
             ) : open ? (
               <MailThread

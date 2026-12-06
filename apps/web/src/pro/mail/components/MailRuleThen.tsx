@@ -2,7 +2,6 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import type { MailFolder } from '../services/mail.service';
 import type { MailRuleInput } from '../services/mailRules.service';
-import { folderKey } from '../utils/mailFolders';
 import MailSelect from './MailSelect';
 
 // What a rule does with a message, and only the fields that choice needs.
@@ -38,7 +37,7 @@ export default function MailRuleThen({
         value={action}
         onChange={onAction}
         options={[
-          ['move', t('actionMove')],
+          ...(folders.length ? [['move', t('actionMove')] as const] : []),
           ...(field === 'body' ? [] : [['forward', t('actionForward')] as const]),
           ['spam', t('actionJunk')],
           ['trash', t('actionTrash')],
@@ -49,10 +48,7 @@ export default function MailRuleThen({
           name="folder"
           value={folder}
           onChange={onFolder}
-          options={folders.map((target) => {
-            const key = folderKey(target.role);
-            return [target.id, key ? t(key) : target.name] as const;
-          })}
+          options={folders.map((target) => [target.id, target.name] as const)}
         />
       )}
       {action === 'forward' && (

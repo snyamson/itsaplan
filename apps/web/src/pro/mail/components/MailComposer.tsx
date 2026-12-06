@@ -25,6 +25,9 @@ export default function MailComposer({
     onClose,
   );
   const busy = send.isPending || discard.isPending;
+  // Sending while a file is still going or coming would send the wrong set.
+  const filing = attach.isPending || detach.isPending;
+  const original = seed.quoted || (fields.text === seed.text ? seed.kept : '');
   const addressed = !!(fields.to + fields.cc + fields.bcc).trim();
 
   return (
@@ -53,16 +56,16 @@ export default function MailComposer({
         value={fields.text}
         onChange={(event) => set({ text: event.target.value })}
       />
-      {seed.quoted && (
+      {original && (
         <MailFrame
           title={t('message')}
           className="h-40 shrink-0"
-          document={mailDocument(seed.quoted, { showRemote: false, inline: {} })}
+          document={mailDocument(original, { showRemote: false, inline: {} })}
         />
       )}
       <MailComposerFiles
         files={files}
-        busy={busy || attach.isPending}
+        busy={busy || filing}
         onAttach={(added) => attach.mutate(added)}
         onDetach={(id) => detach.mutate(id)}
       />
@@ -72,14 +75,11 @@ export default function MailComposer({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          disabled={busy || attach.isPending || !addressed}
-          onClick={() => send.mutate(undefined)}
-        >
+        <Button disabled={busy || filing || !addressed} onClick={() => send.mutate(undefined)}>
           {t('send')}
         </Button>
         <MailSchedule
-          disabled={busy || attach.isPending || !addressed}
+          disabled={busy || filing || !addressed}
           onSchedule={(at) => send.mutate(at)}
         />
         <Button

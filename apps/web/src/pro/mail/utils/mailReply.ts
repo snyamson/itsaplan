@@ -64,7 +64,11 @@ function recipients(source: ReplySource, kind: ReplyKind, own: string) {
 // A draft may take at most 1 MB, so a very large original is quoted as shortened text.
 function quote({ html, text }: ReplySource): string {
   if (html && html.length <= MAX_QUOTE) {
-    return sanitiseMail(html, { showRemote: true, inline: {} });
+    // The sender's styles would apply to what you write above their words.
+    return sanitiseMail(html, { showRemote: true, inline: {} }).replace(
+      /<style[\s\S]*?<\/style>/gi,
+      '',
+    );
   }
   const plain = escapeHtml((text ?? '').slice(0, MAX_QUOTE / 6));
   return `<pre style="white-space:pre-wrap">${plain}</pre>`;

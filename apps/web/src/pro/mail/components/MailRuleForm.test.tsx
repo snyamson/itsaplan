@@ -43,4 +43,31 @@ describe('MailRuleForm', () => {
     assert.ok(!options('action').includes('forward'));
     assert.equal(select('action').value, 'move');
   });
+
+  it('offers to move only into folders of your own, which are all a rule can use', async () => {
+    const { default: MailRuleForm } = await import('./MailRuleForm');
+    const folder = (id: string, role: string | null) => ({
+      id,
+      name: id,
+      role,
+      unread: 0,
+      total: 0,
+    });
+    const form = (folders: ReturnType<typeof folder>[]) =>
+      page.render(
+        <MailRuleForm
+          key={folders.length}
+          folders={folders}
+          priority={0}
+          saving={false}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />,
+      );
+    form([folder('i', 'inbox'), folder('a', 'archive'), folder('p', null)]);
+    assert.deepEqual(options('folder'), ['p']);
+    form([folder('i', 'inbox')]);
+    assert.ok(!options('action').includes('move'));
+    assert.equal(select('action').value, 'trash');
+  });
 });

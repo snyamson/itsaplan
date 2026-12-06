@@ -9,11 +9,14 @@ const originalFetch = globalThis.fetch;
 let calls: { method: string; path: string; body: Record<string, unknown> }[];
 let answerSend: (response: Response) => void;
 let closed: number;
+let failCreates: number;
+let answerDetach: (response: Response) => void;
 
 beforeEach(async () => {
   page = await mailTestDom();
   calls = [];
   closed = 0;
+  failCreates = 0;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const path = new URL(url).pathname;
     calls.push({
@@ -21,6 +24,13 @@ beforeEach(async () => {
       path,
       body: init?.body ? JSON.parse(String(init.body)) : {},
     });
+    if (path === '/mail/drafts' && failCreates > 0) {
+      failCreates -= 1;
+      return Response.json({ error: 'offline' }, { status: 502 });
+    }
+    if (path.includes('/attachments/') && init?.method === 'DELETE') {
+      return new Promise<Response>((resolve) => (answerDetach = resolve));
+    }
     if (path === '/mail/send') return new Promise<Response>((resolve) => (answerSend = resolve));
     return Response.json({ id: 'd1', attachments: [] });
   }) as typeof fetch;
@@ -106,5 +116,41 @@ describe('MailComposer', () => {
       ['/mail/drafts/d9'],
     );
     assert.equal(closed, 1);
+  });
+
+  it('still saves on leaving after a save failed during Send', async () => {
+    failCreates = 1;
+    await render();
+    page.click(page.button(words.send));
+    await until(() => page.text().includes('offline'));
+    page.render(null);
+    await until(() => calls.filter((call) => call.path === '/mail/drafts').length === 2);
+  });
+
+  it('says a send failed even after you have left the composer', async () => {
+    const { toast } = await import('sonner');
+    await render();
+    page.click(page.button(words.send));
+    await until(sent);
+    page.render(null);
+    answerSend(Response.json({ error: 'Recipient refused' }, { status: 409 }));
+    await until(() =>
+      toast.getHistory().some((entry) => 'title' in entry && entry.title === 'Recipient refused'),
+    );
+  });
+
+  it('cannot send while a file is still being removed', async () => {
+    await render({ draftId: 'd9', attachments: [{ id: 'f1', name: 'a.txt', type: 't', size: 1 }] });
+    page.click(document.querySelector<HTMLElement>('[aria-label="Remove a.txt"]')!);
+    await until(() => calls.some((call) => call.method === 'DELETE'));
+    assert.equal(page.button(words.send).disabled, true);
+    answerDetach(new Response(null, { status: 204 }));
+  });
+
+  it('sends a draft written elsewhere as it was, unless you change the text', async () => {
+    await render({ draftId: 'd9', subject: 'S', text: 'Bold', kept: '<p><b>Bold</b></p>' });
+    page.click(page.button(words.send));
+    await until(sent);
+    assert.equal(calls.find((call) => call.method === 'PATCH')!.body.html, '<p><b>Bold</b></p>');
   });
 });

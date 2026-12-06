@@ -13,8 +13,19 @@ export default function MailPage() {
   const ready = !!status.data?.configured && !!status.data.linked && status.data.reachable;
   const folders = useMailFolders(ready);
 
-  if (ready && folders.data) {
-    return <MailScreen address={folders.data.address} folders={folders.data.folders} />;
+  // Once the mailbox has shown, an outage is said above it: taking it away would also take
+  // whatever is being written.
+  if (folders.data && status.data?.linked) {
+    return (
+      <>
+        {!ready && (
+          <p role="status" className="border-b px-3 py-2 text-sm text-destructive">
+            {t('unavailable')}
+          </p>
+        )}
+        <MailScreen address={folders.data.address} folders={folders.data.folders} />
+      </>
+    );
   }
   return (
     <MailNotice

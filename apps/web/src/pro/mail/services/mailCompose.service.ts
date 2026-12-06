@@ -21,6 +21,8 @@ export interface MailDraftSeed {
   subject: string;
   text: string;
   quoted: string;
+  // The formatting of a draft written elsewhere, sent as it is while the text is unchanged.
+  kept?: string;
   inReplyTo?: string;
   references?: string[];
   threadId?: string;
@@ -44,7 +46,7 @@ export function mailDraftStore(
     bcc,
     subject,
     text,
-    html: composeHtml(text, seed.quoted),
+    html: seed.kept && text === seed.text ? seed.kept : composeHtml(text, seed.quoted),
   });
   return {
     create: async (fields) => {
@@ -72,6 +74,7 @@ export async function openMailDraft(id: string): Promise<MailDraftSeed> {
     attachments: MailDraftFile[];
   }>(draftPath(id));
   const { to, cc, bcc, subject, text, html, attachments } = draft;
+  const { quoted } = splitDraft(html);
   return {
     draftId: id,
     to,
@@ -79,7 +82,8 @@ export async function openMailDraft(id: string): Promise<MailDraftSeed> {
     bcc,
     subject,
     text,
-    quoted: splitDraft(html).quoted,
+    quoted,
+    ...(!quoted && html && html !== composeHtml(text, '') ? { kept: html } : {}),
     attachments,
   };
 }

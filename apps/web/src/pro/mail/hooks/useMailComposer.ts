@@ -44,9 +44,16 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
   const save = async () => {
     dirty.current = false;
     setSaved('saving');
-    const id = await saver.save(latest.current);
-    setSaved('saved');
-    return id;
+    try {
+      const id = await saver.save(latest.current);
+      setSaved('saved');
+      return id;
+    } catch (error) {
+      // Still unsaved, so leaving tries again.
+      dirty.current = true;
+      setSaved(null);
+      throw error;
+    }
   };
 
   const flush = useRef(async () => {});
@@ -55,11 +62,15 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
     try {
       await save();
     } catch {
-      dirty.current = true;
-      setSaved(null);
       toast.error(t('error'));
     }
   };
+
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => void (mounted.current = false);
+  }, []);
 
   useEffect(() => {
     if (!dirty.current) return;
@@ -96,6 +107,12 @@ export function useMailComposer(seed: MailDraftSeed, onClose: () => void) {
     onSuccess: () => {
       void refresh();
       onClose();
+    },
+    // With the composer gone there is nowhere on the page to say it.
+    onError: (error) => {
+      if (mounted.current) return;
+      toast.error(error.message);
+      void flush.current();
     },
   });
 
