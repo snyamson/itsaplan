@@ -1,0 +1,239 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { asc, eq } from 'drizzle-orm';
+import { db, agentRun } from '@repo/db';
+import { workflow } from '@repo/db/schema/pro';
+import { markRunFailed, markRunSuccess } from '#modules/agents/core/run-queue';
+import { app, authedApi, createProject } from '#tests/helpers/app';
+import { signUpTestUser } from '#tests/helpers/auth';
+import { resetDb } from '#tests/helpers/db';
+import { createAgent } from '#tests/helpers/agents';
+import { advance } from '../../workflows/engine';
+import { installWorkflows } from '../../workflows/install';
+import { tickWorkflows } from '../../workflows/triggers';
+
+let uninstall: () => void;
+
+async function setup() {
+  const owner = await signUpTestUser({ name: 'Owner' });
+  const asOwner = authedApi(owner.cookie);
+  await createProject(asOwner, { key: 'MKT', name: 'Marketing' });
+  const columns = (await asOwner.projects({ projectKey: 'MKT' }).get()).data!.columns;
+  const agent = async (username: string) =>
+    (await createAgent(asOwner, 'MKT', { name: username, username, kind: 'external' })).data!.agent;
+  const writer = await agent('writer');
+  const checker = await agent('checker');
+  const project = asOwner.projects({ projectKey: 'MKT' });
+  const draftAndReview = [
+    { agentId: writer.id, task: 'Write the draft' },
+    { agentId: checker.id, task: 'Review the draft', backTo: 0 },
+  ];
+  const create = (input: Partial<Parameters<typeof project.workflows.post>[0]> = {}) =>
+    project.workflows.post({
+      name: 'Draft',
+      steps: draftAndReview,
+      status: 'active',
+      trigger: 'manual',
+      ...input,
+    });
+  const run = async (workflowId: number) =>
+    (await project.workflows({ workflowId }).runs.post({})).data!.runId;
+  const read = async (runId: number) => (await project['workflow-runs']({ runId }).get()).data!;
+  const createIssue = () => project.issues.post({ title: 'A bug', columnId: columns[0]!.id });
+  return { asOwner, project, writer, checker, create, run, read, createIssue };
+}
+
+const queued = () => db.select().from(agentRun).orderBy(asc(agentRun.id));
+
+// Ends the newest queued agent run as its runner would.
+async function answer(output: string) {
+  const [run] = (await queued()).filter((one) => one.status === 'pending').slice(-1);
+  await markRunSuccess(run!.id, output, { inputTokens: 10, outputTokens: 5 });
+  return run!.id;
+}
+
+const call = (url: string, body = '') =>
+  app.handle(new Request(`http://localhost${new URL(url).pathname}`, { method: 'POST', body }));
+
+describe('workflows', () => {
+  beforeEach(async () => {
+    await resetDb();
+    uninstall = installWorkflows();
+  });
+
+  afterEach(() => uninstall());
+
+  it('hands each result to the next step', async () => {
+    const { writer, checker, create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+
+    await answer('Draft one');
+    await answer('Looks right.\nAPPROVE');
+
+    expect(await read(runId)).toMatchObject({
+      status: 'success',
+      tokens: 30,
+      steps: [
+        { stepIndex: 0, status: 'success', output: 'Draft one' },
+        { stepIndex: 1, status: 'success' },
+      ],
+    });
+    const [first, second] = await queued();
+    expect(first).toMatchObject({ agentId: writer.id, trigger: 'event' });
+    expect(second).toMatchObject({ agentId: checker.id });
+    expect(second!.prompt).toContain('Draft one');
+    expect(second!.prompt).toContain('APPROVE or SEND BACK');
+  });
+
+  it('sends the work back with the notes', async () => {
+    const { create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+
+    await answer('Draft one');
+    await answer('Add a title.\n**SEND BACK**');
+
+    const fix = (await queued()).at(-1)!;
+    expect(fix.prompt).toContain('Draft one');
+    expect(fix.prompt).toContain('Add a title.');
+    await answer('Draft two');
+    await answer('APPROVE');
+    expect(await read(runId)).toMatchObject({
+      status: 'success',
+      steps: [{}, { status: 'sent_back' }, { output: 'Draft two' }, { status: 'success' }],
+    });
+  });
+
+  it('gives up after the third send back', async () => {
+    const { create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+
+    for (let round = 0; round < 4; round++) {
+      await answer('Draft');
+      await answer('SEND BACK');
+    }
+
+    expect(await read(runId)).toMatchObject({
+      status: 'failed',
+      error: 'Sent back more than 3 times',
+    });
+    expect(await queued()).toHaveLength(8);
+  });
+
+  it('fails when the reviewer gives no verdict', async () => {
+    const { create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+
+    await answer('Draft');
+    await answer('I would not APPROVE this yet');
+
+    expect(await read(runId)).toMatchObject({
+      status: 'failed',
+      steps: [{}, { status: 'failed' }],
+    });
+  });
+
+  it('stops at a failed step and ignores a repeated end', async () => {
+    const { create, run, read } = await setup();
+    const workflowId = (await create()).data!.id;
+    const failing = await run(workflowId);
+    await markRunFailed((await queued())[0]!.id, 'No model');
+    expect(await read(failing)).toMatchObject({ status: 'failed', error: 'No model' });
+    expect(await queued()).toHaveLength(1);
+
+    const going = await run(workflowId);
+    await advance(await answer('Draft'));
+    await advance((await queued())[1]!.id);
+
+    expect((await read(going)).steps).toHaveLength(2);
+  });
+
+  it('cancels a run and its queued agent run', async () => {
+    const { project, create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+
+    const canceled = await project['workflow-runs']({ runId }).cancel.post();
+
+    expect(canceled.status).toBe(204);
+    expect(await read(runId)).toMatchObject({ status: 'canceled' });
+    expect(await queued()).toMatchObject([{ status: 'canceled' }]);
+    expect((await project['workflow-runs']({ runId }).cancel.post()).status).toBe(409);
+  });
+
+  it('fails a run whose agent run is gone', async () => {
+    const { create, run, read } = await setup();
+    const runId = await run((await create()).data!.id);
+    await db.delete(agentRun).where(eq(agentRun.id, (await queued())[0]!.id));
+
+    await tickWorkflows();
+
+    expect(await read(runId)).toMatchObject({ status: 'failed' });
+  });
+
+  it('starts on an issue event, up to its daily number', async () => {
+    const { create, createIssue } = await setup();
+    await create({ trigger: 'issue.created', options: { perDay: 1 } });
+
+    const issue = await createIssue();
+    await createIssue();
+
+    expect(await queued()).toMatchObject([{ issueId: issue.data!.id }]);
+    expect((await queued())[0]!.prompt).toContain('was created');
+  });
+
+  it('starts when its time is due, once', async () => {
+    const { create } = await setup();
+    const created = await create({ trigger: 'cron', cron: '0 6 * * *' });
+    expect(created.data!.nextRunAt).not.toBeNull();
+    await db
+      .update(workflow)
+      .set({ nextRunAt: new Date(Date.now() - 1000) })
+      .where(eq(workflow.id, created.data!.id));
+
+    await tickWorkflows();
+    await tickWorkflows();
+
+    expect(await queued()).toHaveLength(1);
+  });
+
+  it('starts from its webhook address with the body as data', async () => {
+    const { project, create } = await setup();
+    const created = await create({ trigger: 'webhook', options: { perDay: 2 } });
+    const url = created.data!.webhookUrl!;
+    expect((await project.workflows.get()).data![0]!.webhookUrl).toBeUndefined();
+
+    expect((await call(url, '{"order":7}')).status).toBe(202);
+    expect((await queued())[0]!.prompt).toContain('<data>\n{"order":7}\n</data>');
+    expect((await call(url, 'x'.repeat(16 * 1024 + 1))).status).toBe(413);
+    expect((await call(`${url}x`)).status).toBe(404);
+    expect((await call(url)).status).toBe(202);
+    expect((await call(url)).status).toBe(429);
+
+    const renewed = await project.workflows({ workflowId: created.data!.id }).webhook.post();
+    expect(renewed.data!.webhookUrl).not.toBe(url);
+    expect((await call(url)).status).toBe(404);
+  });
+
+  it('refuses steps and triggers it cannot run', async () => {
+    const { writer, create } = await setup();
+    const step = { agentId: writer.id, task: 'Do it' };
+
+    expect((await create({ steps: [{ ...step, backTo: 0 }] })).status).toBe(400);
+    expect((await create({ steps: [{ agentId: 999_999, task: 'Do it' }] })).status).toBe(400);
+    expect((await create({ trigger: 'nope' })).status).toBe(400);
+    expect((await create({ trigger: 'cron' })).status).toBe(400);
+    expect((await create({ trigger: 'webhook', options: { priorities: ['high'] } })).status).toBe(
+      400,
+    );
+  });
+
+  it('keeps people outside the project out', async () => {
+    const { create } = await setup();
+    const workflowId = (await create()).data!.id;
+    const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+
+    const project = other.projects({ projectKey: 'MKT' });
+    expect((await project.workflows.get()).status).toBeGreaterThanOrEqual(403);
+    expect((await project.workflows({ workflowId }).runs.post({})).status).toBeGreaterThanOrEqual(
+      403,
+    );
+  });
+});

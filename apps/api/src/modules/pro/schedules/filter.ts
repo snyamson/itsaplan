@@ -3,7 +3,7 @@ import { db, agentRun, issue, issueLabel } from '@repo/db';
 import type { ScheduleForExtension } from '#modules/agents/schedules/extension';
 import { DEFAULT_PER_DAY, EVENT_TYPES, type ScheduleFilter } from './options';
 
-async function matching(filter: ScheduleFilter, issueIds: number[]): Promise<number[]> {
+export async function matching(filter: ScheduleFilter, issueIds: number[]): Promise<number[]> {
   const { typeIds = [], labelIds = [], priorities = [] } = filter;
   if (typeIds.length + labelIds.length + priorities.length === 0) return issueIds;
   const rows = await db

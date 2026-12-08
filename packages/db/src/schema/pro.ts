@@ -17,7 +17,7 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { agentTool, project, projectDocument, team, workspace } from './app';
+import { agentRun, agentTool, issue, project, projectDocument, team, workspace } from './app';
 import { user } from './auth';
 
 // One write somebody made through the api, or one sign-in. The workspace is the one the
@@ -253,3 +253,82 @@ export const httpTool = pgTable('http_tool', {
   path: text('path').notNull(),
   params: jsonb('params').notNull(),
 });
+
+// Agents that work one after another, each on the result of the one before. `trigger` is
+// what starts it beside a member: 'manual' (nothing), 'cron', 'webhook' or an issue event.
+export const workflow = pgTable(
+  'workflow',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    // The steps in order: { agentId, task, backTo? }. A step with backTo reviews, and can
+    // send the work back to that earlier step.
+    steps: jsonb('steps').notNull(),
+    status: text('status').notNull().default('active'),
+    trigger: text('trigger').notNull().default('manual'),
+    // The issue filter of an event trigger and the runs per 24 hours of any automatic one.
+    options: jsonb('options').notNull().default({}),
+    cron: text('cron'),
+    nextRunAt: timestamp('next_run_at', { withTimezone: true }),
+    // SHA-256 of the token in the webhook's address.
+    webhookHash: text('webhook_hash').unique(),
+    // Whose right to give the agents tasks an automatic start runs on.
+    savedByUserId: text('saved_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('workflow_project_idx').on(t.projectId), index('workflow_due_idx').on(t.nextRunAt)],
+);
+
+export const workflowRun = pgTable(
+  'workflow_run',
+  {
+    id: serial('id').primaryKey(),
+    workflowId: integer('workflow_id')
+      .notNull()
+      .references(() => workflow.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('running'),
+    // 'manual', 'cron', 'webhook' or the issue event.
+    trigger: text('trigger').notNull(),
+    // The steps as they were at the start, so an edit leaves a run under way as it is.
+    steps: jsonb('steps').notNull(),
+    issueId: integer('issue_id').references(() => issue.id, { onDelete: 'set null' }),
+    // What the start handed to the first step: the issue event or the webhook's body.
+    input: text('input').notNull().default(''),
+    error: text('error'),
+    startedByUserId: text('started_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [index('workflow_run_workflow_idx').on(t.workflowId, t.createdAt)],
+);
+
+// One agent run of a workflow run. A step sent back to has one row per round.
+export const workflowRunStep = pgTable(
+  'workflow_run_step',
+  {
+    id: serial('id').primaryKey(),
+    runId: integer('run_id')
+      .notNull()
+      .references(() => workflowRun.id, { onDelete: 'cascade' }),
+    stepIndex: integer('step_index').notNull(),
+    agentId: integer('agent_id').notNull(),
+    // Null once the agent run is deleted with its agent or issue.
+    agentRunId: integer('agent_run_id').references(() => agentRun.id, { onDelete: 'set null' }),
+    // 'running', 'success', 'sent_back', 'failed' or 'canceled'.
+    status: text('status').notNull().default('running'),
+    got: text('got').notNull(),
+    output: text('output'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('workflow_run_step_run_idx').on(t.runId),
+    index('workflow_run_step_agent_run_idx').on(t.agentRunId),
+  ],
+);

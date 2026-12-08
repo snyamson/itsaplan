@@ -25,6 +25,57 @@ const SCHEDULE_TYPES: Partial<Record<string, string>> = {
   'comment.created': 'comment.created',
 };
 
+export const scheduleType = (event: ProjectEvent) => SCHEDULE_TYPES[event.type];
+
+export interface Happening {
+  issueId: number;
+  // What happened to the issue, as the end of a sentence about it.
+  text: string;
+  // The labels the event added, for a 'label added' one.
+  labelIds?: number[];
+}
+
+export async function happenings(type: string, event: ProjectEvent): Promise<Happening[]> {
+  const payloads = await event.load();
+  if (type === 'comment.created') {
+    return (
+      (payloads as CommentPayload[])
+        // Anyone may write on a synced repository issue, and each run is paid for.
+        .filter((comment) => comment.actorUserId)
+        .map((comment) => ({
+          issueId: comment.issueId,
+          text: `got a comment from ${comment.actorName ?? 'someone'}`,
+        }))
+    );
+  }
+  const rows = payloads as IssuePayload[];
+  if (type === 'issue.created')
+    return rows.map((row) => ({ issueId: row.id, text: 'was created' }));
+  if (type === 'issue.assigned') {
+    return rows
+      .filter((row) => row.assignee)
+      .map((row) => ({
+        issueId: row.id,
+        text: `was assigned to ${row.assignee!.name ?? 'someone'}`,
+      }));
+  }
+  return rows.map((row) => {
+    const added = row.labelChange?.added ?? [];
+    return {
+      issueId: row.id,
+      text: `got the label ${added.map((one) => `"${one.name}"`).join(', ')}`,
+      labelIds: added.map((one) => one.id),
+    };
+  });
+}
+
+// Whether a 'label added' start wants one of the labels: with none chosen, any of them.
+export function wantsLabels(options: ScheduleFilter, added?: number[]): boolean {
+  if (!added) return true;
+  const { labelIds = [] } = options;
+  return added.some((id) => labelIds.length === 0 || labelIds.includes(id));
+}
+
 function activeSchedules(projectId: number, type: string) {
   return db
     .select({ id: agentSchedule.id, options: agentSchedule.options })
@@ -39,46 +90,21 @@ function activeSchedules(projectId: number, type: string) {
 }
 
 export async function startEventSchedules(event: ProjectEvent): Promise<void> {
-  const type = SCHEDULE_TYPES[event.type];
+  const type = scheduleType(event);
   if (!type) return;
   const schedules = await activeSchedules(event.projectId, type);
   if (schedules.length === 0) return;
   const actor = actorId(event.actor);
-  const all = schedules.map((schedule) => schedule.id);
-  const queue = (ids: number[], issueId: number, happened: string) =>
-    queueScheduleRuns(
-      ids,
+
+  for (const { issueId, text, labelIds } of await happenings(type, event)) {
+    const wanted = schedules.filter((schedule) =>
+      wantsLabels(schedule.options as ScheduleFilter, labelIds),
+    );
+    await queueScheduleRuns(
+      wanted.map((schedule) => schedule.id),
       [issueId],
       actor,
-      (row) => `Work item ${row.identifier}: "${row.title}" ${happened}.`,
+      (row) => `Work item ${row.identifier}: "${row.title}" ${text}.`,
     );
-
-  for (const payload of await event.load()) {
-    if (type === 'comment.created') {
-      const comment = payload as CommentPayload;
-      // Anyone may write on a synced repository issue, and each run is paid for.
-      if (!comment.actorUserId) continue;
-      await queue(all, comment.issueId, `got a comment from ${comment.actorName ?? 'someone'}`);
-      continue;
-    }
-    const row = payload as IssuePayload;
-    if (type === 'issue.created') {
-      await queue(all, row.id, 'was created');
-    } else if (type === 'issue.assigned') {
-      if (row.assignee)
-        await queue(all, row.id, `was assigned to ${row.assignee.name ?? 'someone'}`);
-    } else {
-      const added = row.labelChange?.added ?? [];
-      const wanted = schedules.filter((schedule) => {
-        const { labelIds = [] } = schedule.options as ScheduleFilter;
-        return added.some((one) => labelIds.length === 0 || labelIds.includes(one.id));
-      });
-      const names = added.map((one) => `"${one.name}"`).join(', ');
-      await queue(
-        wanted.map((schedule) => schedule.id),
-        row.id,
-        `got the label ${names}`,
-      );
-    }
   }
 }

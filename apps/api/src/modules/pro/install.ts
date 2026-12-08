@@ -14,6 +14,7 @@ import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
 import { installHttpTools } from './http-tools/install';
 import { installSchedules } from './schedules/install';
+import { installWorkflows, startWorkflowTimer } from './workflows/install';
 import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from './email-domains';
 
 // The extension hooks of the Pro features, installed once before the api listens
@@ -24,6 +25,8 @@ export function installPro(): void {
   installBudgets();
   installHttpTools();
   installSchedules();
+  installWorkflows();
+  startWorkflowTimer();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();
