@@ -258,6 +258,21 @@
       "deleted": "삭제됨",
       "median": "중앙값",
       "p95": "95번째 백분위수"
+    },
+    "budgets": {
+      "project": "프로젝트 · {name}",
+      "projectScope": "프로젝트 하나",
+      "team": "팀 하나",
+      "covers": "적용 대상",
+      "period": "기간",
+      "limit": "한도(미국 달러)",
+      "upTo": "1인당 {limit} 중 최대 {spent}",
+      "near": "한도에 가까움",
+      "stopped": "소진됨: 새 실행이 시작되지 않습니다",
+      "overPeople": "{count, plural, other {#명이 소진했습니다}}",
+      "empty": "아직 예산이 없습니다. 에이전트가 한도 없이 지출합니다.",
+      "unpriced": "{count, plural, other {이번 달 모델 호출 #건은 가격이 없어 $0로 계산됩니다. 모델 가격에서 설정하세요.}}",
+      "noEmail": "이메일 제공업체가 설정되지 않아 경고는 여기에만 표시됩니다."
     }
   }
 }

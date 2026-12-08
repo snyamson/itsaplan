@@ -258,6 +258,21 @@
       "deleted": "Dihapus",
       "median": "Median",
       "p95": "Persentil ke-95"
+    },
+    "budgets": {
+      "project": "Proyek · {name}",
+      "projectScope": "Satu proyek",
+      "team": "Satu tim",
+      "covers": "Cakupan",
+      "period": "Periode",
+      "limit": "Batas dalam dolar AS",
+      "upTo": "hingga {spent} dari {limit} per orang",
+      "near": "Mendekati batas",
+      "stopped": "Habis: tidak ada eksekusi baru",
+      "overPeople": "{count, plural, other {# orang telah menghabiskannya}}",
+      "empty": "Belum ada anggaran. Agen membelanjakan tanpa batas.",
+      "unpriced": "{count, plural, other {# panggilan model bulan ini tidak punya harga dan dihitung $0. Tetapkan harganya di harga model.}}",
+      "noEmail": "Penyedia email belum disiapkan, jadi peringatan hanya tampil di sini."
     }
   }
 }

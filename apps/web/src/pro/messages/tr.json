@@ -258,6 +258,21 @@
       "deleted": "Silinmiş",
       "median": "Medyan",
       "p95": "95. yüzdelik"
+    },
+    "budgets": {
+      "project": "Proje · {name}",
+      "projectScope": "Tek proje",
+      "team": "Tek ekip",
+      "covers": "Kapsamı",
+      "period": "Dönem",
+      "limit": "ABD doları cinsinden sınır",
+      "upTo": "kişi başı {limit} içinden en çok {spent}",
+      "near": "Sınıra yakın",
+      "stopped": "Tükendi: yeni çalıştırma başlamaz",
+      "overPeople": "{count, plural, one {# kişi tüketti} other {# kişi tüketti}}",
+      "empty": "Henüz bütçe yok. Ajanlar sınırsız harcıyor.",
+      "unpriced": "{count, plural, one {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatını model fiyatlarından girin.} other {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatlarını model fiyatlarından girin.}}",
+      "noEmail": "E-posta sağlayıcısı kurulmadığı için uyarılar yalnızca burada görünür."
     }
   }
 }

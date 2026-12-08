@@ -258,6 +258,21 @@
       "deleted": "Supprimé",
       "median": "Médiane",
       "p95": "95e centile"
+    },
+    "budgets": {
+      "project": "Projet · {name}",
+      "projectScope": "Un projet",
+      "team": "Une équipe",
+      "covers": "Ce qu’il couvre",
+      "period": "Période",
+      "limit": "Limite en dollars américains",
+      "upTo": "jusqu’à {spent} sur {limit} par personne",
+      "near": "Proche de la limite",
+      "stopped": "Épuisé : aucune nouvelle exécution",
+      "overPeople": "{count, plural, one {# personne l’a épuisé} other {# personnes l’ont épuisé}}",
+      "empty": "Aucun budget pour l’instant. Les agents dépensent sans limite.",
+      "unpriced": "{count, plural, one {# appel de modèle ce mois-ci n’a pas de prix et compte pour 0 $. Définissez son prix dans les prix des modèles.} other {# appels de modèle ce mois-ci n’ont pas de prix et comptent pour 0 $. Définissez leurs prix dans les prix des modèles.}}",
+      "noEmail": "Aucun service d’e-mail n’est configuré : les alertes ne s’affichent qu’ici."
     }
   }
 }

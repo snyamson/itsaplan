@@ -5,11 +5,13 @@ import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
 import WorkspaceScimSection from './scim/WorkspaceScimSection';
 import coreSections from '../ce/useWorkspaceSections';
 import WorkspaceAuditLogSection from './audit-log/WorkspaceAuditLogSection';
+import WorkspaceBudgetsSection from './budgets/WorkspaceBudgetsSection';
 import WorkspaceDashboardSection from './dashboard/WorkspaceDashboardSection';
 import WorkspaceEmailDomainsSection from './email-domains/WorkspaceEmailDomainsSection';
 
 // The sections of ../ce, with the page of each Pro feature in place of its preview.
 const PRO_PAGES: Record<string, WorkspaceSection['Component']> = {
+  'agent-budgets': WorkspaceBudgetsSection,
   'audit-log': WorkspaceAuditLogSection,
   dashboard: WorkspaceDashboardSection,
   'email-domains': WorkspaceEmailDomainsSection,

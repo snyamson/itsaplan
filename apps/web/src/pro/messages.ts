@@ -5,6 +5,22 @@ import type { MessageTree } from '@/i18n/messages';
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
   pro: {
+    budgets: {
+      project: 'Project · {name}',
+      projectScope: 'One project',
+      team: 'One team',
+      covers: 'What it covers',
+      period: 'Period',
+      limit: 'Limit in US dollars',
+      upTo: 'up to {spent} of {limit} a person',
+      near: 'Close to the limit',
+      stopped: 'Spent: no new runs start',
+      overPeople: '{count, plural, one {# person has spent it} other {# people have spent it}}',
+      empty: 'No budgets yet. Agents spend without a limit.',
+      unpriced:
+        '{count, plural, one {# model call this month has no price and counts as $0. Set its price in the model prices.} other {# model calls this month have no price and count as $0. Set their prices in the model prices.}}',
+      noEmail: 'No email provider is set up, so warnings show here only.',
+    },
     agentAnalytics: {
       median: 'Median',
       p95: '95th percentile',

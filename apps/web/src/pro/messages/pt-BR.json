@@ -258,6 +258,21 @@
       "deleted": "Excluído",
       "median": "Mediana",
       "p95": "Percentil 95"
+    },
+    "budgets": {
+      "project": "Projeto · {name}",
+      "projectScope": "Um projeto",
+      "team": "Uma equipe",
+      "covers": "O que cobre",
+      "period": "Período",
+      "limit": "Limite em dólares americanos",
+      "upTo": "até {spent} de {limit} por pessoa",
+      "near": "Perto do limite",
+      "stopped": "Esgotado: nenhuma nova execução começa",
+      "overPeople": "{count, plural, one {# pessoa o esgotou} other {# pessoas o esgotaram}}",
+      "empty": "Ainda não há orçamentos. Os agentes gastam sem limite.",
+      "unpriced": "{count, plural, one {# chamada de modelo neste mês não tem preço e conta como US$ 0. Defina o preço nos preços de modelos.} other {# chamadas de modelo neste mês não têm preço e contam como US$ 0. Defina os preços nos preços de modelos.}}",
+      "noEmail": "Nenhum provedor de e-mail configurado, então os avisos aparecem só aqui."
     }
   }
 }

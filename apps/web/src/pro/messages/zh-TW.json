@@ -258,6 +258,21 @@
       "deleted": "已刪除",
       "median": "中位數",
       "p95": "第 95 百分位數"
+    },
+    "budgets": {
+      "project": "專案 · {name}",
+      "projectScope": "單一專案",
+      "team": "單一團隊",
+      "covers": "涵蓋範圍",
+      "period": "週期",
+      "limit": "上限（美元）",
+      "upTo": "每人最多 {spent}，上限 {limit}",
+      "near": "接近上限",
+      "stopped": "已用完：不會開始新的執行",
+      "overPeople": "{count, plural, other {# 人已用完}}",
+      "empty": "尚無預算。代理程式的支出沒有上限。",
+      "unpriced": "{count, plural, other {本月有 # 次模型呼叫沒有價格，以 $0 計算。請在模型價格中設定。}}",
+      "noEmail": "尚未設定郵件服務，提醒僅在此顯示。"
     }
   }
 }

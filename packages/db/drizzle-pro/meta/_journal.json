@@ -78,6 +78,13 @@
       "when": 1796718686767,
       "tag": "0010_remove_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796737690475,
+      "tag": "0011_agent_budgets",
+      "breakpoints": true
     }
   ]
 }

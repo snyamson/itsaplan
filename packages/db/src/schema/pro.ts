@@ -4,6 +4,8 @@
 import {
   bigserial,
   check,
+  date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -12,9 +14,10 @@ import {
   serial,
   text,
   timestamp,
+  unique,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { project, projectDocument, workspace } from './app';
+import { project, projectDocument, team, workspace } from './app';
 import { user } from './auth';
 
 // One write somebody made through the api, or one sign-in. The workspace is the one the
@@ -187,4 +190,52 @@ export const userVaultHistory = pgTable(
     savedAt: timestamp('saved_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('user_vault_history_user_idx').on(t.userId, t.version)],
+);
+
+// A limit on what the agents of a workspace spend on models in a calendar period (UTC):
+// all of it, one team, one project, or each person.
+export const agentBudget = pgTable(
+  'agent_budget',
+  {
+    id: serial('id').primaryKey(),
+    workspaceId: integer('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    // 'workspace', 'team', 'project' or 'person'.
+    scope: text('scope').notNull(),
+    teamId: integer('team_id').references(() => team.id, { onDelete: 'cascade' }),
+    projectId: integer('project_id').references(() => project.id, { onDelete: 'cascade' }),
+    // 'day', 'week' or 'month'.
+    period: text('period').notNull(),
+    limitUsd: doublePrecision('limit_usd').notNull(),
+    // The first day of the period the owner was last warned about.
+    warnedPeriod: date('warned_period'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('agent_budget_unique')
+      .on(t.workspaceId, t.scope, t.teamId, t.projectId, t.period)
+      .nullsNotDistinct(),
+  ],
+);
+
+// What the agents spent per day, kept apart from the traces it is totalled from, which are
+// deleted after the retention window. The team, project and person carry no foreign keys:
+// what was spent stays spent after they are deleted.
+export const agentSpendDay = pgTable(
+  'agent_spend_day',
+  {
+    workspaceId: integer('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    teamId: integer('team_id').notNull(),
+    projectId: integer('project_id').notNull(),
+    // Empty for the project's own work, such as a schedule's run.
+    userId: text('user_id').notNull(),
+    costUsd: doublePrecision('cost_usd').notNull(),
+    // Model calls with no known price, which cost_usd leaves out.
+    unpricedCalls: integer('unpriced_calls').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.day, t.teamId, t.projectId, t.userId] })],
 );
