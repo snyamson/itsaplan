@@ -105,6 +105,26 @@ describe('agent analytics breakdown', () => {
     expect(body.latency).toMatchObject([{ runs: 2, medianMs: 3000, p95Ms: 3900 }]);
   });
 
+  it('adds up what each workflow used', async () => {
+    const { asOwner, teamId, meta } = await setup();
+    const project = asOwner.projects({ projectKey: 'MKT' });
+    const flow = await project.workflows.post({
+      name: 'Draft',
+      steps: [{ agentId: meta.agentId, task: 'Write' }],
+      status: 'active',
+      trigger: 'manual',
+    });
+    const workflowId = flow.data!.id;
+    const started = await project.workflows({ workflowId }).runs.post({});
+    const detail = await project['workflow-runs']({ runId: started.data!.runId }).get();
+    const runId = detail.data!.steps[0]!.agentRunId;
+    await seedRun({ ...meta, runId, trigger: 'event' }, 1);
+
+    const res = await breakdown(asOwner, teamId).get({ query: { days: 30 } });
+
+    expect(res.data!.workflows).toMatchObject([{ workflowId, name: 'Draft', runs: 1 }]);
+  });
+
   it('reads a workspace for its manager and refuses an outsider', async () => {
     const { asOwner, teamId, meta } = await setup();
     await seedRun({ ...meta, runId: 999_999, trigger: 'delegation' }, 1);

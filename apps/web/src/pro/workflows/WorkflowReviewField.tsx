@@ -11,11 +11,12 @@ import {
 } from '@/components/ui/select';
 
 export default function WorkflowReviewField({
-  index,
+  targets,
   backTo,
   onChange,
 }: {
-  index: number;
+  // The earlier steps that are not reviews themselves.
+  targets: number[];
   backTo: number | undefined;
   onChange: (backTo: number | undefined) => void;
 }) {
@@ -25,7 +26,7 @@ export default function WorkflowReviewField({
       <label className="flex items-center gap-2 text-sm">
         <Checkbox
           checked={backTo !== undefined}
-          onCheckedChange={(on) => onChange(on === true ? index - 1 : undefined)}
+          onCheckedChange={(on) => onChange(on === true ? targets.at(-1) : undefined)}
         />
         {t('review')}
       </label>
@@ -35,7 +36,7 @@ export default function WorkflowReviewField({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {Array.from({ length: index }, (_, target) => (
+            {targets.map((target) => (
               <SelectItem key={target} value={String(target)}>
                 {t('step', { number: target + 1 })}
               </SelectItem>

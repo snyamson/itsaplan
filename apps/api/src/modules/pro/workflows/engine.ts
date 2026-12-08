@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
-import { db, agentRun, issue, type DbExecutor } from '@repo/db';
+import { db, agentRun, issue, project, type DbExecutor } from '@repo/db';
 import { workflow, workflowRun, workflowRunStep } from '@repo/db/schema/pro';
 import { agentWorksInProject, canTriggerAgent } from '#modules/agents/core/service';
 import { enqueueAgentRun } from '#modules/agents/core/run-queue';
@@ -55,6 +55,11 @@ async function finish(tx: DbExecutor, runId: number, status: string, error?: str
 async function blocked(tx: DbExecutor, flow: Workflow, run: Run, step: WorkflowStep) {
   const userId = run.startedByUserId ?? flow.savedByUserId;
   if (!userId) return 'Whoever last saved the workflow is gone. Save it again.';
+  const [home] = await tx
+    .select({ archivedAt: project.archivedAt })
+    .from(project)
+    .where(eq(project.id, flow.projectId));
+  if (home?.archivedAt) return 'The project is archived';
   try {
     await assertAgents([step], flow.projectId, userId);
   } catch (error) {
@@ -182,7 +187,9 @@ async function proceed(tx: DbExecutor, flow: Workflow, run: Run, done: RunStep):
   if (verdict.approved) {
     if (next === steps.length) return finish(tx, run.id, 'success');
     // The next step works on what was approved, not on the verdict.
-    const work = await resultOf(tx, run.id, index - 1);
+    let producer = index - 1;
+    while (steps[producer]!.backTo !== undefined) producer--;
+    const work = await resultOf(tx, run.id, producer);
     return queueStep(tx, flow, run, next, { work, notes: verdict.notes });
   }
 
@@ -244,7 +251,10 @@ export async function reconcile(): Promise<void> {
     .from(workflowRunStep)
     .innerJoin(agentRun, eq(agentRun.id, workflowRunStep.agentRunId))
     .where(and(eq(workflowRunStep.status, 'running'), ne(agentRun.status, 'pending')));
-  for (const { agentRunId } of missed) await advance(agentRunId);
+  for (const { agentRunId } of missed) {
+    // One that cannot move on must not hold back the rest.
+    await advance(agentRunId).catch((error) => console.error('[workflows] advance failed:', error));
+  }
 }
 
 export async function cancelRun(runId: number, userId: string): Promise<boolean> {

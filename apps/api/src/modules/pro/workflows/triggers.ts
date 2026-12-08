@@ -73,5 +73,9 @@ async function claimDue() {
 
 export async function tickWorkflows(): Promise<void> {
   await reconcile();
-  for (const flow of await claimDue()) await startRun(flow, { trigger: 'cron' });
+  for (const flow of await claimDue()) {
+    await startRun(flow, { trigger: 'cron' }).catch((error) =>
+      console.error('[workflows] cron start failed:', error),
+    );
+  }
 }

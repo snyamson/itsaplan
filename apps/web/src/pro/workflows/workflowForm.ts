@@ -12,6 +12,8 @@ export interface StepDraft {
   backTo?: number;
 }
 
+export const isReview = (step: StepDraft) => step.backTo !== undefined;
+
 export const isEventTrigger = (trigger: string) =>
   (EVENT_TYPES as readonly string[]).includes(trigger);
 
@@ -47,6 +49,7 @@ export function useWorkflowForm(initial: Workflow | undefined, agentId: number |
   const valid =
     name.length > 0 &&
     form.steps.every((step) => Number(step.agentId) > 0 && step.task.trim().length > 0) &&
+    form.steps.every((step) => step.backTo === undefined || !isReview(form.steps[step.backTo]!)) &&
     (form.trigger !== 'cron' || parsed.ok);
 
   function value(): WorkflowInput {

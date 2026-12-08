@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { SettingsScheduleField } from '@/features/settings/components/schedules/SettingsScheduleField';
 import WorkflowStepFields from './WorkflowStepFields';
 import WorkflowTriggerFields from './WorkflowTriggerFields';
-import { MAX_STEPS, useWorkflowForm, withoutStep } from './workflowForm';
+import { isReview, MAX_STEPS, useWorkflowForm, withoutStep } from './workflowForm';
 import type { Workflow, WorkflowInput } from './workflows.service';
 
 export default function WorkflowDialog({
@@ -54,6 +54,7 @@ export default function WorkflowDialog({
             key={step.key}
             index={index}
             step={step}
+            targets={form.steps.slice(0, index).flatMap((one, at) => (isReview(one) ? [] : [at]))}
             agents={agents}
             onChange={(next) =>
               set({ steps: form.steps.map((one) => (one.key === next.key ? next : one)) })

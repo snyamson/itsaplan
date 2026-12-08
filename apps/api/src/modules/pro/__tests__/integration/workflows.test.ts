@@ -52,7 +52,13 @@ async function answer(output: string) {
 }
 
 const call = (url: string, body = '') =>
-  app.handle(new Request(`http://localhost${new URL(url).pathname}`, { method: 'POST', body }));
+  app.handle(
+    new Request(`http://localhost${new URL(url).pathname}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    }),
+  );
 
 describe('workflows', () => {
   beforeEach(async () => {
@@ -100,6 +106,26 @@ describe('workflows', () => {
       status: 'success',
       steps: [{}, { status: 'sent_back' }, { output: 'Draft two' }, { status: 'success' }],
     });
+  });
+
+  it('hands the work, not a verdict, past a second reviewer', async () => {
+    const { writer, checker, create, run } = await setup();
+    const steps = [
+      { agentId: writer.id, task: 'Write' },
+      { agentId: checker.id, task: 'Check the facts', backTo: 0 },
+      { agentId: checker.id, task: 'Check the tone', backTo: 0 },
+      { agentId: writer.id, task: 'Publish' },
+    ];
+    await run((await create({ steps })).data!.id);
+
+    await answer('The article');
+    await answer('Facts hold.\nAPPROVE');
+    await answer('Tone holds.\nAPPROVE');
+
+    expect((await queued()).at(-1)!.prompt).toContain('Result of the step before:\nThe article');
+    expect(
+      (await create({ steps: [steps[0]!, steps[1]!, { ...steps[2]!, backTo: 1 }] })).status,
+    ).toBe(400);
   });
 
   it('gives up after the third send back', async () => {
@@ -201,7 +227,7 @@ describe('workflows', () => {
     expect((await project.workflows.get()).data![0]!.webhookUrl).toBeUndefined();
 
     expect((await call(url, '{"order":7}')).status).toBe(202);
-    expect((await queued())[0]!.prompt).toContain('<data>\n{"order":7}\n</data>');
+    expect((await queued())[0]!.prompt).toMatch(/<(data-[0-9a-f]{16})>\n\{"order":7\}\n<\/\1>/);
     expect((await call(url, 'x'.repeat(16 * 1024 + 1))).status).toBe(413);
     expect((await call(`${url}x`)).status).toBe(404);
     expect((await call(url)).status).toBe(202);

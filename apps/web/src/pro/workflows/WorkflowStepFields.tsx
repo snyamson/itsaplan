@@ -18,12 +18,14 @@ import type { StepDraft } from './workflowForm';
 export default function WorkflowStepFields({
   index,
   step,
+  targets,
   agents,
   onChange,
   onRemove,
 }: {
   index: number;
   step: StepDraft;
+  targets: number[];
   agents: ProjectAgent[];
   onChange: (step: StepDraft) => void;
   onRemove?: () => void;
@@ -72,7 +74,7 @@ export default function WorkflowStepFields({
       />
       {index > 0 && (
         <WorkflowReviewField
-          index={index}
+          targets={targets}
           backTo={step.backTo}
           onChange={(backTo) => onChange({ ...step, backTo })}
         />

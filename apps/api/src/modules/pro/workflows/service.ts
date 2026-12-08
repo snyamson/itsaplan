@@ -86,8 +86,8 @@ async function stored(input: WorkflowInput, scope: Scope) {
   if (!TRIGGERS.includes(input.trigger)) throw new HttpError(400, 'Unknown trigger');
   const steps = input.steps.map(({ agentId, task, backTo }, index) => {
     if (!task.trim()) throw new HttpError(400, 'Every step needs a task');
-    if (backTo !== undefined && backTo >= index) {
-      throw new HttpError(400, 'A step sends work back to an earlier step');
+    if (backTo !== undefined && (backTo >= index || input.steps[backTo]!.backTo !== undefined)) {
+      throw new HttpError(400, 'A step sends work back to an earlier step that is not a review');
     }
     return { agentId, task: task.trim(), ...(backTo === undefined ? {} : { backTo }) };
   });
