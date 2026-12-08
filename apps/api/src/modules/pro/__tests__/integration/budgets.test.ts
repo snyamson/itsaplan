@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { SpanType } from '@mastra/core/observability';
-import { db, modelPrice } from '@repo/db';
+import { db } from '@repo/db';
 import { sql } from 'drizzle-orm';
 import { authedApi, createProject, ownWorkspaceId } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
@@ -178,19 +178,25 @@ describe('agent budgets', () => {
     expect((await budgets.get()).data!.spentThisMonth).toBeCloseTo(0.25, 6);
   });
 
-  it('prices the runs still traced again when a price is set', async () => {
-    const { meta, workspaceId, budgets } = await setup();
+  it('prices the runs still traced again when a price is set or changed', async () => {
+    const { meta, asOwner, workspaceId, budgets } = await setup();
+    const prices = asOwner.workspaces({ workspaceId })['model-prices'];
     await seedRun(meta, new Date(), 'house-model');
     expect((await budgets.get()).data).toMatchObject({ spentThisMonth: 0, unpricedCalls: 1 });
 
-    const price = { workspaceId, provider: 'openai', model: 'house-model', input: 2, output: 2 };
-    await db.insert(modelPrice).values(price);
+    const model = { provider: 'openai', model: 'house-model', output: 2 };
+    const price = await prices.put({ ...model, input: 2 });
     forgetSpendRefreshes();
     expect((await budgets.get()).data).toMatchObject({ spentThisMonth: 2, unpricedCalls: 0 });
 
-    await db.update(modelPrice).set({ input: 1 });
+    await prices.put({ ...model, input: 1 });
     forgetSpendRefreshes();
     expect((await budgets.get()).data!.spentThisMonth).toBe(1);
+
+    // With no price left to read the runs at, what they cost stays spent.
+    await prices({ priceId: price.data!.id }).delete();
+    forgetSpendRefreshes();
+    expect((await budgets.get()).data).toMatchObject({ spentThisMonth: 1, unpricedCalls: 1 });
   });
 
   it('keeps budgets to the managers of the workspace and to its own teams', async () => {

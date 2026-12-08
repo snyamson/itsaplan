@@ -36,7 +36,7 @@ export async function sendBudgetWarning(warning: BudgetWarning): Promise<boolean
   };
   const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
   const lines = [fill(words.spent), words.stops];
-  const url = trustedOrigins[0]!;
+  const url = `${trustedOrigins[0]}/workspaces/${warning.workspaceId}/agent-budgets`;
 
   const result = await sendEmail(config, {
     to: warning.to,

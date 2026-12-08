@@ -125,12 +125,15 @@ export async function sweepBudgets(send: Send): Promise<void> {
   const budgets = await db.select().from(agentBudget);
   for (const workspaceId of new Set(budgets.map((budget) => budget.workspaceId))) {
     try {
-      await refreshSpend(workspaceId);
-      for (const budget of budgets.filter((one) => one.workspaceId === workspaceId)) {
-        await warn(budget, send);
-      }
+      await refreshSpend(workspaceId, true);
     } catch (error) {
       console.error(`[budgets] sweep of workspace ${workspaceId} failed:`, error);
+      continue;
+    }
+    for (const budget of budgets.filter((one) => one.workspaceId === workspaceId)) {
+      await warn(budget, send).catch((error) =>
+        console.error(`[budgets] warning for budget ${budget.id} failed:`, error),
+      );
     }
   }
 }

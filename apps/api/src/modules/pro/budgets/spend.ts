@@ -42,7 +42,7 @@ async function refresh(workspaceId: number, days: number): Promise<void> {
     sql`, `,
   );
   // The person is who the work is for, as runRefusal is told. The trace says so itself, and
-  // one recorded before it did is read from the chat's member or the queued run.
+  // one recorded before it did is read from the chat's caller or the queued run.
   const rows = (await db.execute(sql`
     WITH runs AS (
       SELECT t.trace_id, t.team_id, t.project_id,
@@ -106,7 +106,8 @@ async function refresh(workspaceId: number, days: number): Promise<void> {
     else run.costUsd += cost;
   }
 
-  const values = [...runs.values()];
+  // In one order, so two refreshes at once do not deadlock on the rows they share.
+  const values = [...runs.values()].sort((a, b) => a.traceId.localeCompare(b.traceId));
   for (let at = 0; at < values.length; at += INSERT_BATCH) {
     await db
       .insert(agentSpendRun)
@@ -114,24 +115,32 @@ async function refresh(workspaceId: number, days: number): Promise<void> {
       .onConflictDoUpdate({
         target: agentSpendRun.traceId,
         set: {
-          costUsd: sql`excluded.cost_usd`,
+          // A call that has lost its price does not take back what was already spent.
+          costUsd: sql`CASE WHEN excluded.unpriced_calls > 0
+            THEN greatest(${agentSpendRun.costUsd}, excluded.cost_usd)
+            ELSE excluded.cost_usd END`,
           unpricedCalls: sql`excluded.unpriced_calls`,
         },
+        setWhere: sql`(${agentSpendRun.costUsd}, ${agentSpendRun.unpricedCalls})
+          IS DISTINCT FROM (excluded.cost_usd, excluded.unpriced_calls)`,
       });
   }
 }
 
 const refreshed = new Map<number, { at: number; fullAt: number; done: Promise<void> }>();
 
-// At most once a minute per workspace: it is asked before every run.
-export function refreshSpend(workspaceId: number): Promise<void> {
+// At most once a minute per workspace: it is asked before every run. Only the sweep reads
+// the longest period again, so that no request waits for it a second time.
+export function refreshSpend(workspaceId: number, sweeping = false): Promise<void> {
   const last = refreshed.get(workspaceId);
   const now = Date.now();
-  if (last && now - last.at < REFRESH_MS) return last.done;
-  const full = !last || now - last.fullAt >= FULL_REFRESH_MS;
+  const full = !last || (sweeping && now - last.fullAt >= FULL_REFRESH_MS);
+  if (last && !full && now - last.at < REFRESH_MS) return last.done;
   const done = refresh(workspaceId, full ? LONGEST_PERIOD_DAYS : 2);
   refreshed.set(workspaceId, { at: now, fullAt: full ? now : last.fullAt, done });
-  done.catch(() => refreshed.delete(workspaceId));
+  done.catch(() => {
+    if (refreshed.get(workspaceId)?.done === done) refreshed.delete(workspaceId);
+  });
   return done;
 }
 
