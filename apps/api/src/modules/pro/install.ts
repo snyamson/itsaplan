@@ -1,4 +1,9 @@
-import { setInstanceBrand, setRegistrationEmailPolicy, setWorkspaceScim } from '@repo/auth';
+import {
+  setInstanceBrand,
+  setPersonalWorkspaces,
+  setRegistrationEmailPolicy,
+  setWorkspaceScim,
+} from '@repo/auth';
 import { extendAuth } from '@repo/auth/extensions';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { setRequestTracker } from '#shared/request-tracker';
@@ -12,6 +17,7 @@ import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from '.
 // (src/index.ts). Tests run the core defaults and install the hooks they exercise.
 export function installPro(): void {
   setOwnedWorkspaceLimit(0);
+  setPersonalWorkspaces();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();
