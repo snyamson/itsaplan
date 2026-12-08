@@ -63,12 +63,18 @@ describe('HTTP tool request', () => {
     expect(new URL(odd.url).host).toBe('api.example.com');
   });
 
+  it('sends over https only', () => {
+    const shape = { method: 'GET' as const, path: '/me', params: [] };
+    expect(() => buildRequest({ url: 'http://api.example.com' }, shape, {})).toThrow('https');
+  });
+
   it('refuses a definition that cannot be sent', () => {
     const bad = [
       { method: 'GET' as const, path: '//evil.example/x', params: [] },
       { method: 'GET' as const, path: 'https://evil.example', params: [] },
       { method: 'GET' as const, path: '/a?b=1', params: [] },
       { method: 'GET' as const, path: '/a/..', params: [] },
+      { method: 'GET' as const, path: '/%2e%2e%2fadmin', params: [] },
       { method: 'GET' as const, path: '/a/{id}', params: [] },
       { method: 'GET' as const, path: '/a', params: [param('id', 'path')] },
       { method: 'GET' as const, path: '/a/{id}', params: [param('id', 'path', false)] },

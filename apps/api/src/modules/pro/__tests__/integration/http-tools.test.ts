@@ -92,6 +92,45 @@ describe('HTTP tools', () => {
     expect(unsendable.status).toBe(400);
   });
 
+  it("refuses another team's connection and hides another team's tool", async () => {
+    const { asOwner, teamId, credentialId } = await setup();
+    const id = (await httpTools(asOwner, teamId).post(definition(credentialId))).data!.id;
+    const asOther = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+    const otherTeam = (await createProject(asOther, { key: 'OPS', name: 'Operations' })).data!
+      .teamId;
+
+    const created = await httpTools(asOther, otherTeam).post(definition(credentialId));
+    expect(created.status).toBe(400);
+    const read = await httpTools(asOther, otherTeam)({ agentToolId: id }).get();
+    expect(read.status).toBe(404);
+    const written = await httpTools(
+      asOther,
+      otherTeam,
+    )({ agentToolId: id }).put(definition(credentialId));
+    expect(written.status).toBe(404);
+
+    const theirs = await credentials(asOther, otherTeam).post({
+      integrationKey: 'http_service',
+      credential: { url: 'https://other.example.com' },
+    });
+    const moved = await httpTools(
+      asOwner,
+      teamId,
+    )({ agentToolId: id }).put(definition(theirs.data!.id));
+    expect(moved.status).toBe(400);
+  });
+
+  it('refuses a credential of another integration', async () => {
+    const { asOwner, teamId } = await setup();
+    const other = await credentials(asOwner, teamId).post({
+      integrationKey: 'baserow',
+      credential: { token: 'token' },
+    });
+    expect(other.status).toBe(201);
+    const refused = await httpTools(asOwner, teamId).post(definition(other.data!.id));
+    expect(refused.status).toBe(400);
+  });
+
   it('is closed to people outside the team', async () => {
     const { teamId, credentialId } = await setup();
     const outsider = await signUpTestUser({ name: 'Outsider' });
@@ -124,7 +163,11 @@ describe('HTTP tools', () => {
 
       expect(answer).toEqual({ status: 201, body: 'you sent [redacted]' });
       expect(sent.mock.calls[0]![0]).toBe('https://blog.example.com/api/posts');
-      expect(sent.mock.calls[0]![1]).toMatchObject({ method: 'POST', body: '{"title":"Hello"}' });
+      expect(sent.mock.calls[0]![1]).toMatchObject({
+        method: 'POST',
+        body: '{"title":"Hello"}',
+        publicOnly: true,
+      });
     } finally {
       sent.mockRestore();
     }

@@ -34,6 +34,8 @@ async function send(
   try {
     response = await pinnedFetch(url, {
       ...init,
+      // A model chooses what is sent, so no host the operator trusts privately is reachable.
+      publicOnly: true,
       timeoutMs: TIMEOUT_MS,
       maxBytes: MAX_BYTES,
       truncateBody: true,

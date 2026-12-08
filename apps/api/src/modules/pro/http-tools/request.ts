@@ -29,10 +29,10 @@ const BLOCKED_HEADERS = new Set([
 
 // Refuses a definition that could not be sent, as it is saved.
 export function checkShape({ method, path, params }: HttpRequestShape): void {
-  if (!path.startsWith('/') || path.startsWith('//') || /[?#\\\s]/.test(path)) {
-    throw new HttpError(400, 'The path starts with one slash and holds no query or spaces');
+  if (!path.startsWith('/') || path.startsWith('//') || /[?#%\\\s]/.test(path)) {
+    throw new HttpError(400, 'The path starts with one slash and holds no query, % or spaces');
   }
-  const segments = path.split('/').map((segment) => segment.replace(/%2e/gi, '.'));
+  const segments = path.split('/');
   if (segments.some((segment) => segment === '.' || segment === '..')) {
     throw new HttpError(400, 'The path holds no . or .. segment');
   }
@@ -55,6 +55,7 @@ export function checkShape({ method, path, params }: HttpRequestShape): void {
 // connection: the address is refused unless it stays under the connection's own.
 function address(base: string, path: string): URL {
   const root = new URL(base);
+  if (root.protocol !== 'https:') throw new Error('The base URL of the connection uses https.');
   if (root.username || root.password || root.search || root.hash) {
     throw new Error('The base URL of the connection holds only an address and a path.');
   }
