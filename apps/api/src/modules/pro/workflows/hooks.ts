@@ -5,6 +5,7 @@ import { db, project } from '@repo/db';
 import { workflow } from '@repo/db/schema/pro';
 import { HttpError } from '#shared/lib';
 import { errors } from '#shared/responses';
+import { readLimited } from '../read-limited';
 import { startRun } from './engine';
 import { StartedRunResponse } from './model';
 import { tokenHash } from './service';
@@ -42,9 +43,8 @@ export const workflowHookRoutes = new Elysia({
   detail: { tags: ['Agent Schedules'] },
 }).post(
   '/hooks/workflows/:token',
-  async ({ params, body, set }) => {
-    const text = typeof body === 'string' ? body : '';
-    if (Buffer.byteLength(text) > BODY_LIMIT) throw new HttpError(413, 'The body is too large');
+  async ({ params, request, set }) => {
+    const text = Buffer.from(await readLimited(request, BODY_LIMIT)).toString('utf8');
     const flow = await hooked(params.token);
     if (!flow) throw new HttpError(404, 'Not found');
     const runId = await startRun(flow, { trigger: 'webhook', input: asData(text) });
@@ -53,7 +53,7 @@ export const workflowHookRoutes = new Elysia({
     return { runId };
   },
   {
-    parse: 'text',
+    parse: 'none',
     params: t.Object({ token: t.String({ maxLength: 100 }) }),
     response: { 202: StartedRunResponse, ...errors(404, 413, 429) },
     detail: { summary: 'Start a workflow from its webhook address' },

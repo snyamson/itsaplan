@@ -12,6 +12,7 @@ import { setScimEmailPolicy } from '#modules/scim/email-policy';
 import { signInAudit, trackAuditedRequest } from './audit';
 import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
+import { installForms, startFormSweep } from './forms/install';
 import { installHttpTools } from './http-tools/install';
 import { installSchedules } from './schedules/install';
 import { installWorkflows, startWorkflowTimer } from './workflows/install';
@@ -27,6 +28,8 @@ export function installPro(): void {
   installSchedules();
   installWorkflows();
   startWorkflowTimer();
+  installForms();
+  startFormSweep();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();

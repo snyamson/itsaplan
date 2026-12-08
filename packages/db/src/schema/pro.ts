@@ -3,6 +3,7 @@
 // core's as the build's own migrations, so the core's migration history stays upstream's.
 import {
   bigserial,
+  boolean,
   check,
   date,
   doublePrecision,
@@ -332,3 +333,97 @@ export const workflowRunStep = pgTable(
     index('workflow_run_step_agent_run_idx').on(t.agentRunId),
   ],
 );
+
+// A public request form of a project. The slug is the address people fill it in at.
+export const form = pgTable(
+  'form',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull().unique(),
+    name: text('name').notNull(),
+    intro: text('intro').notNull().default(''),
+    // The questions asked beside name, email, subject and message.
+    fields: jsonb('fields').notNull(),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('form_project_idx').on(t.projectId)],
+);
+
+// What someone without an account sent in. It stays when its form is deleted.
+export const formRequest = pgTable(
+  'form_request',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    formId: integer('form_id').references(() => form.id, { onDelete: 'set null' }),
+    // 'waiting', 'accepted', 'merged' or 'declined'. A snoozed one is waiting until a date.
+    status: text('status').notNull().default('waiting'),
+    snoozedUntil: timestamp('snoozed_until', { withTimezone: true }),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    subject: text('subject').notNull(),
+    message: text('message').notNull(),
+    answers: jsonb('answers').notNull(),
+    // The language of the sender's browser, for the emails they get.
+    locale: text('locale').notNull(),
+    // The private link: found by the hash, rebuilt for an email from the encrypted token.
+    tokenHash: text('token_hash').notNull().unique(),
+    token: jsonb('token').notNull(),
+    issueId: integer('issue_id').references(() => issue.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('form_request_project_idx').on(t.projectId, t.status, t.createdAt),
+    index('form_request_issue_idx').on(t.issueId),
+  ],
+);
+
+export const formRequestMessage = pgTable(
+  'form_request_message',
+  {
+    id: serial('id').primaryKey(),
+    requestId: integer('request_id')
+      .notNull()
+      .references(() => formRequest.id, { onDelete: 'cascade' }),
+    // The sender's own message, or one of the team.
+    fromSender: boolean('from_sender').notNull(),
+    authorName: text('author_name').notNull(),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('form_request_message_request_idx').on(t.requestId)],
+);
+
+// A file waiting with its request. A row left without one has an object still to delete.
+export const formRequestFile = pgTable(
+  'form_request_file',
+  {
+    id: serial('id').primaryKey(),
+    requestId: integer('request_id').references(() => formRequest.id, { onDelete: 'set null' }),
+    s3Key: text('s3_key').notNull(),
+    filename: text('filename').notNull(),
+    contentType: text('content_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+  },
+  (t) => [index('form_request_file_request_idx').on(t.requestId)],
+);
+
+// A workspace's public side. Without a row its forms and portal do not open.
+export const workspacePortal = pgTable('workspace_portal', {
+  workspaceId: integer('workspace_id')
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: 'cascade' }),
+  enabled: boolean('enabled').notNull().default(false),
+  name: text('name').notNull().default(''),
+  address: text('address').unique(),
+  // { key, contentType } of the stored image.
+  logoLight: jsonb('logo_light'),
+  logoDark: jsonb('logo_dark'),
+});
