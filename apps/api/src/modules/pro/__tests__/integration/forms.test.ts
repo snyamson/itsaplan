@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { db, agentRun, issueActivity } from '@repo/db';
-import { formRequestFile } from '@repo/db/schema/pro';
+import { formRequestFile, workflowRun } from '@repo/db/schema/pro';
 import { app, authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
 import { installForms, sweepFiles } from '../../forms/install';
 import { resetVisits } from '../../forms/visitor';
+import { installWorkflows } from '../../workflows/install';
 
 let uninstall: () => void;
 
@@ -198,6 +199,31 @@ describe('forms', () => {
       true,
       true,
     ]);
+  });
+
+  it('lets a sender start no agent work, and shows the issue both sides', async () => {
+    const stop = installWorkflows();
+    const { asOwner, project, send, waiting } = await setup();
+    const agent = (
+      await createAgent(asOwner, 'MKT', { name: 'bot', username: 'bot', kind: 'external' })
+    ).data!.agent;
+    await project.workflows.post({
+      name: 'Answer',
+      steps: [{ agentId: agent.id, task: 'Answer it' }],
+      status: 'active',
+      trigger: 'comment.created',
+    });
+    const token = await send();
+    const requestId = (await waiting())[0]!.id;
+    const issueId = (await project['form-requests']({ requestId }).accept.post()).data!.issueId!;
+
+    await write(token, 'Any news?');
+    await project['form-requests']({ requestId }).reply.post({ body: 'Soon.' });
+    stop();
+
+    expect(await db.select().from(workflowRun)).toEqual([]);
+    const said = (await comments(issueId)).filter((row) => row.kind === 'comment');
+    expect(said.map((row) => row.body)).toEqual(['Any news?', 'Soon.']);
   });
 
   it('merges, snoozes and declines', async () => {

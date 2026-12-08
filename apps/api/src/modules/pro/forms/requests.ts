@@ -133,6 +133,9 @@ export async function replyToRequest(
   await db
     .insert(formRequestMessage)
     .values({ requestId: row.id, fromSender: false, authorName: author!.name, body: text });
+  // So the issue holds both sides. Quiet: what is written to the sender mentions nobody.
+  if (row.issueId)
+    await createComment({ issueId: row.issueId, actorUserId: authorId, body: text, quiet: true });
   const workspaceId = await teamWorkspaceId(project.teamId, db);
   const portal = await getPortal(workspaceId);
   const [owning] = await db

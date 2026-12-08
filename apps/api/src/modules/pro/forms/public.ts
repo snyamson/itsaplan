@@ -107,7 +107,9 @@ export const formPublicRoutes = new Elysia({
       // One logo serves both themes.
       const logo = (own ?? portal.logoLight ?? portal.logoDark) as Logo | null;
       if (!logo) throw new HttpError(404, 'Not found');
-      const object = await getObject(logo.key);
+      const object = await getObject(logo.key).catch(() => {
+        throw new HttpError(404, 'Not found');
+      });
       return new Response(object.body, {
         headers: attachmentResponseHeaders({
           contentType: logo.contentType,

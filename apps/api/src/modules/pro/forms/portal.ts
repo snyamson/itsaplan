@@ -80,7 +80,8 @@ export async function setLogo(workspaceId: number, theme: Theme, file: File | nu
 }
 
 // The open portal at an address: the one set, or the number of a workspace that set none.
-export async function openPortal(address: string) {
+export async function openPortal(given: string) {
+  const address = given.toLowerCase();
   const [row] = await db
     .select({ portal: workspacePortal, workspaceName: workspace.name })
     .from(workspacePortal)
