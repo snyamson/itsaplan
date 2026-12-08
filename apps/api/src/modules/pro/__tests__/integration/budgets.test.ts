@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { SpanType } from '@mastra/core/observability';
-import { db } from '@repo/db';
+import { db, modelPrice } from '@repo/db';
 import { sql } from 'drizzle-orm';
 import { authedApi, createProject, ownWorkspaceId } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
@@ -147,13 +147,16 @@ describe('agent budgets', () => {
     await seedRun(meta);
     await budgets.post({ scope: 'workspace', period: 'month', limit: 0.3 });
     await sweepBudgets(async () => false);
+    await sweepBudgets(async () => {
+      throw new Error('mail server down');
+    });
     const mail = recorder();
     await sweepBudgets(mail.send);
     expect(mail.sent).toHaveLength(1);
   });
 
   it('reports what each budget has spent, and the calls it could not price', async () => {
-    const { owner, meta, budgets } = await setup();
+    const { meta, budgets } = await setup();
     await seedRun(meta);
     await seedRun(meta, new Date(), 'no-such-model');
     await budgets.post({ scope: 'person', period: 'month', limit: 5 });
@@ -163,7 +166,31 @@ describe('agent budgets', () => {
     expect(view.unpricedCalls).toBe(1);
     expect(view.budgets).toMatchObject([{ scope: 'person', limit: 5, state: 'ok', over: 0 }]);
     expect(view.budgets[0]!.spent).toBeCloseTo(0.25, 6);
-    expect(owner.userId).toBeTruthy();
+  });
+
+  it('files a run once, under the person it was for', async () => {
+    const { work, meta, budgets } = await setup();
+    // An agent chatting on somebody's behalf: the caller is its bot, the work theirs.
+    await seedRun({ ...meta, userId: 'agent-bot', initiatorUserId: work.userId });
+    await budgets.post({ scope: 'person', period: 'day', limit: 0.2 });
+    expect(await runRefusal(work)).toContain('Your');
+    forgetSpendRefreshes();
+    expect((await budgets.get()).data!.spentThisMonth).toBeCloseTo(0.25, 6);
+  });
+
+  it('prices the runs still traced again when a price is set', async () => {
+    const { meta, workspaceId, budgets } = await setup();
+    await seedRun(meta, new Date(), 'house-model');
+    expect((await budgets.get()).data).toMatchObject({ spentThisMonth: 0, unpricedCalls: 1 });
+
+    const price = { workspaceId, provider: 'openai', model: 'house-model', input: 2, output: 2 };
+    await db.insert(modelPrice).values(price);
+    forgetSpendRefreshes();
+    expect((await budgets.get()).data).toMatchObject({ spentThisMonth: 2, unpricedCalls: 0 });
+
+    await db.update(modelPrice).set({ input: 1 });
+    forgetSpendRefreshes();
+    expect((await budgets.get()).data!.spentThisMonth).toBe(1);
   });
 
   it('keeps budgets to the managers of the workspace and to its own teams', async () => {

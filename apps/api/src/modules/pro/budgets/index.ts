@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
+import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { workspaceParams } from '#modules/workspaces/model';
 import {
@@ -63,9 +64,9 @@ export const budgetRoutes = new Elysia({ name: 'budgets', detail: { tags: ['AI A
 
   .delete(
     '/workspaces/:workspaceId/budgets/:budgetId',
-    async ({ standing, params, set }) => {
+    async ({ standing, params }) => {
       await deleteBudget(standing.workspaceId, params.budgetId);
-      set.status = 204;
+      return noContent();
     },
     {
       workspaceManager: true,

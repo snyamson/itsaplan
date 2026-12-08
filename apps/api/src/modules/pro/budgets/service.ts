@@ -1,5 +1,5 @@
 import { db, getInstanceEmailConfig, project, team } from '@repo/db';
-import { agentBudget, agentSpendDay } from '@repo/db/schema/pro';
+import { agentBudget, agentSpendRun } from '@repo/db/schema/pro';
 import { hasEmailProvider } from '@repo/mailer';
 import { and, asc, eq, gte, sql } from 'drizzle-orm';
 import { HttpError, num } from '#shared/lib';
@@ -31,11 +31,11 @@ export async function getBudgets(workspaceId: number) {
       .orderBy(asc(project.name)),
     db
       .select({
-        cost: sql<number>`sum(${agentSpendDay.costUsd})`,
-        unpriced: sql<number>`sum(${agentSpendDay.unpricedCalls})`,
+        cost: sql<number>`sum(${agentSpendRun.costUsd})`,
+        unpriced: sql<number>`sum(${agentSpendRun.unpricedCalls})`,
       })
-      .from(agentSpendDay)
-      .where(and(eq(agentSpendDay.workspaceId, workspaceId), gte(agentSpendDay.day, month.start))),
+      .from(agentSpendRun)
+      .where(and(eq(agentSpendRun.workspaceId, workspaceId), gte(agentSpendRun.day, month.start))),
     getInstanceEmailConfig(),
   ]);
   const nameIn = (list: { id: number; name: string }[], id: number | null) =>
@@ -70,7 +70,8 @@ export async function getBudgets(workspaceId: number) {
   const spentThisMonth = num(totals?.cost);
   return {
     spentThisMonth,
-    forecast: month.elapsed > 0 ? spentThisMonth / month.elapsed : spentThisMonth,
+    // Not from less than a day, which the first runs of a month would blow up.
+    forecast: spentThisMonth / Math.max(month.elapsed, 1 / month.days),
     unpricedCalls: num(totals?.unpriced),
     emailReady: Boolean(email && hasEmailProvider(email)),
     budgets,

@@ -1,5 +1,5 @@
 import { db } from '@repo/db';
-import { agentBudget, agentSpendDay } from '@repo/db/schema/pro';
+import { agentBudget, agentSpendRun } from '@repo/db/schema/pro';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { num } from '#shared/lib';
 
@@ -11,20 +11,20 @@ export const WARN_AT = 0.8;
 // a budget that is not about people.
 export async function spentAgainst(budget: Budget, from: string): Promise<Map<string, number>> {
   const person = budget.scope === 'person';
-  const key = person ? agentSpendDay.userId : sql<string>`''`;
+  const key = person ? agentSpendRun.userId : sql<string>`''`;
   const rows = await db
-    .select({ key, cost: sql<number>`sum(${agentSpendDay.costUsd})` })
-    .from(agentSpendDay)
+    .select({ key, cost: sql<number>`sum(${agentSpendRun.costUsd})` })
+    .from(agentSpendRun)
     .where(
       and(
-        eq(agentSpendDay.workspaceId, budget.workspaceId),
-        gte(agentSpendDay.day, from),
-        budget.scope === 'team' ? eq(agentSpendDay.teamId, budget.teamId!) : undefined,
-        budget.scope === 'project' ? eq(agentSpendDay.projectId, budget.projectId!) : undefined,
-        person ? sql`${agentSpendDay.userId} <> ''` : undefined,
+        eq(agentSpendRun.workspaceId, budget.workspaceId),
+        gte(agentSpendRun.day, from),
+        budget.scope === 'team' ? eq(agentSpendRun.teamId, budget.teamId!) : undefined,
+        budget.scope === 'project' ? eq(agentSpendRun.projectId, budget.projectId!) : undefined,
+        person ? sql`${agentSpendRun.userId} <> ''` : undefined,
       ),
     )
-    .groupBy(...(person ? [agentSpendDay.userId] : []));
+    .groupBy(...(person ? [agentSpendRun.userId] : []));
   return new Map(rows.map((row) => [row.key, num(row.cost)]));
 }
 

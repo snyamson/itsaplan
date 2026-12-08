@@ -100,18 +100,22 @@ async function warn(budget: Budget, send: Send): Promise<void> {
     .returning({ id: agentBudget.id });
   if (claimed.length === 0) return;
 
-  const sent = await send({
-    to: owner.email,
-    workspaceId: budget.workspaceId,
-    scope: budget.scope,
-    teamId: budget.teamId,
-    projectId: budget.projectId,
-    period,
-    spent,
-    limit: budget.limitUsd,
-  });
-  if (!sent) {
-    await db.update(agentBudget).set({ warnedPeriod: null }).where(eq(agentBudget.id, budget.id));
+  let sent = false;
+  try {
+    sent = await send({
+      to: owner.email,
+      workspaceId: budget.workspaceId,
+      scope: budget.scope,
+      teamId: budget.teamId,
+      projectId: budget.projectId,
+      period,
+      spent,
+      limit: budget.limitUsd,
+    });
+  } finally {
+    if (!sent) {
+      await db.update(agentBudget).set({ warnedPeriod: null }).where(eq(agentBudget.id, budget.id));
+    }
   }
 }
 

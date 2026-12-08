@@ -1,5 +1,5 @@
 {
-  "id": "55fb1cac-db1d-4093-a105-e06dbcd0addb",
+  "id": "a52dd138-58b2-4ee3-85bc-f23164a37b00",
   "prevId": "c66ced4e-3075-4569-94a9-444b4c27b2a3",
   "version": "7",
   "dialect": "postgresql",
@@ -124,10 +124,16 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.agent_spend_day": {
-      "name": "agent_spend_day",
+    "public.agent_spend_run": {
+      "name": "agent_spend_run",
       "schema": "",
       "columns": {
+        "trace_id": {
+          "name": "trace_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
         "workspace_id": {
           "name": "workspace_id",
           "type": "integer",
@@ -171,11 +177,33 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "agent_spend_run_workspace_day_idx": {
+          "name": "agent_spend_run_workspace_day_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "day",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "agent_spend_day_workspace_id_workspace_id_fk": {
-          "name": "agent_spend_day_workspace_id_workspace_id_fk",
-          "tableFrom": "agent_spend_day",
+        "agent_spend_run_workspace_id_workspace_id_fk": {
+          "name": "agent_spend_run_workspace_id_workspace_id_fk",
+          "tableFrom": "agent_spend_run",
           "tableTo": "workspace",
           "columnsFrom": [
             "workspace_id"
@@ -187,18 +215,7 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "agent_spend_day_workspace_id_day_team_id_project_id_user_id_pk": {
-          "name": "agent_spend_day_workspace_id_day_team_id_project_id_user_id_pk",
-          "columns": [
-            "workspace_id",
-            "day",
-            "team_id",
-            "project_id",
-            "user_id"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

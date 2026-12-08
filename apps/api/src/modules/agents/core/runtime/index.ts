@@ -351,6 +351,8 @@ async function prepareRun(
         ...(opts.runId != null
           ? { runId: opts.runId, trigger: opts.trigger }
           : { userId: opts.callerUserId }),
+        // The person the work is for, empty for the project's own.
+        initiatorUserId: work.initiator ?? '',
         ...(opts.issueId != null ? { issueId: opts.issueId } : {}),
         ...(opts.scheduleId != null ? { scheduleId: opts.scheduleId } : {}),
       },

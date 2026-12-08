@@ -1,20 +1,24 @@
 import { db, agentRun } from '@repo/db';
-import { agentSpendDay } from '@repo/db/schema/pro';
-import { eq, max, sql } from 'drizzle-orm';
+import { agentSpendRun } from '@repo/db/schema/pro';
+import { sql } from 'drizzle-orm';
 import { num } from '#shared/lib';
 import { ownPrices, tracedRuns, workspaceScope } from '#modules/agents/core/runtime/analytics';
 import { estimateCost, longInputSizes } from '#modules/agents/core/runtime/model-pricing';
 import { spansTableExists } from '#modules/agents/core/runtime/store';
 
-// Totals the traces into agent_spend_day. A day is rewritten from what its traces say, and
-// never downwards, since some of them may already have been pruned.
+// Records what each run spent, read from its trace. A run still traced is priced again each
+// time, so a corrected price reaches it; one whose trace was pruned keeps its figure.
 
 const DAY_MS = 86_400_000;
 const REFRESH_MS = 60_000;
-// The longest period a budget has.
-const FIRST_LOOK_BACK_DAYS = 31;
+// The recent runs are read at every refresh, and the whole of the longest period now and
+// then, which is what applies a price changed since.
+const FULL_REFRESH_MS = 10 * 60_000;
+const LONGEST_PERIOD_DAYS = 31;
+const INSERT_BATCH = 500;
 
 type CallRow = {
+  trace_id: string;
   day: string;
   team_id: number;
   project_id: number;
@@ -28,35 +32,30 @@ type CallRow = {
   cache_write: unknown;
 };
 
-async function refresh(workspaceId: number): Promise<void> {
+async function refresh(workspaceId: number, days: number): Promise<void> {
   const scope = await workspaceScope(workspaceId);
   if (scope.teamIds.length === 0 || !(await spansTableExists())) return;
-
-  const [last] = await db
-    .select({ day: max(agentSpendDay.day) })
-    .from(agentSpendDay)
-    .where(eq(agentSpendDay.workspaceId, workspaceId));
-  const earliest = Date.now() - FIRST_LOOK_BACK_DAYS * DAY_MS;
-  const from = new Date(last?.day ? Math.max(Date.parse(last.day) - DAY_MS, earliest) : earliest);
+  const from = new Date(Date.now() - days * DAY_MS);
 
   const sizes = sql.join(
     longInputSizes().map((size) => sql`${size}`),
     sql`, `,
   );
-  // The person is who the work is for, as runRefusal is told: the member of a chat, or
-  // whoever a queued run was requested for.
+  // The person is who the work is for, as runRefusal is told. The trace says so itself, and
+  // one recorded before it did is read from the chat's member or the queued run.
   const rows = (await db.execute(sql`
     WITH runs AS (
       SELECT t.trace_id, t.team_id, t.project_id,
              (t.started_at AT TIME ZONE 'UTC')::date::text AS day,
-             coalesce(t.metadata->>'userId', r.requested_by_user_id) AS person_id
+             coalesce(t.metadata->>'initiatorUserId', t.metadata->>'userId',
+                      r.requested_by_user_id) AS person_id
         FROM (${tracedRuns(scope, from)}) t
         LEFT JOIN ${agentRun} r
           ON r.id = CASE WHEN t.metadata->>'runId' ~ '^[0-9]{1,9}$'
                          THEN (t.metadata->>'runId')::int END
        WHERE t.project_id IS NOT NULL
     )
-    SELECT runs.day, runs.team_id, runs.project_id, runs.person_id,
+    SELECT runs.trace_id, runs.day, runs.team_id, runs.project_id, runs.person_id,
            s.attributes->>'provider' AS provider,
            s.attributes->>'model' AS model,
            (SELECT count(*) FROM unnest(ARRAY[${sizes}]::bigint[]) AS size
@@ -71,24 +70,23 @@ async function refresh(workspaceId: number): Promise<void> {
       FROM mastra_ai_spans s
       JOIN runs ON runs.trace_id = s."traceId"
      WHERE s."spanType" = 'model_inference'
-     GROUP BY 1, 2, 3, 4, 5, 6, 7`)) as unknown as CallRow[];
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`)) as unknown as CallRow[];
   if (rows.length === 0) return;
 
   const own = await ownPrices(scope);
-  const totals = new Map<string, typeof agentSpendDay.$inferInsert>();
+  const runs = new Map<string, typeof agentSpendRun.$inferInsert>();
   for (const row of rows) {
-    const userId = row.person_id ?? '';
-    const key = [row.day, row.team_id, row.project_id, userId].join('|');
-    const total = totals.get(key) ?? {
+    const run = runs.get(row.trace_id) ?? {
+      traceId: row.trace_id,
       workspaceId,
       day: row.day,
       teamId: row.team_id,
       projectId: row.project_id,
-      userId,
+      userId: row.person_id ?? '',
       costUsd: 0,
       unpricedCalls: 0,
     };
-    totals.set(key, total);
+    runs.set(row.trace_id, run);
     const cost =
       row.provider && row.model
         ? estimateCost(
@@ -104,37 +102,35 @@ async function refresh(workspaceId: number): Promise<void> {
             own,
           )
         : null;
-    if (cost == null) total.unpricedCalls += row.calls;
-    else total.costUsd += cost;
+    if (cost == null) run.unpricedCalls += row.calls;
+    else run.costUsd += cost;
   }
 
-  await db
-    .insert(agentSpendDay)
-    .values([...totals.values()])
-    .onConflictDoUpdate({
-      target: [
-        agentSpendDay.workspaceId,
-        agentSpendDay.day,
-        agentSpendDay.teamId,
-        agentSpendDay.projectId,
-        agentSpendDay.userId,
-      ],
-      set: {
-        costUsd: sql`greatest(${agentSpendDay.costUsd}, excluded.cost_usd)`,
-        // A price set since lowers the count, so this one follows the traces.
-        unpricedCalls: sql`excluded.unpriced_calls`,
-      },
-    });
+  const values = [...runs.values()];
+  for (let at = 0; at < values.length; at += INSERT_BATCH) {
+    await db
+      .insert(agentSpendRun)
+      .values(values.slice(at, at + INSERT_BATCH))
+      .onConflictDoUpdate({
+        target: agentSpendRun.traceId,
+        set: {
+          costUsd: sql`excluded.cost_usd`,
+          unpricedCalls: sql`excluded.unpriced_calls`,
+        },
+      });
+  }
 }
 
-const refreshed = new Map<number, { at: number; done: Promise<void> }>();
+const refreshed = new Map<number, { at: number; fullAt: number; done: Promise<void> }>();
 
 // At most once a minute per workspace: it is asked before every run.
 export function refreshSpend(workspaceId: number): Promise<void> {
   const last = refreshed.get(workspaceId);
-  if (last && Date.now() - last.at < REFRESH_MS) return last.done;
-  const done = refresh(workspaceId);
-  refreshed.set(workspaceId, { at: Date.now(), done });
+  const now = Date.now();
+  if (last && now - last.at < REFRESH_MS) return last.done;
+  const full = !last || now - last.fullAt >= FULL_REFRESH_MS;
+  const done = refresh(workspaceId, full ? LONGEST_PERIOD_DAYS : 2);
+  refreshed.set(workspaceId, { at: now, fullAt: full ? now : last.fullAt, done });
   done.catch(() => refreshed.delete(workspaceId));
   return done;
 }

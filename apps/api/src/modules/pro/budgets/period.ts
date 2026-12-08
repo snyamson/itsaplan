@@ -18,5 +18,6 @@ export function periodOf(period: BudgetPeriod, now = new Date()) {
     start: day(new Date(start)),
     resetsAt: new Date(end).toISOString(),
     elapsed: (now.getTime() - start) / (end - start),
+    days: (end - start) / 86_400_000,
   };
 }

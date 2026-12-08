@@ -219,12 +219,13 @@ export const agentBudget = pgTable(
   ],
 );
 
-// What the agents spent per day, kept apart from the traces it is totalled from, which are
-// deleted after the retention window. The team, project and person carry no foreign keys:
-// what was spent stays spent after they are deleted.
-export const agentSpendDay = pgTable(
-  'agent_spend_day',
+// What each agent run spent, kept apart from the trace it is read from, which is deleted
+// after the retention window. The team, project and person carry no foreign keys: what was
+// spent stays spent after they are deleted.
+export const agentSpendRun = pgTable(
+  'agent_spend_run',
   {
+    traceId: text('trace_id').primaryKey(),
     workspaceId: integer('workspace_id')
       .notNull()
       .references(() => workspace.id, { onDelete: 'cascade' }),
@@ -237,5 +238,5 @@ export const agentSpendDay = pgTable(
     // Model calls with no known price, which cost_usd leaves out.
     unpricedCalls: integer('unpriced_calls').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.workspaceId, t.day, t.teamId, t.projectId, t.userId] })],
+  (t) => [index('agent_spend_run_workspace_day_idx').on(t.workspaceId, t.day)],
 );
