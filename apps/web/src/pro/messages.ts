@@ -6,6 +6,8 @@ import type { MessageTree } from '@/i18n/messages';
 export const cloudMessages = {
   pro: {
     agentAnalytics: {
+      median: 'Median',
+      p95: '95th percentile',
       empty: 'Nothing in this period.',
       runs: '{count, plural, one {# run} other {# runs}}',
       failed: '{count} failed',

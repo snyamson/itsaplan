@@ -255,7 +255,9 @@
       "runs": "{count, plural, other {# 次執行}}",
       "failed": "失敗：{count}",
       "chat": "聊天",
-      "deleted": "已刪除"
+      "deleted": "已刪除",
+      "median": "中位數",
+      "p95": "第 95 百分位數"
     }
   }
 }

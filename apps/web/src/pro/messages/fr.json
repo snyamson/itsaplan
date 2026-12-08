@@ -255,7 +255,9 @@
       "runs": "{count, plural, one {# exécution} other {# exécutions}}",
       "failed": "échecs : {count}",
       "chat": "Discussion",
-      "deleted": "Supprimé"
+      "deleted": "Supprimé",
+      "median": "Médiane",
+      "p95": "95e centile"
     }
   }
 }

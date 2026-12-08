@@ -255,7 +255,9 @@
       "runs": "{count, plural, other {# eksekusi}}",
       "failed": "gagal: {count}",
       "chat": "Obrolan",
-      "deleted": "Dihapus"
+      "deleted": "Dihapus",
+      "median": "Median",
+      "p95": "Persentil ke-95"
     }
   }
 }

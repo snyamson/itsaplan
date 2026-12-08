@@ -255,7 +255,9 @@
       "runs": "{count, plural, one {# çalıştırma} other {# çalıştırma}}",
       "failed": "başarısız: {count}",
       "chat": "Sohbet",
-      "deleted": "Silinmiş"
+      "deleted": "Silinmiş",
+      "median": "Medyan",
+      "p95": "95. yüzdelik"
     }
   }
 }

@@ -255,7 +255,9 @@
       "runs": "{count, plural, one {# ejecución} other {# ejecuciones}}",
       "failed": "fallidas: {count}",
       "chat": "Chat",
-      "deleted": "Eliminado"
+      "deleted": "Eliminado",
+      "median": "Mediana",
+      "p95": "Percentil 95"
     }
   }
 }

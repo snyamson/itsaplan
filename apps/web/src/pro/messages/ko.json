@@ -255,7 +255,9 @@
       "runs": "{count, plural, other {실행 #회}}",
       "failed": "실패: {count}",
       "chat": "채팅",
-      "deleted": "삭제됨"
+      "deleted": "삭제됨",
+      "median": "중앙값",
+      "p95": "95번째 백분위수"
     }
   }
 }

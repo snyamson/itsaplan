@@ -17,8 +17,8 @@ export default function AgentAnalyticsExtras({
 }) {
   const t = useTranslations('pro.agentAnalytics');
   const tRuns = useTranslations('issue.agentRuns.triggers');
-  const { data } = useAgentBreakdownQuery(scope, days);
-  if (!data) return <Skeleton className="h-64 w-full" />;
+  const { data, isError } = useAgentBreakdownQuery(scope, days);
+  if (!data) return isError ? null : <Skeleton className="h-64 w-full" />;
 
   const triggerLabel = (trigger: string) => {
     if (trigger === 'chat') return t('chat');

@@ -255,7 +255,9 @@
       "runs": "{count, plural, one {# اجرا} other {# اجرا}}",
       "failed": "ناموفق: {count}",
       "chat": "گفتگو",
-      "deleted": "حذف‌شده"
+      "deleted": "حذف‌شده",
+      "median": "میانه",
+      "p95": "صدک ۹۵"
     }
   }
 }
