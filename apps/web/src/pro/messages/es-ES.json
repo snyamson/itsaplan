@@ -238,6 +238,17 @@
       "signInHint": "Para iniciar sesión, ábrelo en una pestaña nueva y pulsa Recargar aquí.",
       "unavailable": "El editor del sitio está disponible para el propietario de la instancia una vez configurado.",
       "reload": "Recargar"
+    },
+    "brand": {
+      "title": "Marca",
+      "name": "Nombre",
+      "nameHint": "Aparece en la aplicación, la pestaña del navegador, los correos y los comentarios de pull requests. Déjalo vacío para usar {product}.",
+      "logo": "Logotipo",
+      "logoHint": "Una imagen cuadrada PNG, JPEG o WebP.",
+      "upload": "Subir",
+      "change": "Cambiar",
+      "remove": "Quitar",
+      "saved": "Marca guardada"
     }
   }
 }

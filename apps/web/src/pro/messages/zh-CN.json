@@ -238,6 +238,17 @@
       "signInHint": "要登录，请在新标签页中打开，然后在此点击“重新加载”。",
       "unavailable": "网站编辑器配置后仅实例所有者可用。",
       "reload": "重新加载"
+    },
+    "brand": {
+      "title": "品牌",
+      "name": "名称",
+      "nameHint": "显示在应用、浏览器标签页、邮件和拉取请求评论中。留空则使用 {product}。",
+      "logo": "徽标",
+      "logoHint": "正方形的 PNG、JPEG 或 WebP 图片。",
+      "upload": "上传",
+      "change": "更换",
+      "remove": "移除",
+      "saved": "品牌设置已保存"
     }
   }
 }

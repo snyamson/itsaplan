@@ -3,6 +3,7 @@ import { afterEach, beforeEach, it } from 'node:test';
 import { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { markSignedIn } from '@/lib/api/core/client';
 import { signOut } from '@/lib/auth-client';
@@ -35,11 +36,15 @@ beforeEach(async () => {
   root = createRoot(document.getElementById('root')!);
   act(() =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={{ common }} timeZone="UTC">
-        <SigningOutGate>
-          <p>Board</p>
-        </SigningOutGate>
-      </NextIntlClientProvider>,
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}
+      >
+        <NextIntlClientProvider locale="en" messages={{ common }} timeZone="UTC">
+          <SigningOutGate>
+            <p>Board</p>
+          </SigningOutGate>
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
     ),
   );
 });

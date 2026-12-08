@@ -1,10 +1,11 @@
-import { setRegistrationEmailPolicy, setWorkspaceScim } from '@repo/auth';
+import { setInstanceBrand, setRegistrationEmailPolicy, setWorkspaceScim } from '@repo/auth';
 import { extendAuth } from '@repo/auth/extensions';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { setRequestTracker } from '#shared/request-tracker';
 import { setInviteEmailPolicy } from '#modules/invites/email-policy';
 import { setScimEmailPolicy } from '#modules/scim/email-policy';
 import { signInAudit, trackAuditedRequest } from './audit';
+import { instanceBrandProvider } from './brand/service';
 import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from './email-domains';
 
 // The extension hooks of the Pro features, installed once before the api listens
@@ -14,6 +15,7 @@ export function installPro(): void {
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();
+  setInstanceBrand(instanceBrandProvider);
   setInviteEmailPolicy(inviteEmailAllowed);
   setScimEmailPolicy(scimEmailAllowed);
   setRegistrationEmailPolicy(registrationEmailPolicy);

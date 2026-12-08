@@ -238,6 +238,17 @@
       "signInHint": "Pour vous connecter, ouvrez-le dans un nouvel onglet, puis cliquez ici sur Recharger.",
       "unavailable": "L’éditeur du site est accessible au propriétaire de l’instance une fois configuré.",
       "reload": "Recharger"
+    },
+    "brand": {
+      "title": "Image de marque",
+      "name": "Nom",
+      "nameHint": "Affiché dans l’application, l’onglet du navigateur, les e-mails et les commentaires de pull requests. Laissez vide pour utiliser {product}.",
+      "logo": "Logo",
+      "logoHint": "Une image carrée PNG, JPEG ou WebP.",
+      "upload": "Importer",
+      "change": "Changer",
+      "remove": "Retirer",
+      "saved": "Image de marque enregistrée"
     }
   }
 }

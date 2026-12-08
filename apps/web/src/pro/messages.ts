@@ -5,6 +5,18 @@ import type { MessageTree } from '@/i18n/messages';
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
   pro: {
+    brand: {
+      title: 'Branding',
+      name: 'Name',
+      nameHint:
+        'Shown in the app, the browser tab, emails and pull request comments. Leave it empty for {product}.',
+      logo: 'Logo',
+      logoHint: 'A square PNG, JPEG or WebP image.',
+      upload: 'Upload',
+      change: 'Change',
+      remove: 'Remove',
+      saved: 'Branding saved',
+    },
     website: {
       title: 'Website',
       openInTab: 'Open in a new tab',

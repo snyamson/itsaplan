@@ -2,6 +2,10 @@
 // ../ce, with the ones the Pro features replace exported from here instead. A named
 // export below takes precedence over the same name from the star export.
 export * from '../ce';
+export { default as BrandMark } from './brand/BrandMark';
+export { default as GodSectionExtras } from './brand/GodSectionExtras';
+export { default as serverBrand } from './brand/serverBrand';
+export { default as useBrand } from './brand/useBrand';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';
 export { default as useWorkspaceSections } from './useWorkspaceSections';

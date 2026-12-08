@@ -238,6 +238,17 @@
       "signInHint": "Per accedere, aprilo in una nuova scheda, poi premi Ricarica qui.",
       "unavailable": "L’editor del sito è disponibile al proprietario dell’istanza dopo la configurazione.",
       "reload": "Ricarica"
+    },
+    "brand": {
+      "title": "Identità del marchio",
+      "name": "Nome",
+      "nameHint": "Mostrato nell’app, nella scheda del browser, nelle email e nei commenti delle pull request. Lascia vuoto per usare {product}.",
+      "logo": "Logo",
+      "logoHint": "Un’immagine quadrata PNG, JPEG o WebP.",
+      "upload": "Carica",
+      "change": "Cambia",
+      "remove": "Rimuovi",
+      "saved": "Identità del marchio salvata"
     }
   }
 }

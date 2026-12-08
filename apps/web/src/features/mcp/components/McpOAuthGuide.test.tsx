@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { APP_NAME } from '@/utils/app';
 import McpOAuthGuide from './McpOAuthGuide';
 
@@ -12,12 +13,14 @@ const locales = readdirSync(messagesDir);
 function markup(locale: string) {
   const mcp = JSON.parse(readFileSync(new URL(`${locale}/mcp.json`, messagesDir), 'utf8'));
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={{ mcp }} timeZone="UTC">
-      <McpOAuthGuide
-        mcpUrl="https://plan.example.com/mcp"
-        discoveryUrl="https://plan.example.com/.well-known/oauth-authorization-server"
-      />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale={locale} messages={{ mcp }} timeZone="UTC">
+        <McpOAuthGuide
+          mcpUrl="https://plan.example.com/mcp"
+          discoveryUrl="https://plan.example.com/.well-known/oauth-authorization-server"
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 

@@ -238,6 +238,17 @@
       "signInHint": "Giriş yapmak için yeni sekmede açın, sonra burada Yeniden yükle’ye basın.",
       "unavailable": "Site düzenleyicisi kurulduktan sonra sunucu sahibine açıktır.",
       "reload": "Yeniden yükle"
+    },
+    "brand": {
+      "title": "Marka",
+      "name": "Ad",
+      "nameHint": "Uygulamada, tarayıcı sekmesinde, e-postalarda ve pull request yorumlarında görünür. {product} kullanmak için boş bırakın.",
+      "logo": "Logo",
+      "logoHint": "Kare bir PNG, JPEG veya WebP görseli.",
+      "upload": "Yükle",
+      "change": "Değiştir",
+      "remove": "Kaldır",
+      "saved": "Marka kaydedildi"
     }
   }
 }

@@ -238,6 +238,17 @@
       "signInHint": "若要登入，請在新分頁中開啟，然後在此按「重新載入」。",
       "unavailable": "網站編輯器設定後僅執行個體擁有者可用。",
       "reload": "重新載入"
+    },
+    "brand": {
+      "title": "品牌",
+      "name": "名稱",
+      "nameHint": "顯示於應用程式、瀏覽器分頁、電子郵件與拉取請求留言中。留空則使用 {product}。",
+      "logo": "標誌",
+      "logoHint": "正方形的 PNG、JPEG 或 WebP 圖片。",
+      "upload": "上傳",
+      "change": "更換",
+      "remove": "移除",
+      "saved": "品牌設定已儲存"
     }
   }
 }

@@ -238,6 +238,17 @@
       "signInHint": "Para entrar, abra em uma nova aba e depois clique aqui em Recarregar.",
       "unavailable": "O editor do site fica disponível ao dono da instância depois de configurado.",
       "reload": "Recarregar"
+    },
+    "brand": {
+      "title": "Marca",
+      "name": "Nome",
+      "nameHint": "Aparece no aplicativo, na aba do navegador, nos e-mails e nos comentários de pull requests. Deixe vazio para usar {product}.",
+      "logo": "Logotipo",
+      "logoHint": "Uma imagem quadrada PNG, JPEG ou WebP.",
+      "upload": "Enviar",
+      "change": "Alterar",
+      "remove": "Remover",
+      "saved": "Marca salva"
     }
   }
 }

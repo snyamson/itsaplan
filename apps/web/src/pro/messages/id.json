@@ -238,6 +238,17 @@
       "signInHint": "Untuk masuk, buka di tab baru, lalu tekan Muat ulang di sini.",
       "unavailable": "Editor situs tersedia bagi pemilik instans setelah disiapkan.",
       "reload": "Muat ulang"
+    },
+    "brand": {
+      "title": "Merek",
+      "name": "Nama",
+      "nameHint": "Ditampilkan di aplikasi, tab browser, email, dan komentar pull request. Kosongkan untuk memakai {product}.",
+      "logo": "Logo",
+      "logoHint": "Gambar persegi PNG, JPEG, atau WebP.",
+      "upload": "Unggah",
+      "change": "Ganti",
+      "remove": "Hapus",
+      "saved": "Merek disimpan"
     }
   }
 }
