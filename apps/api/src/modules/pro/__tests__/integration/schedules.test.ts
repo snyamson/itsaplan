@@ -5,6 +5,7 @@ import { authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
+import { startEventSchedules } from '../../schedules/events';
 import { installSchedules } from '../../schedules/install';
 
 let uninstall: () => void;
@@ -24,7 +25,7 @@ async function setup() {
     asOwner
       .projects({ projectKey: 'MKT' })
       .issues.post({ title: 'A bug', columnId: project.columns[0]!.id, ...input });
-  return { asOwner, project, agent, schedule, schedules, createIssue };
+  return { asOwner, owner, project, agent, schedule, schedules, createIssue };
 }
 
 // No route lists a schedule's queued runs with their trigger.
@@ -95,6 +96,75 @@ describe('event schedules', () => {
     await asOwner.issues({ issueId }).patch({ labelIds: [other.id, bug.id] });
 
     expect(await runs(id)).toHaveLength(1);
+  });
+
+  it('starts no run on a comment from someone without an account', async () => {
+    const { project, schedule, createIssue } = await setup();
+    const id = (await schedule('comment.created')).data!.id;
+    const issueId = (await createIssue()).data!.id;
+
+    // Only a synced repository writes such a comment.
+    await startEventSchedules({
+      projectId: project.project.id,
+      type: 'comment.created',
+      actor: null,
+      load: async () => [{ issueId, actorUserId: null, actorName: 'Stranger' }],
+    });
+
+    expect(await runs(id)).toHaveLength(0);
+  });
+
+  it('starts when an issue is assigned, not when it is created assigned', async () => {
+    const { asOwner, owner, project, schedule } = await setup();
+    const id = (await schedule('issue.assigned')).data!.id;
+    const issues = asOwner.projects({ projectKey: 'MKT' }).issues;
+    const columnId = project.columns[0]!.id;
+    await issues.post({ title: 'Born assigned', columnId, assigneeUserId: owner.userId });
+    expect(await runs(id)).toHaveLength(0);
+    const issueId = (await issues.post({ title: 'Later', columnId })).data!.id;
+
+    await asOwner.issues({ issueId }).patch({ assigneeUserId: owner.userId });
+
+    expect(await runs(id)).toMatchObject([{ issueId }]);
+  });
+
+  it('filters the issues of a status schedule too', async () => {
+    const { asOwner, agent, project, schedules, createIssue } = await setup();
+    const target = project.columns[1]!.id;
+    const created = await schedules.post({
+      agentId: agent.id,
+      name: 'Review',
+      type: 'status',
+      columnId: target,
+      options: { priorities: ['high'] },
+    });
+    const low = (await createIssue({ priority: 'low' })).data!.id;
+    const high = (await createIssue({ priority: 'high' })).data!.id;
+
+    for (const issueId of [low, high])
+      await asOwner.issues({ issueId }).patch({ columnId: target });
+
+    expect(await runs(created.data!.id)).toMatchObject([{ issueId: high }]);
+  });
+
+  it("points a copied schedule's filter at the copy's labels", async () => {
+    const { asOwner, schedule } = await setup();
+    const source = asOwner.projects({ projectKey: 'MKT' });
+    const bug = (await source.labels.post({ name: 'bug', color: '#ff0000' })).data!;
+    await schedule('issue.label_added', { labelIds: [bug.id] });
+
+    const copied = await source.copy.post({
+      key: 'DST',
+      name: 'Destination',
+      include: { labels: true, agents: true, schedules: true },
+    });
+    expect(copied.status).toBe(201);
+
+    const copy = asOwner.projects({ projectKey: 'DST' });
+    const label = (await copy.get()).data!.labels.find((one) => one.name === 'bug')!;
+    const found = (await copy['agent-schedules'].get({ query: {} })).data!.items;
+    expect(label.id).not.toBe(bug.id);
+    expect(found).toMatchObject([{ type: 'issue.label_added', options: { labelIds: [label.id] } }]);
   });
 
   it('refuses a filter it cannot apply', async () => {

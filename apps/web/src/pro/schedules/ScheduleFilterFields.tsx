@@ -20,13 +20,15 @@ export default function ScheduleFilterFields({
   const art = useTranslations('onboarding.art.schedules');
   const priorityLabel = usePriorityLabel();
   const { data: project } = useProjectQuery(projectKey);
+  // Before it loads, every chosen label and type would look deleted.
+  if (!project) return null;
 
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-medium">{art('onlyFor')}</legend>
       <ScheduleFilterChips
         label={t('issueType')}
-        options={(project?.issueTypes ?? []).map((one) => ({ value: one.id, label: one.name }))}
+        options={project.issueTypes.map((one) => ({ value: one.id, label: one.name }))}
         selected={filter.typeIds ?? []}
         onChange={(typeIds) => onChange({ ...filter, typeIds })}
       />
@@ -38,7 +40,7 @@ export default function ScheduleFilterFields({
       />
       <ScheduleFilterChips
         label={t('labels')}
-        options={(project?.labels ?? []).map((one) => ({ value: one.id, label: one.name }))}
+        options={project.labels.map((one) => ({ value: one.id, label: one.name }))}
         selected={filter.labelIds ?? []}
         onChange={(labelIds) => onChange({ ...filter, labelIds })}
       />

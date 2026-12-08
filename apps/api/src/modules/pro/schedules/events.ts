@@ -13,6 +13,7 @@ interface IssuePayload {
 
 interface CommentPayload {
   issueId: number;
+  actorUserId: string | null;
   actorName: string | null;
 }
 
@@ -55,6 +56,8 @@ export async function startEventSchedules(event: ProjectEvent): Promise<void> {
   for (const payload of await event.load()) {
     if (type === 'comment.created') {
       const comment = payload as CommentPayload;
+      // Anyone may write on a synced repository issue, and each run is paid for.
+      if (!comment.actorUserId) continue;
       await queue(all, comment.issueId, `got a comment from ${comment.actorName ?? 'someone'}`);
       continue;
     }
@@ -62,7 +65,8 @@ export async function startEventSchedules(event: ProjectEvent): Promise<void> {
     if (type === 'issue.created') {
       await queue(all, row.id, 'was created');
     } else if (type === 'issue.assigned') {
-      if (row.assignee) await queue(all, row.id, `was assigned to ${row.assignee.name}`);
+      if (row.assignee)
+        await queue(all, row.id, `was assigned to ${row.assignee.name ?? 'someone'}`);
     } else {
       const added = row.labelChange?.added ?? [];
       const wanted = schedules.filter((schedule) => {

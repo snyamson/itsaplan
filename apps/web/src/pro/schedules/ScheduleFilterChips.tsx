@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
 export default function ScheduleFilterChips<T extends string | number>({
@@ -13,11 +14,17 @@ export default function ScheduleFilterChips<T extends string | number>({
   selected: T[];
   onChange: (selected: T[]) => void;
 }) {
-  if (options.length === 0) return null;
+  const t = useTranslations('pro.agentAnalytics');
+  // A label or type deleted since stays in the filter, and has to be turned off to save.
+  const gone = selected
+    .filter((value) => !options.some((option) => option.value === value))
+    .map((value) => ({ value, label: t('deleted') }));
+  const chips = [...options, ...gone];
+  if (chips.length === 0) return null;
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
       <span className="me-1 w-20 text-xs text-muted-foreground">{label}</span>
-      {options.map((option) => {
+      {chips.map((option) => {
         const on = selected.includes(option.value);
         return (
           <Button
