@@ -307,6 +307,32 @@
       "empty": "Aucun budget pour l’instant. Les agents dépensent sans limite.",
       "unpriced": "{count, plural, one {# appel de modèle ce mois-ci n’a pas de prix et compte pour 0 $. Définissez son prix dans les prix des modèles.} other {# appels de modèle ce mois-ci n’ont pas de prix et comptent pour 0 $. Définissez leurs prix dans les prix des modèles.}}",
       "noEmail": "Aucun service d’e-mail n’est configuré : les alertes ne s’affichent qu’ici."
+    },
+    "workflows": {
+      "new": "Nouveau workflow",
+      "edit": "Modifier le workflow",
+      "step": "Étape {number}",
+      "addStep": "Ajouter une étape",
+      "removeStep": "Retirer l’étape {number}",
+      "review": "Relit le travail et peut le renvoyer",
+      "backTo": "Renvoyer à",
+      "manual": "Uniquement à la main",
+      "webhookTrigger": "Un webhook est appelé",
+      "webhookExplain": "L’adresse s’affiche une fois, après l’enregistrement. Quiconque l’a peut lancer ce workflow.",
+      "webhookTitle": "Adresse du webhook",
+      "webhookOnce": "Copiez-la maintenant : elle ne sera plus affichée. Quiconque l’a peut lancer ce workflow.",
+      "newWebhook": "Nouvelle adresse de webhook",
+      "webhookReplaced": "L’ancienne adresse ne fonctionne plus",
+      "input": "Sur quoi doit-il travailler ? (facultatif)",
+      "started": "Workflow lancé",
+      "pause": "Mettre le workflow en pause",
+      "resume": "Reprendre le workflow",
+      "cancelRun": "Arrêter cette exécution",
+      "deleteMessage": "Le workflow et l’historique de ses exécutions sont supprimés.",
+      "empty": "Aucun workflow pour l’instant",
+      "emptyHint": "Un workflow passe le travail d’un agent au suivant.",
+      "noAgentsHint": "Un workflow a besoin d’un agent pour chaque étape.",
+      "loadFailed": "Impossible de charger les workflows"
     }
   },
   "settings": {

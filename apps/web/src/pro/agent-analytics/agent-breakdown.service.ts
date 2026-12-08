@@ -12,6 +12,7 @@ export interface AgentBreakdown {
   people: (SpendTotals & { userId: string; name: string })[];
   triggers: (SpendTotals & { trigger: string })[];
   schedules: (SpendTotals & { scheduleId: number; name: string })[];
+  workflows: (SpendTotals & { workflowId: number; name: string })[];
   tools: { name: string; calls: number; errors: number }[];
   latency: { day: string; runs: number; medianMs: number; p95Ms: number }[];
 }

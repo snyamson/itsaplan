@@ -307,6 +307,32 @@
       "empty": "Todavía no hay presupuestos. Los agentes gastan sin límite.",
       "unpriced": "{count, plural, one {# llamada a un modelo este mes no tiene precio y cuenta como 0 $. Indica su precio en los precios de modelos.} other {# llamadas a modelos este mes no tienen precio y cuentan como 0 $. Indica sus precios en los precios de modelos.}}",
       "noEmail": "No hay proveedor de correo configurado, así que los avisos solo aparecen aquí."
+    },
+    "workflows": {
+      "new": "Nuevo flujo de trabajo",
+      "edit": "Editar flujo de trabajo",
+      "step": "Paso {number}",
+      "addStep": "Añadir paso",
+      "removeStep": "Quitar el paso {number}",
+      "review": "Revisa el trabajo y puede devolverlo",
+      "backTo": "Devolver a",
+      "manual": "Solo a mano",
+      "webhookTrigger": "Se llama a un webhook",
+      "webhookExplain": "La dirección se muestra una vez, al guardar. Quien la tenga puede iniciar este flujo.",
+      "webhookTitle": "Dirección del webhook",
+      "webhookOnce": "Cópiala ahora: no se volverá a mostrar. Quien la tenga puede iniciar este flujo.",
+      "newWebhook": "Nueva dirección de webhook",
+      "webhookReplaced": "La dirección anterior ya no funciona",
+      "input": "¿En qué debe trabajar? (opcional)",
+      "started": "Flujo iniciado",
+      "pause": "Pausar flujo",
+      "resume": "Reanudar flujo",
+      "cancelRun": "Detener esta ejecución",
+      "deleteMessage": "Se eliminan el flujo de trabajo y su historial de ejecuciones.",
+      "empty": "Aún no hay flujos de trabajo",
+      "emptyHint": "Un flujo de trabajo pasa la tarea de un agente al siguiente.",
+      "noAgentsHint": "Un flujo necesita un agente para cada paso.",
+      "loadFailed": "No se pudieron cargar los flujos de trabajo"
     }
   },
   "settings": {

@@ -307,6 +307,32 @@
       "empty": "Henüz bütçe yok. Ajanlar sınırsız harcıyor.",
       "unpriced": "{count, plural, one {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatını model fiyatlarından girin.} other {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatlarını model fiyatlarından girin.}}",
       "noEmail": "E-posta sağlayıcısı kurulmadığı için uyarılar yalnızca burada görünür."
+    },
+    "workflows": {
+      "new": "Yeni iş akışı",
+      "edit": "İş akışını düzenle",
+      "step": "Adım {number}",
+      "addStep": "Adım ekle",
+      "removeStep": "{number}. adımı kaldır",
+      "review": "İşi inceler ve geri gönderebilir",
+      "backTo": "Geri gönder",
+      "manual": "Yalnızca elle",
+      "webhookTrigger": "Bir webhook çağrıldığında",
+      "webhookExplain": "Adres, kaydettikten sonra bir kez gösterilir. Adrese sahip olan herkes bu iş akışını başlatabilir.",
+      "webhookTitle": "Webhook adresi",
+      "webhookOnce": "Şimdi kopyalayın: tekrar gösterilmez. Adrese sahip olan herkes bu iş akışını başlatabilir.",
+      "newWebhook": "Yeni webhook adresi",
+      "webhookReplaced": "Eski adres artık çalışmıyor",
+      "input": "Ne üzerinde çalışsın? (isteğe bağlı)",
+      "started": "İş akışı başlatıldı",
+      "pause": "İş akışını duraklat",
+      "resume": "İş akışını sürdür",
+      "cancelRun": "Bu çalıştırmayı durdur",
+      "deleteMessage": "İş akışı ve çalıştırma geçmişi silinir.",
+      "empty": "Henüz iş akışı yok",
+      "emptyHint": "İş akışı, işi bir temsilciden sonrakine aktarır.",
+      "noAgentsHint": "İş akışının her adımı için bir temsilci gerekir.",
+      "loadFailed": "İş akışları yüklenemedi"
     }
   },
   "settings": {

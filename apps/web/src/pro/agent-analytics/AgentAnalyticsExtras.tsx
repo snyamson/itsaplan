@@ -52,6 +52,14 @@ export default function AgentAnalyticsExtras({
           label: row.name || t('deleted'),
         }))}
       />
+      <AgentSpendPanel
+        panel="byWorkflow"
+        rows={data.workflows.map((row) => ({
+          ...row,
+          key: String(row.workflowId),
+          label: row.name || t('deleted'),
+        }))}
+      />
       <AgentToolsPanel tools={data.tools} />
       <AgentRunTimePanel data={data} />
     </div>

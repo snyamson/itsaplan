@@ -307,6 +307,32 @@
       "empty": "还没有预算。智能体的支出没有上限。",
       "unpriced": "{count, plural, other {本月有 # 次模型调用没有价格，按 $0 计算。请在模型价格中设置。}}",
       "noEmail": "尚未设置邮件服务，提醒仅在此处显示。"
+    },
+    "workflows": {
+      "new": "新建工作流",
+      "edit": "编辑工作流",
+      "step": "步骤 {number}",
+      "addStep": "添加步骤",
+      "removeStep": "移除步骤 {number}",
+      "review": "审核工作，并可退回",
+      "backTo": "退回到",
+      "manual": "仅手动",
+      "webhookTrigger": "Webhook 被调用时",
+      "webhookExplain": "保存后地址只显示一次。拿到地址的任何人都能启动此工作流。",
+      "webhookTitle": "Webhook 地址",
+      "webhookOnce": "请现在复制，之后不再显示。拿到地址的任何人都能启动此工作流。",
+      "newWebhook": "生成新的 Webhook 地址",
+      "webhookReplaced": "旧地址已失效",
+      "input": "要处理什么？（可选）",
+      "started": "工作流已启动",
+      "pause": "暂停工作流",
+      "resume": "恢复工作流",
+      "cancelRun": "停止本次运行",
+      "deleteMessage": "工作流及其运行记录将被删除。",
+      "empty": "还没有工作流",
+      "emptyHint": "工作流把任务从一个智能体传给下一个。",
+      "noAgentsHint": "工作流的每个步骤都需要一个智能体。",
+      "loadFailed": "无法加载工作流"
     }
   },
   "settings": {

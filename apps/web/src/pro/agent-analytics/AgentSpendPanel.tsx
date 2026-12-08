@@ -11,7 +11,7 @@ export default function AgentSpendPanel({
   panel,
   rows,
 }: {
-  panel: 'byPerson' | 'byTrigger' | 'bySchedule';
+  panel: 'byPerson' | 'byTrigger' | 'bySchedule' | 'byWorkflow';
   rows: (SpendTotals & { key: string; label: string })[];
 }) {
   const t = useTranslations('agentAnalytics.preview');

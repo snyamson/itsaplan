@@ -307,6 +307,32 @@
       "empty": "Belum ada anggaran. Agen membelanjakan tanpa batas.",
       "unpriced": "{count, plural, other {# panggilan model bulan ini tidak punya harga dan dihitung $0. Tetapkan harganya di harga model.}}",
       "noEmail": "Penyedia email belum disiapkan, jadi peringatan hanya tampil di sini."
+    },
+    "workflows": {
+      "new": "Alur kerja baru",
+      "edit": "Edit alur kerja",
+      "step": "Langkah {number}",
+      "addStep": "Tambah langkah",
+      "removeStep": "Hapus langkah {number}",
+      "review": "Meninjau pekerjaan dan bisa mengembalikannya",
+      "backTo": "Kembalikan ke",
+      "manual": "Hanya secara manual",
+      "webhookTrigger": "Webhook dipanggil",
+      "webhookExplain": "Alamat ditampilkan sekali, setelah disimpan. Siapa pun yang memilikinya bisa menjalankan alur kerja ini.",
+      "webhookTitle": "Alamat webhook",
+      "webhookOnce": "Salin sekarang: tidak akan ditampilkan lagi. Siapa pun yang memilikinya bisa menjalankan alur kerja ini.",
+      "newWebhook": "Alamat webhook baru",
+      "webhookReplaced": "Alamat lama tidak berfungsi lagi",
+      "input": "Apa yang harus dikerjakan? (opsional)",
+      "started": "Alur kerja dimulai",
+      "pause": "Jeda alur kerja",
+      "resume": "Lanjutkan alur kerja",
+      "cancelRun": "Hentikan proses ini",
+      "deleteMessage": "Alur kerja dan riwayat prosesnya dihapus.",
+      "empty": "Belum ada alur kerja",
+      "emptyHint": "Alur kerja meneruskan pekerjaan dari satu agen ke agen berikutnya.",
+      "noAgentsHint": "Alur kerja memerlukan agen untuk tiap langkah.",
+      "loadFailed": "Gagal memuat alur kerja"
     }
   },
   "settings": {

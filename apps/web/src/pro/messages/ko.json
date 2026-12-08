@@ -307,6 +307,32 @@
       "empty": "아직 예산이 없습니다. 에이전트가 한도 없이 지출합니다.",
       "unpriced": "{count, plural, other {이번 달 모델 호출 #건은 가격이 없어 $0로 계산됩니다. 모델 가격에서 설정하세요.}}",
       "noEmail": "이메일 제공업체가 설정되지 않아 경고는 여기에만 표시됩니다."
+    },
+    "workflows": {
+      "new": "새 워크플로",
+      "edit": "워크플로 편집",
+      "step": "{number}단계",
+      "addStep": "단계 추가",
+      "removeStep": "{number}단계 삭제",
+      "review": "작업을 검토하고 되돌려 보낼 수 있음",
+      "backTo": "되돌려 보낼 단계",
+      "manual": "수동으로만",
+      "webhookTrigger": "웹훅이 호출될 때",
+      "webhookExplain": "주소는 저장한 뒤 한 번만 표시됩니다. 주소를 가진 누구나 이 워크플로를 시작할 수 있습니다.",
+      "webhookTitle": "웹훅 주소",
+      "webhookOnce": "지금 복사하세요. 다시 표시되지 않습니다. 주소를 가진 누구나 이 워크플로를 시작할 수 있습니다.",
+      "newWebhook": "새 웹훅 주소",
+      "webhookReplaced": "이전 주소는 더 이상 작동하지 않습니다",
+      "input": "무엇을 작업할까요? (선택)",
+      "started": "워크플로를 시작했습니다",
+      "pause": "워크플로 일시 중지",
+      "resume": "워크플로 다시 시작",
+      "cancelRun": "이 실행 중지",
+      "deleteMessage": "워크플로와 실행 기록이 삭제됩니다.",
+      "empty": "아직 워크플로가 없습니다",
+      "emptyHint": "워크플로는 작업을 한 에이전트에서 다음 에이전트로 넘깁니다.",
+      "noAgentsHint": "워크플로의 각 단계에는 에이전트가 필요합니다.",
+      "loadFailed": "워크플로를 불러오지 못했습니다"
     }
   },
   "settings": {

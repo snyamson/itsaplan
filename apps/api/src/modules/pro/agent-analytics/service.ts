@@ -1,5 +1,6 @@
 import { db, agentRun, agentSchedule, user } from '@repo/db';
 import { inArray, sql } from 'drizzle-orm';
+import { workflow, workflowRun, workflowRunStep } from '@repo/db/schema/pro';
 import { iso, num } from '#shared/lib';
 import {
   analyticsWindow,
@@ -13,8 +14,8 @@ import { estimateCost, longInputSizes } from '#modules/agents/core/runtime/model
 import { spansTableExists } from '#modules/agents/core/runtime/store';
 
 // What the agent dashboard adds to the core's figures, over the same traces and window:
-// spend split by who started a run, what triggered it and its schedule, the tools the runs
-// called, and how long the runs took.
+// spend split by who started a run, what triggered it, its schedule and its workflow, the
+// tools the runs called, and how long the runs took.
 
 // A chat carries the member who wrote, and a queued run its id, which names the person
 // who mentioned the agent. A run with neither a trigger nor a run id is a chat.
@@ -24,7 +25,13 @@ function startedRuns(scope: AnalyticsScope, from: Date) {
            coalesce(t.metadata->>'trigger', 'chat') AS trigger,
            coalesce(t.metadata->>'userId', mention.requested_by_user_id) AS person_id,
            CASE WHEN t.metadata->>'scheduleId' ~ '^[0-9]+$'
-                THEN (t.metadata->>'scheduleId')::int END AS schedule_id
+                THEN (t.metadata->>'scheduleId')::int END AS schedule_id,
+           (SELECT r.workflow_id
+              FROM ${workflowRunStep} s
+              JOIN ${workflowRun} r ON r.id = s.run_id
+             WHERE s.agent_run_id = CASE WHEN t.metadata->>'runId' ~ '^[0-9]{1,9}$'
+                                         THEN (t.metadata->>'runId')::int END
+             LIMIT 1) AS workflow_id
       FROM (${tracedRuns(scope, from)}) t
       LEFT JOIN ${agentRun} mention
         ON t.metadata->>'trigger' = 'mention'
@@ -33,7 +40,12 @@ function startedRuns(scope: AnalyticsScope, from: Date) {
   `;
 }
 
-type GroupRow = { trigger: string; person_id: string | null; schedule_id: number | null };
+type GroupRow = {
+  trigger: string;
+  person_id: string | null;
+  schedule_id: number | null;
+  workflow_id: number | null;
+};
 type RunsRow = GroupRow & { runs: number; errors: number };
 type CallRow = GroupRow & {
   provider: string | null;
@@ -60,15 +72,15 @@ async function spend(scope: AnalyticsScope, from: Date) {
   );
   const [runs, calls, own] = await Promise.all([
     db.execute(sql`
-      SELECT trigger, person_id, schedule_id,
+      SELECT trigger, person_id, schedule_id, workflow_id,
              count(*)::int AS runs,
              count(*) FILTER (WHERE failed)::int AS errors
         FROM (${startedRuns(scope, from)}) runs
-       GROUP BY 1, 2, 3`),
+       GROUP BY 1, 2, 3, 4`),
     // Split by the long-input sizes a call reaches, as the core's dashboard prices them.
     db.execute(sql`
       WITH runs AS (${startedRuns(scope, from)})
-      SELECT runs.trigger, runs.person_id, runs.schedule_id,
+      SELECT runs.trigger, runs.person_id, runs.schedule_id, runs.workflow_id,
              s.attributes->>'provider' AS provider,
              s.attributes->>'model' AS model,
              (SELECT count(*) FROM unnest(ARRAY[${sizes}]::bigint[]) AS size
@@ -83,13 +95,14 @@ async function spend(scope: AnalyticsScope, from: Date) {
         FROM mastra_ai_spans s
         JOIN runs ON runs.trace_id = s."traceId"
        WHERE s."spanType" = 'model_inference'
-       GROUP BY 1, 2, 3, 4, 5, 6`),
+       GROUP BY 1, 2, 3, 4, 5, 6, 7`),
     ownPrices(scope),
   ]);
 
   const people = new Map<string, AgentAnalyticsTotals>();
   const triggers = new Map<string, AgentAnalyticsTotals>();
   const schedules = new Map<number, AgentAnalyticsTotals>();
+  const workflows = new Map<number, AgentAnalyticsTotals>();
   const entry = <K>(map: Map<K, AgentAnalyticsTotals>, key: K) => {
     const found = map.get(key) ?? emptyTotals();
     map.set(key, found);
@@ -99,6 +112,7 @@ async function spend(scope: AnalyticsScope, from: Date) {
     entry(triggers, row.trigger),
     ...(row.person_id ? [entry(people, row.person_id)] : []),
     ...(row.schedule_id != null ? [entry(schedules, row.schedule_id)] : []),
+    ...(row.workflow_id != null ? [entry(workflows, row.workflow_id)] : []),
   ];
 
   for (const row of runs as unknown as RunsRow[]) {
@@ -124,7 +138,7 @@ async function spend(scope: AnalyticsScope, from: Date) {
       if (cost != null) totals.cost = (totals.cost ?? 0) + cost;
     }
   }
-  return { people, triggers, schedules };
+  return { people, triggers, schedules, workflows };
 }
 
 async function toolCalls(scope: AnalyticsScope, from: Date) {
@@ -170,11 +184,19 @@ const byCost = (a: AgentAnalyticsTotals, b: AgentAnalyticsTotals) =>
 export async function getAgentBreakdown(scope: AnalyticsScope, days: number) {
   const window = analyticsWindow(days);
   const result = { from: iso(window.from), to: iso(window.to) };
-  const empty = { ...result, people: [], triggers: [], schedules: [], tools: [], latency: [] };
+  const empty = {
+    ...result,
+    people: [],
+    triggers: [],
+    schedules: [],
+    workflows: [],
+    tools: [],
+    latency: [],
+  };
   if (scope.teamIds.length === 0 || scope.projectIds?.length === 0) return empty;
   if (!(await spansTableExists())) return empty;
 
-  const [{ people, triggers, schedules }, tools, latency] = await Promise.all([
+  const [{ people, triggers, schedules, workflows }, tools, latency] = await Promise.all([
     spend(scope, window.from),
     toolCalls(scope, window.from),
     runTimes(scope, window),
@@ -182,7 +204,8 @@ export async function getAgentBreakdown(scope: AnalyticsScope, days: number) {
 
   const personIds = [...people.keys()];
   const scheduleIds = [...schedules.keys()];
-  const [persons, scheduleRows] = await Promise.all([
+  const workflowIds = [...workflows.keys()];
+  const [persons, scheduleRows, workflowRows] = await Promise.all([
     personIds.length
       ? db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, personIds))
       : [],
@@ -192,11 +215,18 @@ export async function getAgentBreakdown(scope: AnalyticsScope, days: number) {
           .from(agentSchedule)
           .where(inArray(agentSchedule.id, scheduleIds))
       : [],
+    workflowIds.length
+      ? db
+          .select({ id: workflow.id, name: workflow.name })
+          .from(workflow)
+          .where(inArray(workflow.id, workflowIds))
+      : [],
   ]);
   const nameOf = <K>(rows: { id: K; name: string }[]) =>
     new Map(rows.map((row) => [row.id, row.name]));
   const personName = nameOf(persons);
   const scheduleName = nameOf(scheduleRows);
+  const workflowName = nameOf(workflowRows);
 
   // A deleted person or schedule keeps its figures under an empty name.
   return {
@@ -209,6 +239,13 @@ export async function getAgentBreakdown(scope: AnalyticsScope, days: number) {
       .map(([scheduleId, totals]) => ({
         scheduleId,
         name: scheduleName.get(scheduleId) ?? '',
+        ...totals,
+      }))
+      .sort(byCost),
+    workflows: [...workflows]
+      .map(([workflowId, totals]) => ({
+        workflowId,
+        name: workflowName.get(workflowId) ?? '',
         ...totals,
       }))
       .sort(byCost),

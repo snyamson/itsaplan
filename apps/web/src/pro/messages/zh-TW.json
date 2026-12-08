@@ -307,6 +307,32 @@
       "empty": "尚無預算。代理程式的支出沒有上限。",
       "unpriced": "{count, plural, other {本月有 # 次模型呼叫沒有價格，以 $0 計算。請在模型價格中設定。}}",
       "noEmail": "尚未設定郵件服務，提醒僅在此顯示。"
+    },
+    "workflows": {
+      "new": "新增工作流程",
+      "edit": "編輯工作流程",
+      "step": "步驟 {number}",
+      "addStep": "新增步驟",
+      "removeStep": "移除步驟 {number}",
+      "review": "審查工作，並可退回",
+      "backTo": "退回至",
+      "manual": "僅手動",
+      "webhookTrigger": "Webhook 被呼叫時",
+      "webhookExplain": "儲存後網址只顯示一次。取得網址的任何人都能啟動此工作流程。",
+      "webhookTitle": "Webhook 網址",
+      "webhookOnce": "請立即複製，之後不再顯示。取得網址的任何人都能啟動此工作流程。",
+      "newWebhook": "產生新的 Webhook 網址",
+      "webhookReplaced": "舊網址已失效",
+      "input": "要處理什麼？（選填）",
+      "started": "工作流程已啟動",
+      "pause": "暫停工作流程",
+      "resume": "繼續工作流程",
+      "cancelRun": "停止本次執行",
+      "deleteMessage": "工作流程及其執行紀錄將被刪除。",
+      "empty": "還沒有工作流程",
+      "emptyHint": "工作流程將任務從一個代理傳給下一個。",
+      "noAgentsHint": "工作流程的每個步驟都需要一個代理。",
+      "loadFailed": "無法載入工作流程"
     }
   },
   "settings": {

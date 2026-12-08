@@ -14,6 +14,7 @@ export const AgentBreakdownResponse = t.Object({
   people: t.Array(t.Object({ userId: t.String(), name: t.String(), ...totals })),
   triggers: t.Array(t.Object({ trigger: t.String(), ...totals })),
   schedules: t.Array(t.Object({ scheduleId: t.Number(), name: t.String(), ...totals })),
+  workflows: t.Array(t.Object({ workflowId: t.Number(), name: t.String(), ...totals })),
   tools: t.Array(t.Object({ name: t.String(), calls: t.Number(), errors: t.Number() })),
   latency: t.Array(
     t.Object({
