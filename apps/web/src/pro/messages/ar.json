@@ -249,6 +249,13 @@
       "change": "تغيير",
       "remove": "إزالة",
       "saved": "تم حفظ الهوية البصرية"
+    },
+    "agentAnalytics": {
+      "empty": "لا توجد بيانات في هذه الفترة.",
+      "runs": "{count, plural, one {تشغيل واحد} two {تشغيلان} few {# عمليات تشغيل} other {# عملية تشغيل}}",
+      "failed": "فشل: {count}",
+      "chat": "محادثة",
+      "deleted": "محذوف"
     }
   }
 }

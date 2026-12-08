@@ -5,6 +5,13 @@ import type { MessageTree } from '@/i18n/messages';
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
   pro: {
+    agentAnalytics: {
+      empty: 'Nothing in this period.',
+      runs: '{count, plural, one {# run} other {# runs}}',
+      failed: '{count} failed',
+      chat: 'Chat',
+      deleted: 'Deleted',
+    },
     brand: {
       title: 'Branding',
       name: 'Name',

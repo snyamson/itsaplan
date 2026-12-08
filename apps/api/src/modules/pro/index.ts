@@ -7,6 +7,7 @@ import { errors } from '#shared/responses';
 import { WorkspaceResponse, workspaceParams } from '#modules/workspaces/model';
 import { createOwnWorkspace, getWorkspace, workspaceCreation } from '#modules/workspaces/service';
 import { brandRoutes } from './brand';
+import { agentBreakdownRoutes } from './agent-analytics';
 import { exportAuditEvents, listAuditEvents, type AuditScope } from './audit-log';
 import { getWorkspaceDashboard } from './dashboard';
 import { databaseRoutes } from './databases';
@@ -45,6 +46,7 @@ export const proRoutes = new Elysia({ name: 'pro', detail: { tags: ['Workspaces'
   .use(guards)
   .use(databaseRoutes)
   .use(vaultRoutes)
+  .use(agentBreakdownRoutes)
   .use(brandRoutes)
 
   .get('/workspaces/creation', ({ user }) => workspaceCreation(requireUser(user)), {

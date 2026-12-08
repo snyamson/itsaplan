@@ -249,6 +249,13 @@
       "change": "Cambia",
       "remove": "Rimuovi",
       "saved": "Identità del marchio salvata"
+    },
+    "agentAnalytics": {
+      "empty": "Nessun dato in questo periodo.",
+      "runs": "{count, plural, one {# esecuzione} other {# esecuzioni}}",
+      "failed": "non riuscite: {count}",
+      "chat": "Chat",
+      "deleted": "Eliminato"
     }
   }
 }

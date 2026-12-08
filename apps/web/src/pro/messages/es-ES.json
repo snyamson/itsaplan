@@ -249,6 +249,13 @@
       "change": "Cambiar",
       "remove": "Quitar",
       "saved": "Marca guardada"
+    },
+    "agentAnalytics": {
+      "empty": "No hay datos en este periodo.",
+      "runs": "{count, plural, one {# ejecución} other {# ejecuciones}}",
+      "failed": "fallidas: {count}",
+      "chat": "Chat",
+      "deleted": "Eliminado"
     }
   }
 }

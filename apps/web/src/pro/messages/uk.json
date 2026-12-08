@@ -249,6 +249,13 @@
       "change": "Замінити",
       "remove": "Вилучити",
       "saved": "Брендинг збережено"
+    },
+    "agentAnalytics": {
+      "empty": "За цей період даних немає.",
+      "runs": "{count, plural, one {# запуск} few {# запуски} many {# запусків} other {# запуску}}",
+      "failed": "з помилкою: {count}",
+      "chat": "Чат",
+      "deleted": "Видалено"
     }
   }
 }

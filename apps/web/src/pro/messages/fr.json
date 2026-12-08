@@ -249,6 +249,13 @@
       "change": "Changer",
       "remove": "Retirer",
       "saved": "Image de marque enregistrée"
+    },
+    "agentAnalytics": {
+      "empty": "Aucune donnée sur la période.",
+      "runs": "{count, plural, one {# exécution} other {# exécutions}}",
+      "failed": "échecs : {count}",
+      "chat": "Discussion",
+      "deleted": "Supprimé"
     }
   }
 }

@@ -249,6 +249,13 @@
       "change": "更换",
       "remove": "移除",
       "saved": "品牌设置已保存"
+    },
+    "agentAnalytics": {
+      "empty": "此时间段内没有数据。",
+      "runs": "{count, plural, other {# 次运行}}",
+      "failed": "失败：{count}",
+      "chat": "聊天",
+      "deleted": "已删除"
     }
   }
 }
