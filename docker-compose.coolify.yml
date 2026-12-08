@@ -145,10 +145,6 @@ services:
       S3_SECRET_ACCESS_KEY: ${SERVICE_PASSWORD_MINIO}
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-}
-      # The mail service on the private network and the secret it accepts (32 characters or
-      # more). Mail is off while either is empty.
-      MAIL_ENGINE_URL: ${MAIL_ENGINE_URL:-}
-      MAIL_BRIDGE_SECRET: ${MAIL_BRIDGE_SECRET:-}
       # Hosts trusted even though they resolve privately. Also governs webhook URL
       # validation and attachment import.
       SSRF_ALLOWED_HOSTS: ${SSRF_ALLOWED_HOSTS:-}

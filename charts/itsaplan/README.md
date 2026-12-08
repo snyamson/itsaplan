@@ -201,7 +201,6 @@ god mode, under **License**.
 | `api.env.GIT_WEBHOOK_BASE_URL`        | Public origin for incoming Git webhooks                   | (unset, uses `API_URL`)          |
 | `api.env.WEB_PUSH_VAPID_PUBLIC_KEY`   | Web Push VAPID public key (api and worker)                | (unset, push off)                |
 | `api.env.WEB_PUSH_SUBJECT`            | Web Push contact, `mailto:` or `https:` (api and worker)  | (unset, push off)                |
-| `api.env.MAIL_ENGINE_URL`             | Address of the mail service (empty = mail off)            | (unset)                          |
 | `api.env.S3_BUCKET`                   | S3 bucket name                                            | `""`                             |
 | `api.env.S3_REGION`                   | S3 region                                                 | `us-east-1`                      |
 | `api.env.S3_FORCE_PATH_STYLE`         | S3 path-style access                                      | `"true"`                         |
@@ -307,7 +306,6 @@ god mode, under **License**.
 | `secrets.s3AccessKeyId`          | S3 access key (also RustFS root user)     | `""`    |
 | `secrets.s3SecretAccessKey`      | S3 secret key (also RustFS root password) | `""`    |
 | `secrets.webPushVapidPrivateKey` | Web Push VAPID private key (empty = off)  | `""`    |
-| `secrets.mailBridgeSecret`       | Secret of the mail service (empty = off)  | `""`    |
 
 ### External services
 

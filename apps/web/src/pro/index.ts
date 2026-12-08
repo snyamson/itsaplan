@@ -16,8 +16,6 @@ export { useCreateDatabaseView } from './databases/useCreateDatabaseView';
 export type { ViewType } from './databases/types';
 export { default as VaultPage } from './vault/VaultPage';
 export const vaultEnabled = true;
-export { default as MailPage } from './mail/MailPage';
-export { useMailNav } from './mail/hooks/useMailNav';
 // Keeps the welcome tour from linking to a Pro purchase.
 export const proEdition = true;
 export { default as WebsitePage } from './website/WebsitePage';

@@ -2,7 +2,6 @@
 // ../../drizzle-pro (drizzle.pro.config.ts), which the migrate step applies after the
 // core's as the build's own migrations, so the core's migration history stays upstream's.
 import {
-  type AnyPgColumn,
   bigserial,
   check,
   index,
@@ -188,40 +187,4 @@ export const userVaultHistory = pgTable(
     savedAt: timestamp('saved_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('user_vault_history_user_idx').on(t.userId, t.version)],
-);
-
-// Which mail engine user a member's mail is. Only one member may hold a mailbox.
-export const mailLink = pgTable('mail_link', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  engineUserId: text('engine_user_id').notNull().unique(),
-  engineEmail: text('engine_email').notNull(),
-  // Which signature goes into a new message, and which into a reply or a forward.
-  newSignatureId: text('new_signature_id').references((): AnyPgColumn => mailSignature.id, {
-    onDelete: 'set null',
-  }),
-  replySignatureId: text('reply_signature_id').references((): AnyPgColumn => mailSignature.id, {
-    onDelete: 'set null',
-  }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
-
-// A signature of a member's mail: a name to choose it by, and the formatted text, which may
-// carry a picture by its web address.
-export const mailSignature = pgTable(
-  'mail_signature',
-  {
-    id: text('id')
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
-    html: text('html').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [index('mail_signature_user_idx').on(t.userId)],
 );

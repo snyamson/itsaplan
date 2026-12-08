@@ -49,9 +49,6 @@ api:
     # TRUSTED_PROXIES: ""
     # Public origin for incoming Git webhooks when API_URL is private; unset uses API_URL.
     # GIT_WEBHOOK_BASE_URL: ""
-    # The mail service on the private network. Mail is off until this and
-    # secrets.mailBridgeSecret are set.
-    # MAIL_ENGINE_URL: ""
     # Web Push, read by the api and the worker. Push is off until both are set and
     # secrets.webPushVapidPrivateKey too; `bun run web-push:keys` prints a key pair.
     # WEB_PUSH_VAPID_PUBLIC_KEY: ""
@@ -185,8 +182,6 @@ secrets:
   s3SecretAccessKey: ""
   # The VAPID private key of Web Push. Empty keeps push off.
   webPushVapidPrivateKey: ""
-  # The secret the mail service accepts, 32 characters or more. Empty keeps mail off.
-  mailBridgeSecret: ""
 
 # -- External database (when postgresql.enabled is false)
 externalDatabase:

@@ -59,8 +59,6 @@ export const runnerQueuePath = (ref: string) => aiTeamPath(ref, 'queue');
 
 export const inboxPath = (ref: string) => `${projectPath(ref)}/inbox`;
 
-export const mailPath = (ref: string) => `${projectPath(ref)}/mail`;
-
 // A section of the 'work' group a build adds (see SettingsSection).
 export const workSectionPath = (ref: string, section: string) => `${projectPath(ref)}/${section}`;
 

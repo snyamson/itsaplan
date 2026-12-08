@@ -5,7 +5,6 @@ import {
   BookOpenText,
   Inbox,
   LayoutDashboard,
-  Mail,
   RefreshCw,
   SquareKanban,
   StickyNote,
@@ -18,7 +17,6 @@ import {
   dashboardsPath,
   documentsPath,
   inboxPath,
-  mailPath,
   initiativePath,
   initiativesPath,
   notesPath,
@@ -28,7 +26,7 @@ import {
   viewPath,
   workSectionPath,
 } from '@/utils/paths';
-import { useMailNav, useWebsiteStudio, vaultEnabled } from '@/cloud';
+import { useWebsiteStudio, vaultEnabled } from '@/cloud';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useProjectFeatures } from '@/hooks/useProjectFeatures';
 import { useInboxUnread } from '@/hooks/useInboxUnread';
@@ -52,7 +50,6 @@ export default function SidebarWorkNav({
 }) {
   const t = useTranslations('nav');
   const websiteStudio = useWebsiteStudio();
-  const mail = useMailNav();
   const pathname = usePathname();
   const routeSub = useShellRoute().sub;
   const { can } = usePermissions();
@@ -140,16 +137,6 @@ export default function SidebarWorkNav({
             disabled={disabled}
             badge={inboxUnread}
           />
-          {mail && (
-            <SidebarNavItem
-              href={projectKey ? mailPath(projectKey) : '#'}
-              icon={Mail}
-              label={t('mail')}
-              active={pathname.endsWith('/mail')}
-              disabled={disabled}
-              badge={mail.unread}
-            />
-          )}
           {workSections.map((s) => (
             <SidebarNavItem
               key={s.slug}

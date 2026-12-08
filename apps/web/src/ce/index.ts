@@ -45,10 +45,6 @@ export {
 } from './databases';
 export { default as VaultPage } from './VaultPage';
 export const vaultEnabled: boolean = false;
-export { default as MailPage } from './MailPage';
-export function useMailNav(): { unread: number } | null {
-  return null;
-}
 export { default as WebsitePage } from './WebsitePage';
 export function useWebsiteStudio(): string | null {
   return null;
