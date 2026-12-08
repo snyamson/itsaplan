@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "Descrizione",
+      "descriptionHint": "Cosa fa. Gli agenti la leggono per decidere quando chiamarlo.",
+      "method": "Metodo",
+      "pathHint": "Aggiunto all’indirizzo della connessione. Scrivi {example} per un valore nel percorso.",
+      "addParam": "Aggiungi parametro",
+      "paramName": "Nome",
+      "paramDescription": "Cosa inserire qui",
+      "type": "Tipo",
+      "place": "Inviato in",
+      "required": "Obbligatorio",
+      "removeParam": "Rimuovi parametro",
+      "saved": "Strumento salvato",
+      "noConnection": "Questo team non ha ancora una connessione HTTP API.",
+      "addConnection": "Aggiungine una in Integrazioni",
+      "types": {
+        "string": "Testo",
+        "number": "Numero",
+        "boolean": "Sì o no"
+      },
+      "places": {
+        "query": "Query",
+        "path": "Percorso",
+        "body": "Corpo"
+      }
+    },
     "workspaces": {
       "title": "Nuovo spazio di lavoro",
       "namePlaceholder": "Nome dello spazio di lavoro",

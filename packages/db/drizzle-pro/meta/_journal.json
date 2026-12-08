@@ -85,6 +85,13 @@
       "when": 1796738521170,
       "tag": "0011_agent_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796752907369,
+      "tag": "0012_http_tools",
+      "breakpoints": true
     }
   ]
 }

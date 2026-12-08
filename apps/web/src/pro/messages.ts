@@ -5,6 +5,32 @@ import type { MessageTree } from '@/i18n/messages';
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
   pro: {
+    httpTools: {
+      description: 'Description',
+      descriptionHint: 'What it does. Agents read this to decide when to call it.',
+      method: 'Method',
+      pathHint: 'Added to the connection’s address. Write {example} for a value in the path.',
+      addParam: 'Add parameter',
+      paramName: 'Name',
+      paramDescription: 'What to put here',
+      type: 'Type',
+      place: 'Sent in',
+      required: 'Required',
+      removeParam: 'Remove parameter',
+      saved: 'Tool saved',
+      noConnection: 'This team has no HTTP API connection yet.',
+      addConnection: 'Add one in Integrations',
+      types: {
+        string: 'Text',
+        number: 'Number',
+        boolean: 'Yes or no',
+      },
+      places: {
+        query: 'Query',
+        path: 'Path',
+        body: 'Body',
+      },
+    },
     budgets: {
       project: 'Project · {name}',
       projectScope: 'One project',

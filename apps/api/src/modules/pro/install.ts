@@ -12,6 +12,7 @@ import { setScimEmailPolicy } from '#modules/scim/email-policy';
 import { signInAudit, trackAuditedRequest } from './audit';
 import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
+import { installHttpTools } from './http-tools/install';
 import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from './email-domains';
 
 // The extension hooks of the Pro features, installed once before the api listens
@@ -20,6 +21,7 @@ export function installPro(): void {
   setOwnedWorkspaceLimit(0);
   setPersonalWorkspaces();
   installBudgets();
+  installHttpTools();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();

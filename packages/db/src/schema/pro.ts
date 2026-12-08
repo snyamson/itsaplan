@@ -17,7 +17,7 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { project, projectDocument, team, workspace } from './app';
+import { agentTool, project, projectDocument, team, workspace } from './app';
 import { user } from './auth';
 
 // One write somebody made through the api, or one sign-in. The workspace is the one the
@@ -240,3 +240,16 @@ export const agentSpendRun = pgTable(
   },
   (t) => [index('agent_spend_run_workspace_day_idx').on(t.workspaceId, t.day)],
 );
+
+// The request behind a team's own HTTP tool. The configured tool holds its connection and
+// is enabled on agents like any other, so deleting that one deletes this.
+export const httpTool = pgTable('http_tool', {
+  agentToolId: integer('agent_tool_id')
+    .primaryKey()
+    .references(() => agentTool.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  method: text('method').notNull(),
+  path: text('path').notNull(),
+  params: jsonb('params').notNull(),
+});

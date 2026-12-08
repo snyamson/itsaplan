@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "توضیحات",
+      "descriptionHint": "کاری که انجام می‌دهد. عامل‌ها آن را می‌خوانند تا بدانند چه زمانی فراخوانی‌اش کنند.",
+      "method": "روش",
+      "pathHint": "به نشانی اتصال افزوده می‌شود. برای مقداری در مسیر {example} بنویسید.",
+      "addParam": "افزودن پارامتر",
+      "paramName": "نام",
+      "paramDescription": "چه چیزی اینجا قرار گیرد",
+      "type": "نوع",
+      "place": "ارسال در",
+      "required": "الزامی",
+      "removeParam": "حذف پارامتر",
+      "saved": "ابزار ذخیره شد",
+      "noConnection": "این تیم هنوز اتصال HTTP API ندارد.",
+      "addConnection": "یکی در یکپارچه‌سازی‌ها اضافه کنید",
+      "types": {
+        "string": "متن",
+        "number": "عدد",
+        "boolean": "بله یا خیر"
+      },
+      "places": {
+        "query": "پرس‌وجو",
+        "path": "مسیر",
+        "body": "بدنه"
+      }
+    },
     "workspaces": {
       "title": "فضای کاری جدید",
       "namePlaceholder": "نام فضای کاری",

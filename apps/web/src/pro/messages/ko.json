@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "설명",
+      "descriptionHint": "도구가 하는 일입니다. 에이전트는 이 설명을 보고 언제 호출할지 결정합니다.",
+      "method": "메서드",
+      "pathHint": "연결 주소 뒤에 붙습니다. 경로에 들어갈 값은 {example}처럼 쓰세요.",
+      "addParam": "매개변수 추가",
+      "paramName": "이름",
+      "paramDescription": "여기에 넣을 값",
+      "type": "유형",
+      "place": "전송 위치",
+      "required": "필수",
+      "removeParam": "매개변수 삭제",
+      "saved": "도구를 저장했습니다",
+      "noConnection": "이 팀에는 아직 HTTP API 연결이 없습니다.",
+      "addConnection": "통합에서 추가하세요",
+      "types": {
+        "string": "텍스트",
+        "number": "숫자",
+        "boolean": "예/아니요"
+      },
+      "places": {
+        "query": "쿼리",
+        "path": "경로",
+        "body": "본문"
+      }
+    },
     "workspaces": {
       "title": "새 워크스페이스",
       "namePlaceholder": "워크스페이스 이름",

@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "Açıklama",
+      "descriptionHint": "Ne yaptığı. Ajanlar ne zaman çağıracaklarına bunu okuyarak karar verir.",
+      "method": "Yöntem",
+      "pathHint": "Bağlantı adresine eklenir. Yoldaki bir değer için {example} yazın.",
+      "addParam": "Parametre ekle",
+      "paramName": "Ad",
+      "paramDescription": "Buraya ne yazılacağı",
+      "type": "Tür",
+      "place": "Gönderildiği yer",
+      "required": "Zorunlu",
+      "removeParam": "Parametreyi kaldır",
+      "saved": "Araç kaydedildi",
+      "noConnection": "Bu ekibin henüz bir HTTP API bağlantısı yok.",
+      "addConnection": "Entegrasyonlar’dan ekleyin",
+      "types": {
+        "string": "Metin",
+        "number": "Sayı",
+        "boolean": "Evet veya hayır"
+      },
+      "places": {
+        "query": "Sorgu",
+        "path": "Yol",
+        "body": "Gövde"
+      }
+    },
     "workspaces": {
       "title": "Yeni çalışma alanı",
       "namePlaceholder": "Çalışma alanı adı",

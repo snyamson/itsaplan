@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "الوصف",
+      "descriptionHint": "ما الذي تفعله. يقرأ الوكلاء هذا ليقرروا متى يستدعونها.",
+      "method": "الطريقة",
+      "pathHint": "تُضاف إلى عنوان الاتصال. اكتب {example} لقيمة داخل المسار.",
+      "addParam": "إضافة معامل",
+      "paramName": "الاسم",
+      "paramDescription": "ما الذي يوضع هنا",
+      "type": "النوع",
+      "place": "يُرسل في",
+      "required": "مطلوب",
+      "removeParam": "إزالة المعامل",
+      "saved": "تم حفظ الأداة",
+      "noConnection": "لا يوجد لدى هذا الفريق اتصال HTTP API بعد.",
+      "addConnection": "أضف واحدًا من التكاملات",
+      "types": {
+        "string": "نص",
+        "number": "رقم",
+        "boolean": "نعم أو لا"
+      },
+      "places": {
+        "query": "الاستعلام",
+        "path": "المسار",
+        "body": "المتن"
+      }
+    },
     "workspaces": {
       "title": "مساحة عمل جديدة",
       "namePlaceholder": "اسم مساحة العمل",

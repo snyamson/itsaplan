@@ -9,6 +9,7 @@ export { default as serverBrand } from './brand/serverBrand';
 export { default as useBrand } from './brand/useBrand';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';
+export { default as useToolSources } from './useToolSources';
 export { default as useWorkspaceSections } from './useWorkspaceSections';
 export { default as WorkspaceRailActions } from './workspaces/WorkspaceRailActions';
 export { default as DatabaseBlock } from './databases/DatabaseBlock';

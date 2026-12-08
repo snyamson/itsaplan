@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "说明",
+      "descriptionHint": "它的用途。智能体根据这段说明决定何时调用。",
+      "method": "方法",
+      "pathHint": "追加在连接地址之后。路径中的值写作 {example}。",
+      "addParam": "添加参数",
+      "paramName": "名称",
+      "paramDescription": "这里应填什么",
+      "type": "类型",
+      "place": "发送位置",
+      "required": "必填",
+      "removeParam": "移除参数",
+      "saved": "工具已保存",
+      "noConnection": "该团队还没有 HTTP API 连接。",
+      "addConnection": "在集成中添加",
+      "types": {
+        "string": "文本",
+        "number": "数字",
+        "boolean": "是或否"
+      },
+      "places": {
+        "query": "查询",
+        "path": "路径",
+        "body": "请求体"
+      }
+    },
     "workspaces": {
       "title": "新建工作区",
       "namePlaceholder": "工作区名称",

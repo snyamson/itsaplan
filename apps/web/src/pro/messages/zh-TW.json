@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "說明",
+      "descriptionHint": "它的用途。代理依據這段說明決定何時呼叫。",
+      "method": "方法",
+      "pathHint": "附加在連線位址之後。路徑中的值寫作 {example}。",
+      "addParam": "新增參數",
+      "paramName": "名稱",
+      "paramDescription": "這裡應填什麼",
+      "type": "類型",
+      "place": "傳送位置",
+      "required": "必填",
+      "removeParam": "移除參數",
+      "saved": "工具已儲存",
+      "noConnection": "此團隊還沒有 HTTP API 連線。",
+      "addConnection": "在整合中新增",
+      "types": {
+        "string": "文字",
+        "number": "數字",
+        "boolean": "是或否"
+      },
+      "places": {
+        "query": "查詢",
+        "path": "路徑",
+        "body": "請求主體"
+      }
+    },
     "workspaces": {
       "title": "新增工作區",
       "namePlaceholder": "工作區名稱",

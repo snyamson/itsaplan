@@ -1,5 +1,31 @@
 {
   "pro": {
+    "httpTools": {
+      "description": "Deskripsi",
+      "descriptionHint": "Apa fungsinya. Agen membacanya untuk memutuskan kapan memanggilnya.",
+      "method": "Metode",
+      "pathHint": "Ditambahkan ke alamat koneksi. Tulis {example} untuk nilai di dalam jalur.",
+      "addParam": "Tambah parameter",
+      "paramName": "Nama",
+      "paramDescription": "Apa yang diisi di sini",
+      "type": "Tipe",
+      "place": "Dikirim di",
+      "required": "Wajib",
+      "removeParam": "Hapus parameter",
+      "saved": "Alat disimpan",
+      "noConnection": "Tim ini belum memiliki koneksi HTTP API.",
+      "addConnection": "Tambahkan di Integrasi",
+      "types": {
+        "string": "Teks",
+        "number": "Angka",
+        "boolean": "Ya atau tidak"
+      },
+      "places": {
+        "query": "Query",
+        "path": "Jalur",
+        "body": "Body"
+      }
+    },
     "workspaces": {
       "title": "Ruang kerja baru",
       "namePlaceholder": "Nama ruang kerja",
