@@ -169,8 +169,14 @@ export async function renewWebhook(id: number, scope: Scope) {
   return toDto(updated!, hook.url);
 }
 
-export async function deleteWorkflow(projectId: number, id: number): Promise<void> {
+export async function deleteWorkflow(projectId: number, id: number, userId: string): Promise<void> {
   await getWorkflow(projectId, id);
+  // The delete takes the runs with it, but not the agent runs they have queued.
+  const going = await db
+    .select({ id: workflowRun.id })
+    .from(workflowRun)
+    .where(and(eq(workflowRun.workflowId, id), eq(workflowRun.status, 'running')));
+  for (const run of going) await cancelRun(run.id, userId);
   await db.delete(workflow).where(eq(workflow.id, id));
 }
 

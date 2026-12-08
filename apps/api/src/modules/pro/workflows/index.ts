@@ -83,8 +83,8 @@ export const workflowRoutes = new Elysia({
 
   .delete(
     '/projects/:projectKey/workflows/:workflowId',
-    async ({ project, params }) => {
-      await deleteWorkflow(project.id, params.workflowId);
+    async ({ project, user, params }) => {
+      await deleteWorkflow(project.id, params.workflowId, requireUser(user).id);
       return noContent();
     },
     {

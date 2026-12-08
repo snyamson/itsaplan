@@ -220,6 +220,31 @@ describe('workflows', () => {
     expect(await queued()).toHaveLength(1);
   });
 
+  it('has no daily number on a cron unless one is set', async () => {
+    const { create } = await setup();
+    const id = (await create({ trigger: 'cron', cron: '0 * * * *' })).data!.id;
+
+    for (let time = 0; time < 21; time++) {
+      await db
+        .update(workflow)
+        .set({ nextRunAt: new Date(Date.now() - 1000) })
+        .where(eq(workflow.id, id));
+      await tickWorkflows();
+    }
+
+    expect(await queued()).toHaveLength(21);
+  });
+
+  it('cancels the queued agent run of a deleted workflow', async () => {
+    const { project, create, run } = await setup();
+    const workflowId = (await create()).data!.id;
+    await run(workflowId);
+
+    expect((await project.workflows({ workflowId }).delete()).status).toBe(204);
+
+    expect(await queued()).toMatchObject([{ status: 'canceled' }]);
+  });
+
   it('starts from its webhook address with the body as data', async () => {
     const { project, create } = await setup();
     const created = await create({ trigger: 'webhook', options: { perDay: 2 } });

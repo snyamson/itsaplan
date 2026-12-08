@@ -56,7 +56,7 @@ export function useWorkflowForm(initial: Workflow | undefined, agentId: number |
     const { trigger, filter } = form;
     let options: Record<string, unknown> = {};
     if (isEventTrigger(trigger)) options = { ...filter };
-    else if (trigger !== 'manual' && filter.perDay) options = { perDay: filter.perDay };
+    else if (trigger === 'webhook' && filter.perDay) options = { perDay: filter.perDay };
     return {
       name,
       status: initial?.status ?? 'active',

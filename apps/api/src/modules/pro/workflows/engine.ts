@@ -112,10 +112,18 @@ async function queueStep(
     .values({ runId: run.id, stepIndex: index, agentId: step.agentId, agentRunId, got });
 }
 
+// The automatic runs a workflow may start in 24 hours. A cron one has its times to go by,
+// so it has a number only when one is set.
+function dailyNumber(flow: Workflow, trigger: string): number | null {
+  const { perDay } = flow.options as ScheduleFilter;
+  return perDay ?? (trigger === 'cron' ? null : DEFAULT_PER_DAY);
+}
+
 // Null when an automatic start is over the workflow's number for the last 24 hours.
 export async function startRun(flow: Workflow, start: Start): Promise<number | null> {
   return db.transaction(async (tx) => {
-    if (start.trigger !== 'manual') {
+    const cap = start.trigger === 'manual' ? null : dailyNumber(flow, start.trigger);
+    if (cap !== null) {
       await tx.execute(sql`select pg_advisory_xact_lock(${CAP_LOCK_NS}, ${flow.id})`);
       const [{ runs }] = await tx
         .select({ runs: count() })
@@ -127,7 +135,7 @@ export async function startRun(flow: Workflow, start: Start): Promise<number | n
             gt(workflowRun.createdAt, sql`now() - interval '24 hours'`),
           ),
         );
-      if (runs >= ((flow.options as ScheduleFilter).perDay ?? DEFAULT_PER_DAY)) return null;
+      if (runs >= cap) return null;
     }
     const [run] = await tx
       .insert(workflowRun)
@@ -216,18 +224,30 @@ async function proceed(tx: DbExecutor, flow: Workflow, run: Run, done: RunStep):
 export async function advance(agentRunId: number): Promise<void> {
   const [ended] = await db.select().from(agentRun).where(eq(agentRun.id, agentRunId));
   if (!ended || ended.status === 'pending') return;
+  const ofStep = and(
+    eq(workflowRunStep.agentRunId, agentRunId),
+    eq(workflowRunStep.status, 'running'),
+  );
   await db.transaction(async (tx) => {
-    const [step] = await tx
-      .update(workflowRunStep)
-      .set({ status: ended.status, output: ended.output, finishedAt: new Date() })
-      .where(and(eq(workflowRunStep.agentRunId, agentRunId), eq(workflowRunStep.status, 'running')))
-      .returning();
-    if (!step) return;
+    const [found] = await tx
+      .select({ runId: workflowRunStep.runId })
+      .from(workflowRunStep)
+      .where(ofStep);
+    if (!found) return;
+    // The run is locked before its step, the order a cancel takes them in, so a cancel
+    // cannot land between this step ending and the next being queued.
     const [row] = await tx
       .select()
       .from(workflowRun)
       .innerJoin(workflow, eq(workflow.id, workflowRun.workflowId))
-      .where(and(eq(workflowRun.id, step.runId), eq(workflowRun.status, 'running')));
+      .where(and(eq(workflowRun.id, found.runId), eq(workflowRun.status, 'running')))
+      .for('update', { of: workflowRun });
+    const [step] = await tx
+      .update(workflowRunStep)
+      .set({ status: ended.status, output: ended.output, finishedAt: new Date() })
+      .where(ofStep)
+      .returning();
+    if (!step) return;
     if (!row) return;
     if (ended.status !== 'success') {
       return finish(tx, step.runId, ended.status, ended.lastError ?? undefined);

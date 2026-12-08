@@ -65,7 +65,7 @@ export default function WorkflowTriggerFields({
           />
         </SettingsScheduleField>
       )}
-      {trigger !== 'manual' && (
+      {(trigger === 'webhook' || isEventTrigger(trigger)) && (
         <SettingsScheduleField htmlFor="workflow-per-day" label={pro('perDay')}>
           <Input
             id="workflow-per-day"
