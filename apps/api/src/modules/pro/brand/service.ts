@@ -8,8 +8,16 @@ import { HttpError } from '#shared/lib';
 // object under `brand-logos/<uuid>`.
 const SETTING_KEY = 'brand';
 
-// No SVG: it can carry script and the raw route is public, and mail clients drop it.
-const LOGO_TYPES = /^image\/(png|jpe?g|webp)$/i;
+// Read from the bytes, since the sender names the type. No SVG: it can carry script and the
+// raw route is public, and mail clients drop it.
+function logoType(bytes: Buffer): string | null {
+  const starts = (signature: number[], at = 0) =>
+    signature.every((byte, index) => bytes[at + index] === byte);
+  if (starts([0x89, 0x50, 0x4e, 0x47])) return 'image/png';
+  if (starts([0xff, 0xd8, 0xff])) return 'image/jpeg';
+  if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+  return null;
+}
 
 interface StoredBrand {
   name: string | null;
@@ -58,11 +66,11 @@ export async function setBrandLogo(file: File) {
   if (file.size > maxAvatarMb * MB) {
     throw new HttpError(413, `Image exceeds the ${maxAvatarMb} MB limit`);
   }
-  if (!LOGO_TYPES.test(file.type)) {
-    throw new HttpError(400, 'The logo must be a PNG, JPEG or WebP image');
-  }
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const type = logoType(bytes);
+  if (!type) throw new HttpError(400, 'The logo must be a PNG, JPEG or WebP image');
   const id = randomUUID();
-  await putObject(logoKey(id), Buffer.from(await file.arrayBuffer()), file.type);
+  await putObject(logoKey(id), bytes, type);
   return replaceLogoId(id);
 }
 
@@ -71,7 +79,9 @@ export const clearBrandLogo = () => replaceLogoId(null);
 export async function readBrandLogo(id: string) {
   // Only the current logo is served, so the id never reaches the object store unchecked.
   if (id !== (await readStored()).logoId) throw new HttpError(404, 'Logo not found');
-  return getObject(logoKey(id));
+  return getObject(logoKey(id)).catch(() => {
+    throw new HttpError(404, 'Logo not found');
+  });
 }
 
 // Installed by ../install.ts, so emails and pull request comments carry the same brand.

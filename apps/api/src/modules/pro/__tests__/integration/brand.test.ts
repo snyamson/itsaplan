@@ -6,7 +6,8 @@ import { resetDb } from '#tests/helpers/db';
 import { instanceBrandProvider } from '../../brand/service';
 
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const logo = (type = 'image/png', name = 'logo.png') => new File([PNG], name, { type });
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+const logo = (content: BlobPart = PNG) => new File([content], 'logo.png', { type: 'image/png' });
 
 async function setup() {
   const owner = await signUpTestUser({ name: 'Root' });
@@ -53,9 +54,7 @@ describe('instance brand', () => {
     expect((await asOther.god.brand.put({ name: 'Mine' })).status).toBe(403);
     expect((await asOther.god.brand.logo.post({ file: logo() })).status).toBe(403);
     expect((await asOther.god.brand.logo.delete()).status).toBe(403);
-    expect(
-      (await asGod.god.brand.logo.post({ file: logo('image/svg+xml', 'logo.svg') })).status,
-    ).toBe(400);
+    expect((await asGod.god.brand.logo.post({ file: logo(SVG) })).status).toBe(400);
     expect((await asGod.god.brand.put({ name: 'a\r\nBcc: x@y.test' })).status).toBe(400);
   });
 
