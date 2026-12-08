@@ -249,6 +249,15 @@
       "change": "Ganti",
       "remove": "Hapus",
       "saved": "Merek disimpan"
+    },
+    "agentAnalytics": {
+      "empty": "Tidak ada data pada periode ini.",
+      "runs": "{count, plural, other {# eksekusi}}",
+      "failed": "gagal: {count}",
+      "chat": "Obrolan",
+      "deleted": "Dihapus",
+      "median": "Median",
+      "p95": "Persentil ke-95"
     }
   }
 }

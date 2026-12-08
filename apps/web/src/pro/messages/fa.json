@@ -249,6 +249,15 @@
       "change": "تغییر",
       "remove": "حذف",
       "saved": "نشان تجاری ذخیره شد"
+    },
+    "agentAnalytics": {
+      "empty": "در این بازه داده‌ای نیست.",
+      "runs": "{count, plural, one {# اجرا} other {# اجرا}}",
+      "failed": "ناموفق: {count}",
+      "chat": "گفتگو",
+      "deleted": "حذف‌شده",
+      "median": "میانه",
+      "p95": "صدک ۹۵"
     }
   }
 }

@@ -249,6 +249,15 @@
       "change": "Değiştir",
       "remove": "Kaldır",
       "saved": "Marka kaydedildi"
+    },
+    "agentAnalytics": {
+      "empty": "Bu dönemde veri yok.",
+      "runs": "{count, plural, one {# çalıştırma} other {# çalıştırma}}",
+      "failed": "başarısız: {count}",
+      "chat": "Sohbet",
+      "deleted": "Silinmiş",
+      "median": "Medyan",
+      "p95": "95. yüzdelik"
     }
   }
 }

@@ -2,6 +2,7 @@
 // ../ce, with the ones the Pro features replace exported from here instead. A named
 // export below takes precedence over the same name from the star export.
 export * from '../ce';
+export { default as AgentAnalyticsExtras } from './agent-analytics/AgentAnalyticsExtras';
 export { default as BrandMark } from './brand/BrandMark';
 export { default as GodSectionExtras } from './brand/GodSectionExtras';
 export { default as serverBrand } from './brand/serverBrand';

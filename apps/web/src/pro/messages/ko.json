@@ -249,6 +249,15 @@
       "change": "변경",
       "remove": "제거",
       "saved": "브랜딩이 저장되었습니다"
+    },
+    "agentAnalytics": {
+      "empty": "이 기간에는 데이터가 없습니다.",
+      "runs": "{count, plural, other {실행 #회}}",
+      "failed": "실패: {count}",
+      "chat": "채팅",
+      "deleted": "삭제됨",
+      "median": "중앙값",
+      "p95": "95번째 백분위수"
     }
   }
 }

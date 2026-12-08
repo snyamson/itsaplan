@@ -249,6 +249,15 @@
       "change": "Alterar",
       "remove": "Remover",
       "saved": "Marca salva"
+    },
+    "agentAnalytics": {
+      "empty": "Nenhum dado neste período.",
+      "runs": "{count, plural, one {# execução} other {# execuções}}",
+      "failed": "falhas: {count}",
+      "chat": "Chat",
+      "deleted": "Excluído",
+      "median": "Mediana",
+      "p95": "Percentil 95"
     }
   }
 }
