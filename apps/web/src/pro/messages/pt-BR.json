@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "Tipo",
+      "priority": "Prioridade",
+      "labels": "Rótulos",
+      "filterHint": "Não escolha nada para incluir todas as issues.",
+      "perDay": "Máximo de execuções em 24 horas",
+      "perDayHint": "Impede que agentes que reagem uns aos outros rodem sem fim. Vazio permite 20."
+    },
     "httpTools": {
       "description": "Descrição",
       "descriptionHint": "O que ela faz. Os agentes leem isto para decidir quando chamá-la.",
@@ -299,6 +307,20 @@
       "empty": "Ainda não há orçamentos. Os agentes gastam sem limite.",
       "unpriced": "{count, plural, one {# chamada de modelo neste mês não tem preço e conta como US$ 0. Defina o preço nos preços de modelos.} other {# chamadas de modelo neste mês não têm preço e contam como US$ 0. Defina os preços nos preços de modelos.}}",
       "noEmail": "Nenhum provedor de e-mail configurado, então os avisos aparecem só aqui."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "Uma issue é criada",
+          "assigned": "Uma issue é atribuída",
+          "label_added": "Uma etiqueta é adicionada"
+        },
+        "comment": {
+          "created": "Um comentário é adicionado"
+        }
+      }
     }
   }
 }

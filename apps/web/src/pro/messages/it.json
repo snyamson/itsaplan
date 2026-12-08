@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "Tipo",
+      "priority": "Priorità",
+      "labels": "Etichette",
+      "filterHint": "Non scegliere nulla per includere tutte le attività.",
+      "perDay": "Esecuzioni massime in 24 ore",
+      "perDayHint": "Impedisce ad agenti che reagiscono tra loro di girare senza fine. Vuoto consente 20."
+    },
     "httpTools": {
       "description": "Descrizione",
       "descriptionHint": "Cosa fa. Gli agenti la leggono per decidere quando chiamarlo.",
@@ -299,6 +307,20 @@
       "empty": "Ancora nessun budget. Gli agenti spendono senza limiti.",
       "unpriced": "{count, plural, one {# chiamata a un modello questo mese non ha un prezzo e conta come 0 $. Imposta il prezzo nei prezzi dei modelli.} other {# chiamate ai modelli questo mese non hanno un prezzo e contano come 0 $. Imposta i prezzi nei prezzi dei modelli.}}",
       "noEmail": "Nessun provider email configurato: gli avvisi compaiono solo qui."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "Viene creata un'issue",
+          "assigned": "Viene assegnata un'issue",
+          "label_added": "Viene aggiunta un'etichetta"
+        },
+        "comment": {
+          "created": "Viene aggiunto un commento"
+        }
+      }
     }
   }
 }

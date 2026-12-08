@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "Tipo",
+      "priority": "Prioridad",
+      "labels": "Etiquetas",
+      "filterHint": "No elijas nada para incluir todas las incidencias.",
+      "perDay": "Máximo de ejecuciones en 24 horas",
+      "perDayHint": "Evita que agentes que reaccionan entre sí se ejecuten sin fin. Vacío permite 20."
+    },
     "httpTools": {
       "description": "Descripción",
       "descriptionHint": "Qué hace. Los agentes la leen para decidir cuándo llamarla.",
@@ -299,6 +307,20 @@
       "empty": "Todavía no hay presupuestos. Los agentes gastan sin límite.",
       "unpriced": "{count, plural, one {# llamada a un modelo este mes no tiene precio y cuenta como 0 $. Indica su precio en los precios de modelos.} other {# llamadas a modelos este mes no tienen precio y cuentan como 0 $. Indica sus precios en los precios de modelos.}}",
       "noEmail": "No hay proveedor de correo configurado, así que los avisos solo aparecen aquí."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "Se crea un ticket",
+          "assigned": "Se asigna un ticket",
+          "label_added": "Se añade una etiqueta"
+        },
+        "comment": {
+          "created": "Se añade un comentario"
+        }
+      }
     }
   }
 }

@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "类型",
+      "priority": "优先级",
+      "labels": "标签",
+      "filterHint": "不选择则匹配所有事项。",
+      "perDay": "每 24 小时最多运行次数",
+      "perDayHint": "防止相互触发的智能体无休止地运行。留空为 20。"
+    },
     "httpTools": {
       "description": "说明",
       "descriptionHint": "它的用途。智能体根据这段说明决定何时调用。",
@@ -299,6 +307,20 @@
       "empty": "还没有预算。智能体的支出没有上限。",
       "unpriced": "{count, plural, other {本月有 # 次模型调用没有价格，按 $0 计算。请在模型价格中设置。}}",
       "noEmail": "尚未设置邮件服务，提醒仅在此处显示。"
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "创建工作项",
+          "assigned": "指派工作项",
+          "label_added": "添加标签"
+        },
+        "comment": {
+          "created": "添加评论"
+        }
+      }
     }
   }
 }

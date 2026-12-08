@@ -13,6 +13,7 @@ import { signInAudit, trackAuditedRequest } from './audit';
 import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
 import { installHttpTools } from './http-tools/install';
+import { installSchedules } from './schedules/install';
 import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from './email-domains';
 
 // The extension hooks of the Pro features, installed once before the api listens
@@ -22,6 +23,7 @@ export function installPro(): void {
   setPersonalWorkspaces();
   installBudgets();
   installHttpTools();
+  installSchedules();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
   setWorkspaceScim();

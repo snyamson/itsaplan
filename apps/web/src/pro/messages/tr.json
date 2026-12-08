@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "Tür",
+      "priority": "Öncelik",
+      "labels": "Etiketler",
+      "filterHint": "Hiçbiri seçilmezse tüm işler eşleşir.",
+      "perDay": "24 saatte en fazla çalışma",
+      "perDayHint": "Birbirine tepki veren ajanların sonsuza dek çalışmasını önler. Boşsa 20."
+    },
     "httpTools": {
       "description": "Açıklama",
       "descriptionHint": "Ne yaptığı. Ajanlar ne zaman çağıracaklarına bunu okuyarak karar verir.",
@@ -299,6 +307,20 @@
       "empty": "Henüz bütçe yok. Ajanlar sınırsız harcıyor.",
       "unpriced": "{count, plural, one {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatını model fiyatlarından girin.} other {Bu ay # model çağrısının fiyatı yok ve $0 sayılıyor. Fiyatlarını model fiyatlarından girin.}}",
       "noEmail": "E-posta sağlayıcısı kurulmadığı için uyarılar yalnızca burada görünür."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "Bir iş oluşturulduğunda",
+          "assigned": "Bir iş atandığında",
+          "label_added": "Bir etiket eklendiğinde"
+        },
+        "comment": {
+          "created": "Bir yorum eklendiğinde"
+        }
+      }
     }
   }
 }

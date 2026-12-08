@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "Tipe",
+      "priority": "Prioritas",
+      "labels": "Label",
+      "filterHint": "Tidak memilih apa pun berarti semua isu.",
+      "perDay": "Maksimum eksekusi per 24 jam",
+      "perDayHint": "Mencegah agen yang saling bereaksi berjalan tanpa henti. Kosong berarti 20."
+    },
     "httpTools": {
       "description": "Deskripsi",
       "descriptionHint": "Apa fungsinya. Agen membacanya untuk memutuskan kapan memanggilnya.",
@@ -299,6 +307,20 @@
       "empty": "Belum ada anggaran. Agen membelanjakan tanpa batas.",
       "unpriced": "{count, plural, other {# panggilan model bulan ini tidak punya harga dan dihitung $0. Tetapkan harganya di harga model.}}",
       "noEmail": "Penyedia email belum disiapkan, jadi peringatan hanya tampil di sini."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "Issue dibuat",
+          "assigned": "Issue ditugaskan",
+          "label_added": "Label ditambahkan"
+        },
+        "comment": {
+          "created": "Komentar ditambahkan"
+        }
+      }
     }
   }
 }

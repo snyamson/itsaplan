@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "유형",
+      "priority": "우선순위",
+      "labels": "라벨",
+      "filterHint": "아무것도 고르지 않으면 모든 이슈가 해당됩니다.",
+      "perDay": "24시간당 최대 실행 횟수",
+      "perDayHint": "서로 반응하는 에이전트가 끝없이 실행되는 것을 막습니다. 비워 두면 20회입니다."
+    },
     "httpTools": {
       "description": "설명",
       "descriptionHint": "도구가 하는 일입니다. 에이전트는 이 설명을 보고 언제 호출할지 결정합니다.",
@@ -299,6 +307,20 @@
       "empty": "아직 예산이 없습니다. 에이전트가 한도 없이 지출합니다.",
       "unpriced": "{count, plural, other {이번 달 모델 호출 #건은 가격이 없어 $0로 계산됩니다. 모델 가격에서 설정하세요.}}",
       "noEmail": "이메일 제공업체가 설정되지 않아 경고는 여기에만 표시됩니다."
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "이슈가 생성될 때",
+          "assigned": "이슈 담당자가 지정될 때",
+          "label_added": "라벨이 추가될 때"
+        },
+        "comment": {
+          "created": "댓글이 추가될 때"
+        }
+      }
     }
   }
 }

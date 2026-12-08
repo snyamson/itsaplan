@@ -4,7 +4,30 @@ import type { MessageTree } from '@/i18n/messages';
 // The English of the Pro features, merged into the catalogue the keys are typed against.
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
+  settings: {
+    schedules: {
+      types: {
+        issue: {
+          created: 'An issue is created',
+          assigned: 'An issue is assigned',
+          label_added: 'A label is added',
+        },
+        comment: {
+          created: 'A comment is added',
+        },
+      },
+    },
+  },
   pro: {
+    schedules: {
+      issueType: 'Type',
+      priority: 'Priority',
+      labels: 'Labels',
+      filterHint: 'Pick none to match every issue.',
+      perDay: 'Runs per 24 hours, at most',
+      perDayHint:
+        'Stops agents that react to each other from running without end. Empty allows 20.',
+    },
     httpTools: {
       description: 'Description',
       descriptionHint: 'What it does. Agents read this to decide when to call it.',

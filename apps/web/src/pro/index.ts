@@ -6,6 +6,7 @@ export { default as AgentAnalyticsExtras } from './agent-analytics/AgentAnalytic
 export { default as BrandMark } from './brand/BrandMark';
 export { default as GodSectionExtras } from './brand/GodSectionExtras';
 export { default as serverBrand } from './brand/serverBrand';
+export { default as ScheduleDialog } from './schedules/ScheduleDialog';
 export { default as useBrand } from './brand/useBrand';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';

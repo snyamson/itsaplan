@@ -1,5 +1,13 @@
 {
   "pro": {
+    "schedules": {
+      "issueType": "類型",
+      "priority": "優先順序",
+      "labels": "標籤",
+      "filterHint": "不選擇則符合所有項目。",
+      "perDay": "每 24 小時最多執行次數",
+      "perDayHint": "避免互相觸發的代理無止盡地執行。留空為 20。"
+    },
     "httpTools": {
       "description": "說明",
       "descriptionHint": "它的用途。代理依據這段說明決定何時呼叫。",
@@ -299,6 +307,20 @@
       "empty": "尚無預算。代理程式的支出沒有上限。",
       "unpriced": "{count, plural, other {本月有 # 次模型呼叫沒有價格，以 $0 計算。請在模型價格中設定。}}",
       "noEmail": "尚未設定郵件服務，提醒僅在此顯示。"
+    }
+  },
+  "settings": {
+    "schedules": {
+      "types": {
+        "issue": {
+          "created": "建立工作項目",
+          "assigned": "指派工作項目",
+          "label_added": "新增標籤"
+        },
+        "comment": {
+          "created": "新增留言"
+        }
+      }
     }
   }
 }
