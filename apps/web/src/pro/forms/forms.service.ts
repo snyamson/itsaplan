@@ -106,6 +106,9 @@ export function useRequestsQuery(projectKey: string, tab: RequestTab, paging: Pa
         `/projects/${projectKey}/form-requests?${pageQuery(paging, { tab })}`,
       ),
     placeholderData: keepPreviousData,
+    // Requests arrive from outside, with no event to say so.
+    refetchOnMount: 'always',
+    refetchInterval: 30_000,
   });
 }
 

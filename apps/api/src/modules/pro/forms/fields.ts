@@ -62,7 +62,13 @@ export function readAnswers(fields: FormField[], raw: string): Answer[] {
 // A stranger's text as markdown that shows it as written: no images that load from their
 // server, no links under other words, no markup.
 export function asPlainMarkdown(text: string): string {
-  return text.replace(/[\\`*_[\]()!#|~>-]/g, '\\$&').replace(/</g, '&lt;');
+  // The addresses are the odd parts of the split, left as written so they still open.
+  return text
+    .split(/(https?:\/\/[^\s[\]()<>`\\]+)/)
+    .map((part, index) =>
+      index % 2 ? part : part.replace(/[\\`*_[\]!#|~>]/g, '\\$&').replace(/</g, '&lt;'),
+    )
+    .join('');
 }
 
 export function requestMarkdown(request: { message: string; answers: unknown }): string {

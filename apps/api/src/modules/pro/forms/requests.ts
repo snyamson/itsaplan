@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gt, isNull, lte, ne, or, sql } from 'drizzle-orm';
-import { db, issue, projectColumn, teamWorkspaceId, user } from '@repo/db';
+import { db, issue, projectColumn, teamWorkspaceId, user, workspace } from '@repo/db';
 import { form, formRequest, formRequestFile, formRequestMessage } from '@repo/db/schema/pro';
 import { decryptSecret, type EncryptedSecret } from '@repo/crypto';
 import { createAttachment } from '#modules/attachments/service';
@@ -133,13 +133,18 @@ export async function replyToRequest(
   await db
     .insert(formRequestMessage)
     .values({ requestId: row.id, fromSender: false, authorName: author!.name, body: text });
-  const portal = await getPortal(await teamWorkspaceId(project.teamId, db));
+  const workspaceId = await teamWorkspaceId(project.teamId, db);
+  const portal = await getPortal(workspaceId);
+  const [owning] = await db
+    .select({ name: workspace.name })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId));
   const emailed =
     portal.enabled &&
     (await sendReplyEmail({
       to: row.email,
       locale: row.locale,
-      name: portal.name || project.name,
+      name: portal.name || owning!.name,
       subject: row.subject,
       body: text,
       token: decryptSecret(row.token as EncryptedSecret),

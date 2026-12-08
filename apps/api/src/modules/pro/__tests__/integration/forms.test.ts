@@ -119,7 +119,7 @@ describe('forms', () => {
   it('drops what a program fills in without telling it', async () => {
     const { submit, waiting } = await setup();
 
-    expect((await submit({ website: 'spam' })).status).toBe(202);
+    expect((await submit({ hp_field: 'spam' })).status).toBe(202);
 
     expect(await waiting()).toEqual([]);
   });

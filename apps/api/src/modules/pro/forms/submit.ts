@@ -49,7 +49,7 @@ export async function submitRequest(
 ): Promise<string> {
   const { form: asked, portal } = await openForm(slug);
   // A field people do not see, so what fills it in is a program. It is told all went well.
-  if (data.get('website')) return newToken();
+  if (data.get('hp_field')) return newToken();
 
   const name = textOf(data, 'name', 100);
   const email = textOf(data, 'email', 254);
