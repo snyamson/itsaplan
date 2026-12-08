@@ -333,6 +333,68 @@
       "emptyHint": "工作流把任务从一个智能体传给下一个。",
       "noAgentsHint": "工作流的每个步骤都需要一个智能体。",
       "loadFailed": "无法加载工作流"
+    },
+    "forms": {
+      "requests": "请求",
+      "forms": "表单",
+      "new": "新建表单",
+      "edit": "编辑表单",
+      "closed": "此工作区已关闭公开表单。工作区所有者可在工作区设置的“门户”中开启。",
+      "noForms": "还没有表单。",
+      "deleteBody": "表单将无法打开，已收到的请求会保留。",
+      "copyLink": "复制链接",
+      "copyEmbed": "复制嵌入代码",
+      "paused": "已关闭",
+      "intro": "表单上方的文字",
+      "alwaysAsked": "姓名、邮箱、主题和内容始终会询问。",
+      "addQuestion": "添加问题",
+      "accepting": "接收请求",
+      "saved": "已保存",
+      "question": "问题",
+      "answerType": "回答类型",
+      "types": {
+        "text": "短文本",
+        "long": "长文本",
+        "choice": "单选",
+        "checkbox": "复选框"
+      },
+      "choices": "选项，每行一个",
+      "required": "必填",
+      "noRequests": "这里没有请求。",
+      "status": {
+        "waiting": "等待中",
+        "accepted": "已接受",
+        "merged": "已合并",
+        "declined": "已拒绝"
+      },
+      "checked": "是",
+      "mergeInto": "搜索要合并到的事项",
+      "openIssue": "打开事项",
+      "tomorrow": "到明天",
+      "nextWeek": "一周",
+      "nextMonth": "一个月",
+      "wake": "移回等待",
+      "emailed": "回复已通过邮件发送",
+      "notEmailed": "回复已保存到私密链接。未发送邮件：请检查邮件设置。",
+      "write": "输入消息",
+      "unavailable": "此页面不可用。",
+      "sent": "您的请求已发送。",
+      "keepLink": "请保存此链接，以便跟进请求并查看回复。",
+      "openRequest": "打开您的请求",
+      "subject": "主题",
+      "message": "内容",
+      "send": "发送",
+      "files": "附件",
+      "filesHint": "图片或 PDF，最多 3 个文件，每个 5 MB。",
+      "senderStatus": {
+        "waiting": "已收到",
+        "accepted": "已接受",
+        "merged": "已并入现有事项",
+        "declined": "已关闭"
+      },
+      "messageSent": "消息已发送",
+      "logoSet": "已设置徽标",
+      "removeLogo": "移除徽标"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "添加评论"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "表单"
     }
   }
 }

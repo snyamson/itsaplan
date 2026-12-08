@@ -333,6 +333,68 @@
       "emptyHint": "Alur kerja meneruskan pekerjaan dari satu agen ke agen berikutnya.",
       "noAgentsHint": "Alur kerja memerlukan agen untuk tiap langkah.",
       "loadFailed": "Gagal memuat alur kerja"
+    },
+    "forms": {
+      "requests": "Permintaan",
+      "forms": "Formulir",
+      "new": "Formulir baru",
+      "edit": "Ubah formulir",
+      "closed": "Formulir publik dimatikan untuk ruang kerja ini. Pemiliknya menyalakannya di Portal pada pengaturan ruang kerja.",
+      "noForms": "Belum ada formulir.",
+      "deleteBody": "Formulir tidak bisa dibuka lagi. Permintaan yang diterima tetap ada.",
+      "copyLink": "Salin tautan",
+      "copyEmbed": "Salin kode sematan",
+      "paused": "Ditutup",
+      "intro": "Teks di atas formulir",
+      "alwaysAsked": "Nama, email, subjek, dan pesan selalu ditanyakan.",
+      "addQuestion": "Tambah pertanyaan",
+      "accepting": "Menerima permintaan",
+      "saved": "Tersimpan",
+      "question": "Pertanyaan",
+      "answerType": "Jenis jawaban",
+      "types": {
+        "text": "Teks pendek",
+        "long": "Teks panjang",
+        "choice": "Pilihan",
+        "checkbox": "Kotak centang"
+      },
+      "choices": "Pilihan, satu per baris",
+      "required": "Wajib",
+      "noRequests": "Tidak ada permintaan di sini.",
+      "status": {
+        "waiting": "Menunggu",
+        "accepted": "Diterima",
+        "merged": "Digabung",
+        "declined": "Ditolak"
+      },
+      "checked": "Ya",
+      "mergeInto": "Cari isu tujuan penggabungan",
+      "openIssue": "Buka isu",
+      "tomorrow": "Sampai besok",
+      "nextWeek": "Selama seminggu",
+      "nextMonth": "Selama sebulan",
+      "wake": "Kembali menunggu",
+      "emailed": "Balasan dikirim lewat email",
+      "notEmailed": "Balasan disimpan di tautan pribadi. Tidak ada email terkirim: periksa pengaturan email.",
+      "write": "Tulis pesan",
+      "unavailable": "Halaman ini tidak tersedia.",
+      "sent": "Permintaan Anda telah dikirim.",
+      "keepLink": "Simpan tautan ini untuk memantau permintaan dan membaca balasan.",
+      "openRequest": "Buka permintaan Anda",
+      "subject": "Subjek",
+      "message": "Pesan",
+      "send": "Kirim",
+      "files": "Lampiran",
+      "filesHint": "Gambar atau PDF, hingga 3 berkas, masing-masing 5 MB.",
+      "senderStatus": {
+        "waiting": "Diterima",
+        "accepted": "Disetujui",
+        "merged": "Ditambahkan ke item yang ada",
+        "declined": "Ditutup"
+      },
+      "messageSent": "Pesan terkirim",
+      "logoSet": "Logo sudah diatur",
+      "removeLogo": "Hapus logo"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Komentar ditambahkan"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Formulir"
     }
   }
 }

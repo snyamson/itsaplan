@@ -70,6 +70,7 @@ const message = t.Object({
 export const RequestDetailResponse = t.Object({
   ...requestSummary,
   form: t.Nullable(t.String()),
+  issueNumber: t.Nullable(t.Number()),
   message: t.String(),
   answers: t.Array(answer),
   messages: t.Array(message),
@@ -105,6 +106,8 @@ export const ThreadResponse = t.Object({
 });
 export const PublicPortalResponse = t.Object({
   name: t.String(),
+  logoLight: t.Boolean(),
+  logoDark: t.Boolean(),
   forms: t.Array(t.Object({ slug: t.String(), name: t.String(), intro: t.String() })),
 });
 

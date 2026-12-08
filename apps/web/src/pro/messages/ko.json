@@ -333,6 +333,68 @@
       "emptyHint": "워크플로는 작업을 한 에이전트에서 다음 에이전트로 넘깁니다.",
       "noAgentsHint": "워크플로의 각 단계에는 에이전트가 필요합니다.",
       "loadFailed": "워크플로를 불러오지 못했습니다"
+    },
+    "forms": {
+      "requests": "요청",
+      "forms": "양식",
+      "new": "새 양식",
+      "edit": "양식 편집",
+      "closed": "이 워크스페이스에서는 공개 양식이 꺼져 있습니다. 소유자가 워크스페이스 설정의 포털에서 켤 수 있습니다.",
+      "noForms": "아직 양식이 없습니다.",
+      "deleteBody": "양식이 더 이상 열리지 않습니다. 받은 요청은 남습니다.",
+      "copyLink": "링크 복사",
+      "copyEmbed": "삽입 코드 복사",
+      "paused": "닫힘",
+      "intro": "양식 위의 글",
+      "alwaysAsked": "이름, 이메일, 제목, 메시지는 항상 묻습니다.",
+      "addQuestion": "질문 추가",
+      "accepting": "요청 받기",
+      "saved": "저장됨",
+      "question": "질문",
+      "answerType": "답변 형식",
+      "types": {
+        "text": "짧은 글",
+        "long": "긴 글",
+        "choice": "선택",
+        "checkbox": "체크박스"
+      },
+      "choices": "선택지, 한 줄에 하나",
+      "required": "필수",
+      "noRequests": "여기에는 요청이 없습니다.",
+      "status": {
+        "waiting": "대기 중",
+        "accepted": "수락됨",
+        "merged": "병합됨",
+        "declined": "거절됨"
+      },
+      "checked": "예",
+      "mergeInto": "병합할 이슈 검색",
+      "openIssue": "이슈 열기",
+      "tomorrow": "내일까지",
+      "nextWeek": "일주일 동안",
+      "nextMonth": "한 달 동안",
+      "wake": "대기로 되돌리기",
+      "emailed": "답변을 이메일로 보냈습니다",
+      "notEmailed": "답변을 비공개 링크에 저장했습니다. 이메일은 보내지 않았습니다. 이메일 설정을 확인하세요.",
+      "write": "메시지를 입력하세요",
+      "unavailable": "이 페이지를 사용할 수 없습니다.",
+      "sent": "요청을 보냈습니다.",
+      "keepLink": "요청을 확인하고 답변을 읽으려면 이 링크를 보관하세요.",
+      "openRequest": "내 요청 열기",
+      "subject": "제목",
+      "message": "메시지",
+      "send": "보내기",
+      "files": "첨부 파일",
+      "filesHint": "이미지 또는 PDF, 파일당 5MB, 최대 3개.",
+      "senderStatus": {
+        "waiting": "접수됨",
+        "accepted": "수락됨",
+        "merged": "기존 항목에 추가됨",
+        "declined": "종료됨"
+      },
+      "messageSent": "메시지를 보냈습니다",
+      "logoSet": "로고가 설정됨",
+      "removeLogo": "로고 제거"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "댓글이 추가될 때"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "양식"
     }
   }
 }

@@ -4,6 +4,11 @@ import type { MessageTree } from '@/i18n/messages';
 // The English of the Pro features, merged into the catalogue the keys are typed against.
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
+  common: {
+    actorSource: {
+      form: 'Form',
+    },
+  },
   settings: {
     schedules: {
       types: {
@@ -19,6 +24,69 @@ export const cloudMessages = {
     },
   },
   pro: {
+    forms: {
+      requests: 'Requests',
+      forms: 'Forms',
+      new: 'New form',
+      edit: 'Edit form',
+      closed:
+        'Public forms are off for this workspace. Its owner turns them on under Portal in the workspace settings.',
+      noForms: 'No forms yet.',
+      deleteBody: 'The form stops opening. The requests it received stay.',
+      copyLink: 'Copy link',
+      copyEmbed: 'Copy embed code',
+      paused: 'Closed',
+      intro: 'Text above the form',
+      alwaysAsked: 'Name, email, subject and message are always asked.',
+      addQuestion: 'Add question',
+      accepting: 'Accepting requests',
+      saved: 'Saved',
+      question: 'Question',
+      answerType: 'Kind of answer',
+      types: {
+        text: 'Short text',
+        long: 'Long text',
+        choice: 'Choice',
+        checkbox: 'Checkbox',
+      },
+      choices: 'Choices, one per line',
+      required: 'Required',
+      noRequests: 'No requests here.',
+      status: {
+        waiting: 'Waiting',
+        accepted: 'Accepted',
+        merged: 'Merged',
+        declined: 'Declined',
+      },
+      checked: 'Yes',
+      mergeInto: 'Search for the issue to merge into',
+      openIssue: 'Open issue',
+      tomorrow: 'Until tomorrow',
+      nextWeek: 'For a week',
+      nextMonth: 'For a month',
+      wake: 'Back to waiting',
+      emailed: 'Reply sent by email',
+      notEmailed: 'Reply saved on the private link. No email was sent: check the email settings.',
+      write: 'Write a message',
+      unavailable: 'This page is not available.',
+      sent: 'Your request was sent.',
+      keepLink: 'Keep this link to follow your request and read the replies.',
+      openRequest: 'Open your request',
+      subject: 'Subject',
+      message: 'Message',
+      send: 'Send',
+      files: 'Attachments',
+      filesHint: 'Images or PDF, up to 3 files of 5 MB each.',
+      senderStatus: {
+        waiting: 'Received',
+        accepted: 'Accepted',
+        merged: 'Added to an existing item',
+        declined: 'Closed',
+      },
+      messageSent: 'Message sent',
+      logoSet: 'A logo is set',
+      removeLogo: 'Remove logo',
+    },
     workflows: {
       new: 'New workflow',
       edit: 'Edit workflow',

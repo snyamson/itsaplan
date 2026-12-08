@@ -333,6 +333,68 @@
       "emptyHint": "Um fluxo de trabalho passa a tarefa de um agente para o próximo.",
       "noAgentsHint": "Um fluxo precisa de um agente para cada etapa.",
       "loadFailed": "Não foi possível carregar os fluxos de trabalho"
+    },
+    "forms": {
+      "requests": "Solicitações",
+      "forms": "Formulários",
+      "new": "Novo formulário",
+      "edit": "Editar formulário",
+      "closed": "Os formulários públicos estão desativados neste espaço de trabalho. O proprietário os ativa em Portal, nas configurações do espaço.",
+      "noForms": "Ainda não há formulários.",
+      "deleteBody": "O formulário deixa de abrir. As solicitações recebidas permanecem.",
+      "copyLink": "Copiar link",
+      "copyEmbed": "Copiar código de incorporação",
+      "paused": "Fechado",
+      "intro": "Texto acima do formulário",
+      "alwaysAsked": "Nome, e-mail, assunto e mensagem são sempre pedidos.",
+      "addQuestion": "Adicionar pergunta",
+      "accepting": "Aceitando solicitações",
+      "saved": "Salvo",
+      "question": "Pergunta",
+      "answerType": "Tipo de resposta",
+      "types": {
+        "text": "Texto curto",
+        "long": "Texto longo",
+        "choice": "Escolha",
+        "checkbox": "Caixa de seleção"
+      },
+      "choices": "Opções, uma por linha",
+      "required": "Obrigatória",
+      "noRequests": "Nenhuma solicitação aqui.",
+      "status": {
+        "waiting": "Aguardando",
+        "accepted": "Aceita",
+        "merged": "Mesclada",
+        "declined": "Recusada"
+      },
+      "checked": "Sim",
+      "mergeInto": "Busque o item com o qual mesclar",
+      "openIssue": "Abrir item",
+      "tomorrow": "Até amanhã",
+      "nextWeek": "Por uma semana",
+      "nextMonth": "Por um mês",
+      "wake": "Voltar a aguardar",
+      "emailed": "Resposta enviada por e-mail",
+      "notEmailed": "Resposta salva no link privado. Nenhum e-mail enviado: verifique as configurações de e-mail.",
+      "write": "Escreva uma mensagem",
+      "unavailable": "Esta página não está disponível.",
+      "sent": "Sua solicitação foi enviada.",
+      "keepLink": "Guarde este link para acompanhar a solicitação e ler as respostas.",
+      "openRequest": "Abrir sua solicitação",
+      "subject": "Assunto",
+      "message": "Mensagem",
+      "send": "Enviar",
+      "files": "Anexos",
+      "filesHint": "Imagens ou PDF, até 3 arquivos de 5 MB cada.",
+      "senderStatus": {
+        "waiting": "Recebida",
+        "accepted": "Aceita",
+        "merged": "Adicionada a um item existente",
+        "declined": "Encerrada"
+      },
+      "messageSent": "Mensagem enviada",
+      "logoSet": "Há um logotipo",
+      "removeLogo": "Remover logotipo"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Um comentário é adicionado"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Formulário"
     }
   }
 }

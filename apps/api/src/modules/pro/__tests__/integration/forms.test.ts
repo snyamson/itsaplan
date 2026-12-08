@@ -47,7 +47,7 @@ async function setup({ enabled = true } = {}) {
       ...values,
     };
     for (const [name, value] of Object.entries(all)) data.set(name, value);
-    for (const [name, bytes] of files) data.append('files', new File([bytes], name));
+    for (const [name, bytes] of files) data.append('files', new File([bytes as BlobPart], name));
     return open(`/public/forms/${form.slug}`, { method: 'POST', body: data, headers });
   };
   const send = async (...args: Parameters<typeof submit>) =>
@@ -111,7 +111,7 @@ describe('forms', () => {
       { answers: JSON.stringify({ kind: 'Other' }) },
       { answers: JSON.stringify({ kind: 'Bug', extra: 'x' }) },
       { email: 'not an address' },
-    ])
+    ] as Record<string, string>[])
       expect((await submit(values)).status).toBe(400);
     expect(await waiting()).toEqual([]);
   });

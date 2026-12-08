@@ -2,6 +2,7 @@
 
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
+import WorkspacePortalSection from './forms/WorkspacePortalSection';
 import WorkspaceScimSection from './scim/WorkspaceScimSection';
 import coreSections from '../ce/useWorkspaceSections';
 import WorkspaceAuditLogSection from './audit-log/WorkspaceAuditLogSection';
@@ -15,6 +16,7 @@ const PRO_PAGES: Record<string, WorkspaceSection['Component']> = {
   'audit-log': WorkspaceAuditLogSection,
   dashboard: WorkspaceDashboardSection,
   'email-domains': WorkspaceEmailDomainsSection,
+  portal: WorkspacePortalSection,
   scim: WorkspaceScimSection,
 };
 

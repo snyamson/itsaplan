@@ -333,6 +333,68 @@
       "emptyHint": "Un flusso di lavoro passa il compito da un agente al successivo.",
       "noAgentsHint": "Un flusso ha bisogno di un agente per ogni passaggio.",
       "loadFailed": "Impossibile caricare i flussi di lavoro"
+    },
+    "forms": {
+      "requests": "Richieste",
+      "forms": "Moduli",
+      "new": "Nuovo modulo",
+      "edit": "Modifica modulo",
+      "closed": "I moduli pubblici sono disattivati in questo spazio di lavoro. Il proprietario li attiva in Portale, nelle impostazioni dello spazio.",
+      "noForms": "Ancora nessun modulo.",
+      "deleteBody": "Il modulo non si apre più. Le richieste ricevute restano.",
+      "copyLink": "Copia link",
+      "copyEmbed": "Copia codice da incorporare",
+      "paused": "Chiuso",
+      "intro": "Testo sopra il modulo",
+      "alwaysAsked": "Nome, email, oggetto e messaggio sono sempre richiesti.",
+      "addQuestion": "Aggiungi domanda",
+      "accepting": "Accetta richieste",
+      "saved": "Salvato",
+      "question": "Domanda",
+      "answerType": "Tipo di risposta",
+      "types": {
+        "text": "Testo breve",
+        "long": "Testo lungo",
+        "choice": "Scelta",
+        "checkbox": "Casella"
+      },
+      "choices": "Scelte, una per riga",
+      "required": "Obbligatoria",
+      "noRequests": "Nessuna richiesta qui.",
+      "status": {
+        "waiting": "In attesa",
+        "accepted": "Accettata",
+        "merged": "Unita",
+        "declined": "Rifiutata"
+      },
+      "checked": "Sì",
+      "mergeInto": "Cerca la segnalazione in cui unire",
+      "openIssue": "Apri segnalazione",
+      "tomorrow": "Fino a domani",
+      "nextWeek": "Per una settimana",
+      "nextMonth": "Per un mese",
+      "wake": "Rimetti in attesa",
+      "emailed": "Risposta inviata per email",
+      "notEmailed": "Risposta salvata sul link privato. Nessuna email inviata: controlla le impostazioni email.",
+      "write": "Scrivi un messaggio",
+      "unavailable": "Questa pagina non è disponibile.",
+      "sent": "La tua richiesta è stata inviata.",
+      "keepLink": "Conserva questo link per seguire la richiesta e leggere le risposte.",
+      "openRequest": "Apri la tua richiesta",
+      "subject": "Oggetto",
+      "message": "Messaggio",
+      "send": "Invia",
+      "files": "Allegati",
+      "filesHint": "Immagini o PDF, fino a 3 file da 5 MB ciascuno.",
+      "senderStatus": {
+        "waiting": "Ricevuta",
+        "accepted": "Accettata",
+        "merged": "Aggiunta a un elemento esistente",
+        "declined": "Chiusa"
+      },
+      "messageSent": "Messaggio inviato",
+      "logoSet": "Un logo è impostato",
+      "removeLogo": "Rimuovi logo"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Viene aggiunto un commento"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Modulo"
     }
   }
 }

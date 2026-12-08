@@ -333,6 +333,68 @@
       "emptyHint": "工作流程將任務從一個代理傳給下一個。",
       "noAgentsHint": "工作流程的每個步驟都需要一個代理。",
       "loadFailed": "無法載入工作流程"
+    },
+    "forms": {
+      "requests": "請求",
+      "forms": "表單",
+      "new": "新增表單",
+      "edit": "編輯表單",
+      "closed": "此工作區已關閉公開表單。工作區擁有者可在工作區設定的「入口網站」中開啟。",
+      "noForms": "尚無表單。",
+      "deleteBody": "表單將無法開啟，已收到的請求會保留。",
+      "copyLink": "複製連結",
+      "copyEmbed": "複製嵌入程式碼",
+      "paused": "已關閉",
+      "intro": "表單上方的文字",
+      "alwaysAsked": "姓名、電子郵件、主旨與內容一律會詢問。",
+      "addQuestion": "新增問題",
+      "accepting": "接收請求",
+      "saved": "已儲存",
+      "question": "問題",
+      "answerType": "回答類型",
+      "types": {
+        "text": "短文字",
+        "long": "長文字",
+        "choice": "單選",
+        "checkbox": "核取方塊"
+      },
+      "choices": "選項，每行一個",
+      "required": "必填",
+      "noRequests": "這裡沒有請求。",
+      "status": {
+        "waiting": "等待中",
+        "accepted": "已接受",
+        "merged": "已合併",
+        "declined": "已拒絕"
+      },
+      "checked": "是",
+      "mergeInto": "搜尋要合併到的事項",
+      "openIssue": "開啟事項",
+      "tomorrow": "到明天",
+      "nextWeek": "一週",
+      "nextMonth": "一個月",
+      "wake": "移回等待",
+      "emailed": "回覆已透過電子郵件寄出",
+      "notEmailed": "回覆已儲存到私人連結。未寄出郵件：請檢查郵件設定。",
+      "write": "輸入訊息",
+      "unavailable": "此頁面無法使用。",
+      "sent": "您的請求已送出。",
+      "keepLink": "請保存此連結，以便追蹤請求並查看回覆。",
+      "openRequest": "開啟您的請求",
+      "subject": "主旨",
+      "message": "內容",
+      "send": "傳送",
+      "files": "附件",
+      "filesHint": "圖片或 PDF，最多 3 個檔案，每個 5 MB。",
+      "senderStatus": {
+        "waiting": "已收到",
+        "accepted": "已接受",
+        "merged": "已併入現有事項",
+        "declined": "已關閉"
+      },
+      "messageSent": "訊息已傳送",
+      "logoSet": "已設定標誌",
+      "removeLogo": "移除標誌"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "新增留言"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "表單"
     }
   }
 }

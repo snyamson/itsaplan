@@ -94,8 +94,12 @@ export async function getRequest(projectId: number, id: number) {
   const [asked] = row.formId
     ? await db.select({ name: form.name }).from(form).where(eq(form.id, row.formId))
     : [];
+  const [filed] = row.issueId
+    ? await db.select({ number: issue.sequenceNumber }).from(issue).where(eq(issue.id, row.issueId))
+    : [];
   return {
     ...view(row),
+    issueNumber: filed?.number ?? null,
     form: asked?.name ?? null,
     message: row.message,
     answers: row.answers as Answer[],

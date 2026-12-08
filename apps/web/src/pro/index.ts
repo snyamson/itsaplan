@@ -8,6 +8,8 @@ export { default as GodSectionExtras } from './brand/GodSectionExtras';
 export { default as serverBrand } from './brand/serverBrand';
 export { default as ScheduleDialog } from './schedules/ScheduleDialog';
 export { default as useBrand } from './brand/useBrand';
+export { default as actorSourceIcons } from './forms/actorSourceIcons';
+export { default as PublicPage } from './forms/PublicPage';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';

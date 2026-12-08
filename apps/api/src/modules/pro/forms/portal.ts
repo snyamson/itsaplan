@@ -112,5 +112,10 @@ export async function publicPortal(address: string) {
       ),
     )
     .orderBy(asc(form.id));
-  return { name: portal.name || workspaceName, forms };
+  return {
+    name: portal.name || workspaceName,
+    logoLight: portal.logoLight != null,
+    logoDark: portal.logoDark != null,
+    forms,
+  };
 }

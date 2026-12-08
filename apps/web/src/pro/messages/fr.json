@@ -333,6 +333,68 @@
       "emptyHint": "Un workflow passe le travail d’un agent au suivant.",
       "noAgentsHint": "Un workflow a besoin d’un agent pour chaque étape.",
       "loadFailed": "Impossible de charger les workflows"
+    },
+    "forms": {
+      "requests": "Demandes",
+      "forms": "Formulaires",
+      "new": "Nouveau formulaire",
+      "edit": "Modifier le formulaire",
+      "closed": "Les formulaires publics sont désactivés pour cet espace de travail. Son propriétaire les active dans Portail, dans les réglages de l’espace.",
+      "noForms": "Aucun formulaire pour l’instant.",
+      "deleteBody": "Le formulaire ne s’ouvre plus. Les demandes reçues restent.",
+      "copyLink": "Copier le lien",
+      "copyEmbed": "Copier le code d’intégration",
+      "paused": "Fermé",
+      "intro": "Texte au-dessus du formulaire",
+      "alwaysAsked": "Le nom, l’e-mail, l’objet et le message sont toujours demandés.",
+      "addQuestion": "Ajouter une question",
+      "accepting": "Accepte les demandes",
+      "saved": "Enregistré",
+      "question": "Question",
+      "answerType": "Type de réponse",
+      "types": {
+        "text": "Texte court",
+        "long": "Texte long",
+        "choice": "Choix",
+        "checkbox": "Case à cocher"
+      },
+      "choices": "Choix, un par ligne",
+      "required": "Obligatoire",
+      "noRequests": "Aucune demande ici.",
+      "status": {
+        "waiting": "En attente",
+        "accepted": "Acceptée",
+        "merged": "Fusionnée",
+        "declined": "Refusée"
+      },
+      "checked": "Oui",
+      "mergeInto": "Cherchez le ticket avec lequel fusionner",
+      "openIssue": "Ouvrir le ticket",
+      "tomorrow": "Jusqu’à demain",
+      "nextWeek": "Pendant une semaine",
+      "nextMonth": "Pendant un mois",
+      "wake": "Remettre en attente",
+      "emailed": "Réponse envoyée par e-mail",
+      "notEmailed": "Réponse enregistrée sur le lien privé. Aucun e-mail envoyé : vérifiez les réglages d’e-mail.",
+      "write": "Écrivez un message",
+      "unavailable": "Cette page n’est pas disponible.",
+      "sent": "Votre demande a été envoyée.",
+      "keepLink": "Gardez ce lien pour suivre votre demande et lire les réponses.",
+      "openRequest": "Ouvrir votre demande",
+      "subject": "Objet",
+      "message": "Message",
+      "send": "Envoyer",
+      "files": "Pièces jointes",
+      "filesHint": "Images ou PDF, jusqu’à 3 fichiers de 5 Mo chacun.",
+      "senderStatus": {
+        "waiting": "Reçue",
+        "accepted": "Acceptée",
+        "merged": "Ajoutée à un élément existant",
+        "declined": "Close"
+      },
+      "messageSent": "Message envoyé",
+      "logoSet": "Un logo est défini",
+      "removeLogo": "Retirer le logo"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Un commentaire est ajouté"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Formulaire"
     }
   }
 }

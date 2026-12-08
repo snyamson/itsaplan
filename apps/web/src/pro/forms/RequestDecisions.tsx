@@ -1,0 +1,71 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import IssuePickerDialog from '@/components/common/overlay/IssuePickerDialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { issuePath } from '@/utils/paths';
+import RequestSnooze from './RequestSnooze';
+import { useDecide, type Decision, type RequestDetail } from './forms.service';
+
+export default function RequestDecisions({
+  projectKey,
+  request,
+}: {
+  projectKey: string;
+  request: RequestDetail;
+}) {
+  const t = useTranslations('pro.forms');
+  const dock = useTranslations('sections.previews.forms.dock');
+  const decide = useDecide(projectKey, request.id);
+  const [merging, setMerging] = useState(false);
+  const run = (decision: Decision) =>
+    decide.mutate(decision, { onSuccess: () => toast.success(t('saved')) });
+
+  if (request.status !== 'waiting') {
+    return (
+      <div className="flex items-center gap-3 text-sm">
+        <Badge variant="secondary">{t(`status.${request.status}`)}</Badge>
+        {request.issueNumber !== null && (
+          <Link href={issuePath(projectKey, request.issueNumber)} className="hover:underline">
+            {t('openIssue')}
+          </Link>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" disabled={decide.isPending} onClick={() => run({ action: 'accept' })}>
+        {dock('accept')}
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => setMerging(true)}>
+        {dock('merge')}
+      </Button>
+      <RequestSnooze snoozedUntil={request.snoozedUntil} onSnooze={run} />
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={decide.isPending}
+        onClick={() => run({ action: 'decline' })}
+      >
+        {dock('decline')}
+      </Button>
+      {merging && (
+        <IssuePickerDialog
+          projectKey={projectKey}
+          title={dock('merge')}
+          prompt={t('mergeInto')}
+          onPick={(hit) => {
+            setMerging(false);
+            run({ action: 'merge', issueId: hit.id });
+          }}
+          onClose={() => setMerging(false)}
+        />
+      )}
+    </div>
+  );
+}

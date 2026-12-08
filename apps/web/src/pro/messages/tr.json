@@ -333,6 +333,68 @@
       "emptyHint": "İş akışı, işi bir temsilciden sonrakine aktarır.",
       "noAgentsHint": "İş akışının her adımı için bir temsilci gerekir.",
       "loadFailed": "İş akışları yüklenemedi"
+    },
+    "forms": {
+      "requests": "Talepler",
+      "forms": "Formlar",
+      "new": "Yeni form",
+      "edit": "Formu düzenle",
+      "closed": "Bu çalışma alanında herkese açık formlar kapalı. Sahibi, çalışma alanı ayarlarındaki Portal bölümünden açar.",
+      "noForms": "Henüz form yok.",
+      "deleteBody": "Form artık açılmaz. Aldığı talepler kalır.",
+      "copyLink": "Bağlantıyı kopyala",
+      "copyEmbed": "Gömme kodunu kopyala",
+      "paused": "Kapalı",
+      "intro": "Formun üstündeki metin",
+      "alwaysAsked": "Ad, e-posta, konu ve ileti her zaman sorulur.",
+      "addQuestion": "Soru ekle",
+      "accepting": "Talep alıyor",
+      "saved": "Kaydedildi",
+      "question": "Soru",
+      "answerType": "Yanıt türü",
+      "types": {
+        "text": "Kısa metin",
+        "long": "Uzun metin",
+        "choice": "Seçim",
+        "checkbox": "Onay kutusu"
+      },
+      "choices": "Seçenekler, her satıra bir tane",
+      "required": "Zorunlu",
+      "noRequests": "Burada talep yok.",
+      "status": {
+        "waiting": "Bekliyor",
+        "accepted": "Kabul edildi",
+        "merged": "Birleştirildi",
+        "declined": "Reddedildi"
+      },
+      "checked": "Evet",
+      "mergeInto": "Birleştirilecek işi arayın",
+      "openIssue": "İşi aç",
+      "tomorrow": "Yarına kadar",
+      "nextWeek": "Bir hafta",
+      "nextMonth": "Bir ay",
+      "wake": "Beklemeye geri al",
+      "emailed": "Yanıt e-postayla gönderildi",
+      "notEmailed": "Yanıt özel bağlantıya kaydedildi. E-posta gönderilmedi: e-posta ayarlarını kontrol edin.",
+      "write": "Bir ileti yazın",
+      "unavailable": "Bu sayfa kullanılamıyor.",
+      "sent": "Talebiniz gönderildi.",
+      "keepLink": "Talebinizi izlemek ve yanıtları okumak için bu bağlantıyı saklayın.",
+      "openRequest": "Talebinizi açın",
+      "subject": "Konu",
+      "message": "İleti",
+      "send": "Gönder",
+      "files": "Ekler",
+      "filesHint": "Görsel veya PDF, her biri 5 MB olan en fazla 3 dosya.",
+      "senderStatus": {
+        "waiting": "Alındı",
+        "accepted": "Kabul edildi",
+        "merged": "Var olan bir kayda eklendi",
+        "declined": "Kapatıldı"
+      },
+      "messageSent": "İleti gönderildi",
+      "logoSet": "Logo ayarlı",
+      "removeLogo": "Logoyu kaldır"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Bir yorum eklendiğinde"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Form"
     }
   }
 }

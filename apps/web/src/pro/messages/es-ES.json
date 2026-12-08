@@ -333,6 +333,68 @@
       "emptyHint": "Un flujo de trabajo pasa la tarea de un agente al siguiente.",
       "noAgentsHint": "Un flujo necesita un agente para cada paso.",
       "loadFailed": "No se pudieron cargar los flujos de trabajo"
+    },
+    "forms": {
+      "requests": "Solicitudes",
+      "forms": "Formularios",
+      "new": "Nuevo formulario",
+      "edit": "Editar formulario",
+      "closed": "Los formularios públicos están desactivados en este espacio de trabajo. Su propietario los activa en Portal, en los ajustes del espacio.",
+      "noForms": "Aún no hay formularios.",
+      "deleteBody": "El formulario deja de abrirse. Las solicitudes recibidas se conservan.",
+      "copyLink": "Copiar enlace",
+      "copyEmbed": "Copiar código para insertar",
+      "paused": "Cerrado",
+      "intro": "Texto sobre el formulario",
+      "alwaysAsked": "Siempre se piden nombre, correo, asunto y mensaje.",
+      "addQuestion": "Añadir pregunta",
+      "accepting": "Acepta solicitudes",
+      "saved": "Guardado",
+      "question": "Pregunta",
+      "answerType": "Tipo de respuesta",
+      "types": {
+        "text": "Texto corto",
+        "long": "Texto largo",
+        "choice": "Opción",
+        "checkbox": "Casilla"
+      },
+      "choices": "Opciones, una por línea",
+      "required": "Obligatoria",
+      "noRequests": "No hay solicitudes aquí.",
+      "status": {
+        "waiting": "En espera",
+        "accepted": "Aceptada",
+        "merged": "Combinada",
+        "declined": "Rechazada"
+      },
+      "checked": "Sí",
+      "mergeInto": "Busca la incidencia con la que combinar",
+      "openIssue": "Abrir incidencia",
+      "tomorrow": "Hasta mañana",
+      "nextWeek": "Una semana",
+      "nextMonth": "Un mes",
+      "wake": "Volver a la espera",
+      "emailed": "Respuesta enviada por correo",
+      "notEmailed": "Respuesta guardada en el enlace privado. No se envió ningún correo: revisa los ajustes de correo.",
+      "write": "Escribe un mensaje",
+      "unavailable": "Esta página no está disponible.",
+      "sent": "Tu solicitud se ha enviado.",
+      "keepLink": "Guarda este enlace para seguir tu solicitud y leer las respuestas.",
+      "openRequest": "Abrir tu solicitud",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "send": "Enviar",
+      "files": "Archivos adjuntos",
+      "filesHint": "Imágenes o PDF, hasta 3 archivos de 5 MB cada uno.",
+      "senderStatus": {
+        "waiting": "Recibida",
+        "accepted": "Aceptada",
+        "merged": "Añadida a un elemento existente",
+        "declined": "Cerrada"
+      },
+      "messageSent": "Mensaje enviado",
+      "logoSet": "Hay un logotipo",
+      "removeLogo": "Quitar logotipo"
     }
   },
   "settings": {
@@ -347,6 +409,11 @@
           "created": "Se añade un comentario"
         }
       }
+    }
+  },
+  "common": {
+    "actorSource": {
+      "form": "Formulario"
     }
   }
 }
