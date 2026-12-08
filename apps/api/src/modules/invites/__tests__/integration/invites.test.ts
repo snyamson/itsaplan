@@ -277,10 +277,14 @@ describe('invites', () => {
         })
         .from(notificationDelivery);
       const email = (to: string) => queued.find((row) => row.recipient === to)!.payload;
-      expect(email('newcomer@example.com').subject).toBe("Приглашение в Marketing в It's a Plan");
+      expect(email('newcomer@example.com').subject).toBe(
+        'Приглашение в Marketing в Snyamson Workspace',
+      );
       expect(email('newcomer@example.com').text).toContain('с ролью владелец');
       expect(email('newcomer@example.com').html).toContain('class="button"');
-      expect(email(known.email).subject).toBe("Vous êtes invité à Marketing sur It's a Plan");
+      expect(email(known.email).subject).toBe(
+        'Vous êtes invité à Marketing sur Snyamson Workspace',
+      );
     });
 
     it('still creates the link when no email provider is configured', async () => {

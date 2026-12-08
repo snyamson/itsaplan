@@ -93,6 +93,8 @@ export const qk = {
   issueSubtree: (projectKey: string, ids: number[]) => ['issueSubtree', projectKey, ids] as const,
   issueSearchAll: (q: string, excludeProjectId: number | null) =>
     ['issueSearchAll', q, excludeProjectId] as const,
+  columnIssueCount: (projectKey: string, columnId: number) =>
+    ['columnIssueCount', projectKey, columnId] as const,
   // The project's auto-archive thresholds and subtask automations (the
   // Configuration settings section).
   autoArchive: (projectKey: string) => ['autoArchive', projectKey] as const,
@@ -317,6 +319,8 @@ export const qk = {
   initiativeSearch: (q: string, projectId: number | null) =>
     ['initiativeSearch', q, projectId] as const,
   initiative: (id: number) => ['initiative', id] as const,
+  // Under the initiative's own key, so what refreshes the initiative refreshes it too.
+  initiativeReport: (id: number) => ['initiative', id, 'report'] as const,
   initiativeFeed: (id: number) => ['initiativeFeed', id] as const,
   // Prefix keys: issue mutations invalidate every initiative query without
   // knowing the id (see invalidateInitiatives in issues.service).

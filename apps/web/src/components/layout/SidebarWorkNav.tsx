@@ -34,13 +34,14 @@ import { useSettingsSectionText } from '@/hooks/useSectionLabels';
 import { useWorkSections } from '@/hooks/useSettingsNavGroups';
 import { useFavoriteInitiativesQuery } from '@/services/initiatives.service';
 import { useViewsQuery } from '@/services/views.service';
+import { workSectionsAfter, type WorkAnchor } from '@/utils/settingsSections';
 import { viewIcon } from '@/utils/viewIcons';
 import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/components/ui/sidebar';
 import SidebarNavItem from '@/components/layout/SidebarNavItem';
 import SidebarNavSubmenu from '@/components/layout/SidebarNavSubmenu';
 
 // The top sidebar group. An entry appears only when its project feature is on and
-// the user may read the section.
+// the user may read the section; a 'work' section follows the entry it names.
 export default function SidebarWorkNav({
   projectKey,
   projectId,
@@ -125,6 +126,19 @@ export default function SidebarWorkNav({
         ]
       : null;
 
+  const after = (anchor: WorkAnchor) =>
+    workSectionsAfter(workSections, anchor).map((s) => (
+      <SidebarNavItem
+        key={s.slug}
+        href={projectKey ? workSectionPath(projectKey, s.slug) : '#'}
+        icon={s.icon}
+        label={sectionText(s.slug).label}
+        active={routeSub === s.slug}
+        disabled={disabled}
+        badge={s.badge}
+      />
+    ));
+
   return (
     <SidebarGroup>
       <SidebarGroupContent>
@@ -137,17 +151,7 @@ export default function SidebarWorkNav({
             disabled={disabled}
             badge={inboxUnread}
           />
-          {workSections.map((s) => (
-            <SidebarNavItem
-              key={s.slug}
-              href={projectKey ? workSectionPath(projectKey, s.slug) : '#'}
-              icon={s.icon}
-              label={sectionText(s.slug).label}
-              active={routeSub === s.slug}
-              disabled={disabled}
-              badge={s.badge}
-            />
-          ))}
+          {after('inbox')}
           {features.dashboards && can('dashboards', 'read') && (
             <SidebarNavItem
               href={projectKey ? dashboardsPath(projectKey) : '#'}
@@ -157,6 +161,7 @@ export default function SidebarWorkNav({
               disabled={disabled}
             />
           )}
+          {after('dashboards')}
           {workItemsSubmenu ? (
             <SidebarNavSubmenu
               icon={SquareKanban}
@@ -172,6 +177,7 @@ export default function SidebarWorkNav({
               disabled={disabled}
             />
           )}
+          {after('work-items')}
           {canReadInitiatives &&
             (initiativesSubmenu ? (
               <SidebarNavSubmenu
@@ -188,6 +194,7 @@ export default function SidebarWorkNav({
                 disabled={disabled}
               />
             ))}
+          {after('initiatives')}
           {features.cycles && can('cycles', 'read') && (
             <SidebarNavItem
               href={projectKey ? cyclesPath(projectKey) : '#'}
@@ -197,6 +204,7 @@ export default function SidebarWorkNav({
               disabled={disabled}
             />
           )}
+          {after('cycles')}
           {features.documents && can('documents', 'read') && (
             <SidebarNavItem
               href={projectKey ? documentsPath(projectKey) : '#'}
@@ -206,6 +214,7 @@ export default function SidebarWorkNav({
               disabled={disabled}
             />
           )}
+          {after('documents')}
           {features.notes && can('note_boards', 'read') && (
             <SidebarNavItem
               href={projectKey ? notesPath(projectKey) : '#'}
@@ -215,6 +224,7 @@ export default function SidebarWorkNav({
               disabled={disabled}
             />
           )}
+          {after('notes')}
           {vaultEnabled && (
             <SidebarNavItem
               href={projectKey ? vaultPath(projectKey) : '#'}

@@ -1,6 +1,7 @@
 import type { Permission } from '#shared/guards';
 import type { McpApp } from './types';
 import { outputSchema, type McpOutputSchema } from './result';
+import { VIEW, viewArgument, withCompact } from './compact';
 
 // Turns the assembled app's routes into MCP tool descriptors. A route opts in by
 // carrying an `x-mcp` extension in its OpenAPI `detail` (see mcpTool). The route's
@@ -42,6 +43,8 @@ export interface McpRouteTool {
   annotations: McpToolAnnotations;
   // Set by mcpImageTool.
   images: boolean;
+  // Set by mcpCompactTool: the fields of the compact result.
+  compact: readonly string[] | null;
   // The cell of the role matrix the route's guard asserts, published by the guard as
   // `x-permission` on the route's detail. Absent on a route that asks only for
   // project membership.
@@ -73,6 +76,15 @@ export function mcpTool(
 // reach the model as image content, not as base64 text.
 export function mcpImageTool(tool: string): { 'x-mcp': { tool: string; images: true } } {
   return { 'x-mcp': { tool, images: true } };
+}
+
+// Marks a route as an MCP tool that answers with only `fields` of its response, each row of
+// a list cut the same way, unless the call sets `view: "full"` (compact.ts).
+export function mcpCompactTool(
+  tool: string,
+  fields: readonly string[],
+): { 'x-mcp': { tool: string; compact: readonly string[] } } {
+  return { 'x-mcp': { tool, compact: fields } };
 }
 
 export interface ViewedAttachments {
@@ -299,13 +311,25 @@ function generateRouteTools(app: McpApp): McpRouteTool[] {
       | {
           summary?: string;
           description?: string;
-          'x-mcp'?: { tool?: string; annotations?: McpToolAnnotations; images?: boolean };
+          'x-mcp'?: {
+            tool?: string;
+            annotations?: McpToolAnnotations;
+            images?: boolean;
+            compact?: readonly string[];
+          };
           'x-permission'?: Permission;
         }
       | undefined;
     const tool = detail?.['x-mcp']?.tool;
     if (!tool) continue;
     const pathParams = extractPathParams(route.path);
+    const compact = detail?.['x-mcp']?.compact ?? null;
+    const inputSchema = mergeInputSchema(hooks, pathParams);
+    if (compact) {
+      if (VIEW in inputSchema.properties) throw new Error(`${tool} has its own ${VIEW} argument`);
+      inputSchema.properties[VIEW] = viewArgument(compact);
+    }
+    const output = outputSchema(hooks.response);
     tools.push({
       name: tool,
       // The MCP tool description is the full text an LLM reads to pick a tool.
@@ -316,10 +340,11 @@ function generateRouteTools(app: McpApp): McpRouteTool[] {
       path: route.path,
       pathParams,
       hasBody: hooks.body != null,
-      inputSchema: mergeInputSchema(hooks, pathParams),
-      outputSchema: outputSchema(hooks.response),
+      inputSchema,
+      outputSchema: compact ? withCompact(output, compact) : output,
       permission: detail?.['x-permission'],
       images: detail?.['x-mcp']?.images === true,
+      compact,
       // Every tool acts on this tracker's own data and reaches nothing outside it,
       // so openWorldHint is false throughout; the route may still override it.
       annotations: {
