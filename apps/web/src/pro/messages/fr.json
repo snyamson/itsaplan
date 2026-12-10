@@ -395,6 +395,33 @@
       "messageSent": "Message envoyé",
       "logoSet": "Un logo est défini",
       "removeLogo": "Retirer le logo"
+    },
+    "sso": {
+      "type": "Protocole",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "Domaine de messagerie",
+      "domainHint": "Les personnes ayant une adresse sur ce domaine se connectent via votre fournisseur. Vous prouvez le domaine ci-dessous.",
+      "issuer": "URL de l'émetteur",
+      "issuerHint": "L'adresse du fournisseur. Elle doit servir un document de découverte à /.well-known/openid-configuration.",
+      "clientId": "ID client",
+      "clientSecret": "Secret client",
+      "secretKept": "Un secret est enregistré. Laissez vide pour le conserver.",
+      "saved": "Enregistré",
+      "remove": "Retirer le fournisseur",
+      "removeBody": "Les membres de cet espace de travail se connectent de nouveau avec leurs autres méthodes.",
+      "addresses": "Adresses pour votre fournisseur",
+      "redirectUri": "URI de redirection (OpenID Connect)",
+      "proof": "Preuve du domaine",
+      "proofHint": "Ajoutez cet enregistrement texte (TXT) au DNS du domaine, puis vérifiez-le. Tant que le domaine n'est pas vérifié, personne ne peut se connecter. Un domaine ne peut être vérifié que pour un espace de travail à la fois.",
+      "proofHost": "Hôte",
+      "proofValue": "Valeur",
+      "check": "Vérifier l'enregistrement",
+      "verified": "{domain} est vérifié.",
+      "verifiedToast": "Domaine vérifié",
+      "workEmail": "E-mail professionnel",
+      "continue": "Continuer",
+      "notSetUp": "L'authentification unique n'est pas configurée pour cette adresse."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Formulaire"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Il n'existe pas encore de compte pour cette adresse. Demandez d'abord à être invité dans l'espace de travail.",
+        "SSO_EMAIL_UNCONFIRMED": "Confirmez d'abord l'adresse de votre compte, puis réessayez.",
+        "SSO_DOMAIN_MISMATCH": "Cette adresse ne peut pas se connecter par authentification unique.",
+        "SSO_DOMAIN_UNVERIFIED": "Cette adresse ne peut pas se connecter par authentification unique."
+      }
     }
   }
 }

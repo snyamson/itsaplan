@@ -10,6 +10,7 @@ export { default as ScheduleDialog } from './schedules/ScheduleDialog';
 export { default as useBrand } from './brand/useBrand';
 export { default as actorSourceIcons } from './forms/actorSourceIcons';
 export { default as PublicPage } from './forms/PublicPage';
+export { default as SignInExtras } from './sso/SignInSso';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';

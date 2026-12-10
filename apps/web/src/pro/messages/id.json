@@ -395,6 +395,33 @@
       "messageSent": "Pesan terkirim",
       "logoSet": "Logo sudah diatur",
       "removeLogo": "Hapus logo"
+    },
+    "sso": {
+      "type": "Protokol",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "Domain email",
+      "domainHint": "Orang dengan alamat di domain ini masuk melalui penyedia Anda. Anda membuktikan domain di bawah.",
+      "issuer": "URL penerbit",
+      "issuerHint": "Alamat penyedia. Harus menyediakan dokumen penemuan di /.well-known/openid-configuration.",
+      "clientId": "ID klien",
+      "clientSecret": "Rahasia klien",
+      "secretKept": "Sebuah rahasia sudah tersimpan. Biarkan kosong untuk mempertahankannya.",
+      "saved": "Tersimpan",
+      "remove": "Hapus penyedia",
+      "removeBody": "Anggota ruang kerja ini masuk lagi dengan metode mereka yang lain.",
+      "addresses": "Alamat untuk penyedia Anda",
+      "redirectUri": "URI pengalihan (OpenID Connect)",
+      "proof": "Bukti domain",
+      "proofHint": "Tambahkan catatan teks (TXT) ini ke DNS domain, lalu periksa. Sebelum domain terverifikasi, tidak ada yang dapat masuk. Satu domain hanya dapat diverifikasi untuk satu ruang kerja dalam satu waktu.",
+      "proofHost": "Host",
+      "proofValue": "Nilai",
+      "check": "Periksa catatan",
+      "verified": "{domain} telah terverifikasi.",
+      "verifiedToast": "Domain terverifikasi",
+      "workEmail": "Email kerja",
+      "continue": "Lanjutkan",
+      "notSetUp": "Single sign-on belum diatur untuk alamat ini."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Formulir"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Belum ada akun untuk alamat ini. Minta diundang ke ruang kerja terlebih dahulu.",
+        "SSO_EMAIL_UNCONFIRMED": "Konfirmasi dulu alamat akun Anda, lalu coba lagi.",
+        "SSO_DOMAIN_MISMATCH": "Alamat ini tidak dapat masuk melalui single sign-on.",
+        "SSO_DOMAIN_UNVERIFIED": "Alamat ini tidak dapat masuk melalui single sign-on."
+      }
     }
   }
 }

@@ -44,3 +44,8 @@ if (worker) {
 // here, after DATABASE_URL is final.
 const { setCredentialChecker } = await import('#modules/agents/integrations/credential-check');
 setCredentialChecker(async () => 'unknown');
+
+// Single sign-on adds a plugin and its table to better-auth, so it is installed before any
+// test uses the instance, as the server does.
+const { installSso } = await import('#modules/pro/sso/install');
+installSso();

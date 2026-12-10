@@ -395,6 +395,33 @@
       "messageSent": "訊息已傳送",
       "logoSet": "已設定標誌",
       "removeLogo": "移除標誌"
+    },
+    "sso": {
+      "type": "通訊協定",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "電子郵件網域",
+      "domainHint": "在此網域擁有地址的人會透過您的身分提供者登入。網域所有權在下方驗證。",
+      "issuer": "簽發者 URL",
+      "issuerHint": "提供者的位址。它必須在 /.well-known/openid-configuration 提供探索文件。",
+      "clientId": "用戶端 ID",
+      "clientSecret": "用戶端密鑰",
+      "secretKept": "已儲存密鑰。留空則保持不變。",
+      "saved": "已儲存",
+      "remove": "移除提供者",
+      "removeBody": "此工作區的成員將改用其他方式登入。",
+      "addresses": "提供給您的身分提供者的位址",
+      "redirectUri": "重新導向 URI（OpenID Connect）",
+      "proof": "網域驗證",
+      "proofHint": "將此文字（TXT）記錄新增到網域的 DNS，然後檢查。網域通過驗證之前，任何人都無法登入。一個網域同一時間只能為一個工作區驗證。",
+      "proofHost": "主機",
+      "proofValue": "值",
+      "check": "檢查記錄",
+      "verified": "{domain} 已驗證。",
+      "verifiedToast": "網域已驗證",
+      "workEmail": "工作電子郵件",
+      "continue": "繼續",
+      "notSetUp": "此地址尚未設定單一登入。"
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "表單"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "此地址還沒有帳號。請先請求受邀加入工作區。",
+        "SSO_EMAIL_UNCONFIRMED": "請先確認您帳號的電子郵件地址，然後再試一次。",
+        "SSO_DOMAIN_MISMATCH": "此地址無法透過單一登入登入。",
+        "SSO_DOMAIN_UNVERIFIED": "此地址無法透過單一登入登入。"
+      }
     }
   }
 }

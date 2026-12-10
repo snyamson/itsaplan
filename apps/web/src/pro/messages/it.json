@@ -395,6 +395,33 @@
       "messageSent": "Messaggio inviato",
       "logoSet": "Un logo è impostato",
       "removeLogo": "Rimuovi logo"
+    },
+    "sso": {
+      "type": "Protocollo",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "Dominio email",
+      "domainHint": "Le persone con un indirizzo su questo dominio accedono tramite il tuo provider. Dimostri il dominio qui sotto.",
+      "issuer": "URL dell'emittente",
+      "issuerHint": "L'indirizzo del provider. Deve offrire un documento di discovery in /.well-known/openid-configuration.",
+      "clientId": "ID client",
+      "clientSecret": "Segreto del client",
+      "secretKept": "Un segreto è salvato. Lascia vuoto per mantenerlo.",
+      "saved": "Salvato",
+      "remove": "Rimuovi provider",
+      "removeBody": "Le persone di questo spazio di lavoro accedono di nuovo con gli altri metodi.",
+      "addresses": "Indirizzi per il tuo provider",
+      "redirectUri": "URI di reindirizzamento (OpenID Connect)",
+      "proof": "Prova del dominio",
+      "proofHint": "Aggiungi questo record di testo (TXT) al DNS del dominio, poi verificalo. Finché il dominio non è verificato nessuno può accedere. Un dominio può essere verificato per un solo spazio di lavoro alla volta.",
+      "proofHost": "Host",
+      "proofValue": "Valore",
+      "check": "Controlla il record",
+      "verified": "{domain} è verificato.",
+      "verifiedToast": "Dominio verificato",
+      "workEmail": "Email di lavoro",
+      "continue": "Continua",
+      "notSetUp": "Il single sign-on non è configurato per questo indirizzo."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Modulo"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Non esiste ancora un account per questo indirizzo. Chiedi prima di essere invitato nello spazio di lavoro.",
+        "SSO_EMAIL_UNCONFIRMED": "Conferma prima l'indirizzo del tuo account, poi riprova.",
+        "SSO_DOMAIN_MISMATCH": "Questo indirizzo non può accedere tramite single sign-on.",
+        "SSO_DOMAIN_UNVERIFIED": "Questo indirizzo non può accedere tramite single sign-on."
+      }
     }
   }
 }

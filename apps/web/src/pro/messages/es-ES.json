@@ -395,6 +395,33 @@
       "messageSent": "Mensaje enviado",
       "logoSet": "Hay un logotipo",
       "removeLogo": "Quitar logotipo"
+    },
+    "sso": {
+      "type": "Protocolo",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "Dominio de correo",
+      "domainHint": "Las personas con una dirección en este dominio inician sesión con tu proveedor. Demuestras el dominio más abajo.",
+      "issuer": "URL del emisor",
+      "issuerHint": "La dirección del proveedor. Debe ofrecer un documento de descubrimiento en /.well-known/openid-configuration.",
+      "clientId": "ID de cliente",
+      "clientSecret": "Secreto de cliente",
+      "secretKept": "Hay un secreto guardado. Déjalo vacío para conservarlo.",
+      "saved": "Guardado",
+      "remove": "Quitar proveedor",
+      "removeBody": "Las personas de este espacio de trabajo volverán a iniciar sesión con sus otros métodos.",
+      "addresses": "Direcciones para tu proveedor",
+      "redirectUri": "URI de redirección (OpenID Connect)",
+      "proof": "Prueba del dominio",
+      "proofHint": "Añade este registro de texto (TXT) al DNS del dominio y compruébalo. Hasta que el dominio esté verificado, nadie puede iniciar sesión. Un dominio solo puede verificarse para un espacio de trabajo a la vez.",
+      "proofHost": "Host",
+      "proofValue": "Valor",
+      "check": "Comprobar el registro",
+      "verified": "{domain} está verificado.",
+      "verifiedToast": "Dominio verificado",
+      "workEmail": "Correo de trabajo",
+      "continue": "Continuar",
+      "notSetUp": "El inicio de sesión único no está configurado para esta dirección."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Formulario"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Todavía no hay una cuenta para esta dirección. Pide primero que te inviten al espacio de trabajo.",
+        "SSO_EMAIL_UNCONFIRMED": "Confirma primero la dirección de tu cuenta y vuelve a intentarlo.",
+        "SSO_DOMAIN_MISMATCH": "Esta dirección no puede iniciar sesión con el inicio de sesión único.",
+        "SSO_DOMAIN_UNVERIFIED": "Esta dirección no puede iniciar sesión con el inicio de sesión único."
+      }
     }
   }
 }

@@ -679,6 +679,8 @@ function createAuth() {
 
     database: drizzleAdapter(db, {
       provider: 'pg',
+      // Single sign-on resolves the account inside a transaction and refuses to run without.
+      transaction: true,
       schema: {
         user: schema.user,
         session: schema.session,

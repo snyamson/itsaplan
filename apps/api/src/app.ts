@@ -226,6 +226,7 @@ export const app = new Elysia()
                   'Repository integration: the inbound pull request webhook and its per-project settings',
               },
               { name: 'Agent Schedules', description: 'Recurring tasks for internal agents' },
+              { name: 'Single sign-on', description: "A workspace's identity provider" },
               { name: 'Forms', description: 'Public request forms, their queue and the portal' },
               { name: 'Model Prices', description: 'The prices a workspace costs model calls at' },
               { name: 'Dashboards', description: 'Saved analytics dashboards' },

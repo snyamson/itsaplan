@@ -4,6 +4,17 @@ import type { MessageTree } from '@/i18n/messages';
 // The English of the Pro features, merged into the catalogue the keys are typed against.
 // The other languages are in ./messages/<locale>.json under the same keys.
 export const cloudMessages = {
+  auth: {
+    errors: {
+      codes: {
+        SSO_NO_ACCOUNT:
+          'There is no account for this address yet. Ask to be invited to the workspace first.',
+        SSO_EMAIL_UNCONFIRMED: 'Confirm the address of your account first, then try again.',
+        SSO_DOMAIN_MISMATCH: 'This address cannot sign in through single sign-on.',
+        SSO_DOMAIN_UNVERIFIED: 'This address cannot sign in through single sign-on.',
+      },
+    },
+  },
   common: {
     actorSource: {
       form: 'Form',
@@ -24,6 +35,36 @@ export const cloudMessages = {
     },
   },
   pro: {
+    sso: {
+      type: 'Protocol',
+      saml: 'SAML',
+      oidc: 'OpenID Connect',
+      domain: 'Email domain',
+      domainHint:
+        'People with an address at this domain sign in through your provider. You prove the domain below.',
+      issuer: 'Issuer URL',
+      issuerHint:
+        'The address of the provider. It must serve a discovery document at /.well-known/openid-configuration.',
+      clientId: 'Client ID',
+      clientSecret: 'Client secret',
+      secretKept: 'A secret is saved. Leave this empty to keep it.',
+      saved: 'Saved',
+      remove: 'Remove provider',
+      removeBody: 'People of this workspace sign in with their other methods again.',
+      addresses: 'Addresses for your provider',
+      redirectUri: 'Redirect URI (OpenID Connect)',
+      proof: 'Domain proof',
+      proofHint:
+        'Add this text (TXT) record to the DNS of the domain, then check it. Until the domain is verified nobody can sign in. A domain can be verified for one workspace at a time.',
+      proofHost: 'Host',
+      proofValue: 'Value',
+      check: 'Check the record',
+      verified: '{domain} is verified.',
+      verifiedToast: 'Domain verified',
+      workEmail: 'Work email',
+      continue: 'Continue',
+      notSetUp: 'Single sign-on is not set up for this address.',
+    },
     forms: {
       requests: 'Requests',
       forms: 'Forms',

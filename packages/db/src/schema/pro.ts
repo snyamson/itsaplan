@@ -5,6 +5,7 @@ import {
   bigserial,
   boolean,
   check,
+  customType,
   date,
   doublePrecision,
   index,
@@ -16,8 +17,10 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
+import { decryptSecret, encryptSecret } from '@repo/crypto';
 import { agentRun, agentTool, issue, project, projectDocument, team, workspace } from './app';
 import { user } from './auth';
 
@@ -427,3 +430,43 @@ export const workspacePortal = pgTable('workspace_portal', {
   logoLight: jsonb('logo_light'),
   logoDark: jsonb('logo_dark'),
 });
+
+// A text the database holds encrypted: the code reads and writes the plain text.
+const encryptedText = customType<{ data: string; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => JSON.stringify(encryptSecret(value)),
+  fromDriver: (value) => decryptSecret(JSON.parse(value)),
+});
+
+// A workspace's identity provider. The columns are the ones better-auth's single sign-on
+// plugin reads by name, which is why they are not named as the rest are; the plugin's own
+// registration paths are shut, and ../../api/src/modules/pro/sso writes the rows. The OIDC
+// settings hold the client secret, so they are kept encrypted. Only a verified domain can
+// sign anyone in, and one workspace holds a verified domain at a time.
+export const ssoProvider = pgTable(
+  'sso_provider',
+  {
+    id: text('id').primaryKey(),
+    // Never null in a row this build writes. The plugin checks its table for columns it
+    // never fills, so the column cannot say not null.
+    workspaceId: integer('workspace_id')
+      .unique()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    issuer: text('issuer').notNull(),
+    oidcConfig: encryptedText('oidc_config'),
+    samlConfig: text('saml_config'),
+    userId: text('user_id').notNull(),
+    providerId: text('provider_id').notNull().unique(),
+    organizationId: text('organization_id'),
+    domain: text('domain').notNull(),
+    domainVerified: boolean('domain_verified').notNull().default(false),
+    // What the owner puts in the domain's DNS to prove it is theirs.
+    domainToken: text('domain_token'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('sso_provider_verified_domain')
+      .on(table.domain)
+      .where(sql`${table.domainVerified}`),
+  ],
+);

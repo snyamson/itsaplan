@@ -14,6 +14,7 @@ import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
 import { installForms, startFormSweep } from './forms/install';
 import { installHttpTools } from './http-tools/install';
+import { installSso } from './sso/install';
 import { installSchedules } from './schedules/install';
 import { installWorkflows, startWorkflowTimer } from './workflows/install';
 import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from './email-domains';
@@ -32,6 +33,7 @@ export function installPro(): void {
   startFormSweep();
   setRequestTracker(trackAuditedRequest);
   extendAuth({ plugins: [signInAudit] });
+  installSso();
   setWorkspaceScim();
   setInstanceBrand(instanceBrandProvider);
   setInviteEmailPolicy(inviteEmailAllowed);

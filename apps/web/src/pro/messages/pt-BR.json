@@ -395,6 +395,33 @@
       "messageSent": "Mensagem enviada",
       "logoSet": "Há um logotipo",
       "removeLogo": "Remover logotipo"
+    },
+    "sso": {
+      "type": "Protocolo",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "Domínio de e-mail",
+      "domainHint": "Pessoas com um endereço neste domínio entram pelo seu provedor. Você comprova o domínio abaixo.",
+      "issuer": "URL do emissor",
+      "issuerHint": "O endereço do provedor. Ele precisa servir um documento de descoberta em /.well-known/openid-configuration.",
+      "clientId": "ID do cliente",
+      "clientSecret": "Segredo do cliente",
+      "secretKept": "Há um segredo salvo. Deixe vazio para mantê-lo.",
+      "saved": "Salvo",
+      "remove": "Remover provedor",
+      "removeBody": "As pessoas deste espaço de trabalho voltam a entrar com os outros métodos.",
+      "addresses": "Endereços para o seu provedor",
+      "redirectUri": "URI de redirecionamento (OpenID Connect)",
+      "proof": "Prova do domínio",
+      "proofHint": "Adicione este registro de texto (TXT) ao DNS do domínio e depois verifique. Até que o domínio seja verificado, ninguém consegue entrar. Um domínio só pode ser verificado para um espaço de trabalho por vez.",
+      "proofHost": "Host",
+      "proofValue": "Valor",
+      "check": "Verificar o registro",
+      "verified": "{domain} foi verificado.",
+      "verifiedToast": "Domínio verificado",
+      "workEmail": "E-mail de trabalho",
+      "continue": "Continuar",
+      "notSetUp": "O login único não está configurado para este endereço."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Formulário"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Ainda não existe uma conta para este endereço. Peça antes um convite para o espaço de trabalho.",
+        "SSO_EMAIL_UNCONFIRMED": "Confirme primeiro o endereço da sua conta e tente de novo.",
+        "SSO_DOMAIN_MISMATCH": "Este endereço não pode entrar por login único.",
+        "SSO_DOMAIN_UNVERIFIED": "Este endereço não pode entrar por login único."
+      }
     }
   }
 }

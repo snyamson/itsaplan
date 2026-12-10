@@ -395,6 +395,33 @@
       "messageSent": "İleti gönderildi",
       "logoSet": "Logo ayarlı",
       "removeLogo": "Logoyu kaldır"
+    },
+    "sso": {
+      "type": "Protokol",
+      "saml": "SAML",
+      "oidc": "OpenID Connect",
+      "domain": "E-posta alan adı",
+      "domainHint": "Bu alan adında adresi olan kişiler sağlayıcınız üzerinden giriş yapar. Alan adını aşağıda kanıtlarsınız.",
+      "issuer": "Yayıncı URL’si",
+      "issuerHint": "Sağlayıcının adresi. /.well-known/openid-configuration adresinde bir keşif belgesi sunmalıdır.",
+      "clientId": "İstemci kimliği",
+      "clientSecret": "İstemci sırrı",
+      "secretKept": "Kayıtlı bir sır var. Korumak için boş bırakın.",
+      "saved": "Kaydedildi",
+      "remove": "Sağlayıcıyı kaldır",
+      "removeBody": "Bu çalışma alanındaki kişiler yeniden diğer yöntemleriyle giriş yapar.",
+      "addresses": "Sağlayıcınız için adresler",
+      "redirectUri": "Yönlendirme URI’si (OpenID Connect)",
+      "proof": "Alan adı kanıtı",
+      "proofHint": "Bu metin (TXT) kaydını alan adının DNS’ine ekleyin ve ardından denetleyin. Alan adı doğrulanana kadar kimse giriş yapamaz. Bir alan adı aynı anda yalnızca bir çalışma alanı için doğrulanabilir.",
+      "proofHost": "Ana makine",
+      "proofValue": "Değer",
+      "check": "Kaydı denetle",
+      "verified": "{domain} doğrulandı.",
+      "verifiedToast": "Alan adı doğrulandı",
+      "workEmail": "İş e-postası",
+      "continue": "Devam",
+      "notSetUp": "Bu adres için çoklu oturum açma kurulu değil."
     }
   },
   "settings": {
@@ -414,6 +441,16 @@
   "common": {
     "actorSource": {
       "form": "Form"
+    }
+  },
+  "auth": {
+    "errors": {
+      "codes": {
+        "SSO_NO_ACCOUNT": "Bu adres için henüz bir hesap yok. Önce çalışma alanına davet edilmeyi isteyin.",
+        "SSO_EMAIL_UNCONFIRMED": "Önce hesabınızın adresini onaylayın, sonra yeniden deneyin.",
+        "SSO_DOMAIN_MISMATCH": "Bu adres çoklu oturum açma ile giriş yapamaz.",
+        "SSO_DOMAIN_UNVERIFIED": "Bu adres çoklu oturum açma ile giriş yapamaz."
+      }
     }
   }
 }
