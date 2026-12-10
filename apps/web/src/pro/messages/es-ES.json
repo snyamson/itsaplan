@@ -422,6 +422,32 @@
       "workEmail": "Correo de trabajo",
       "continue": "Continuar",
       "notSetUp": "El inicio de sesión único no está configurado para esta dirección."
+    },
+    "reports": {
+      "overview": "Resumen",
+      "workload": "Carga de trabajo",
+      "cycles": "Ciclos",
+      "time": "Tiempo",
+      "open": "Abiertas",
+      "inProgress": "En curso",
+      "backlog": "Pendientes",
+      "overdue": "Vencidas",
+      "unassigned": "Sin asignar",
+      "closedLast7d": "Cerradas en 7 días",
+      "byStatus": "Tareas por estado",
+      "byAssignee": "Tareas por responsable",
+      "weekly": "Creadas y cerradas por semana",
+      "created": "creadas",
+      "closed": "cerradas",
+      "window": "Periodo",
+      "lastDays": "Últimos {days} días",
+      "completed": "Completadas",
+      "cycleTime": "Tiempo de ciclo",
+      "columns": "Tiempo en cada columna",
+      "logged": "Tiempo registrado",
+      "noneCompleted": "No se completó ninguna tarea en este periodo.",
+      "noneLogged": "No se registró tiempo en este periodo.",
+      "loadFailed": "No se pudo cargar el informe."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Confirma primero la dirección de tu cuenta y vuelve a intentarlo.",
         "SSO_DOMAIN_MISMATCH": "Esta dirección no puede iniciar sesión con el inicio de sesión único.",
         "SSO_DOMAIN_UNVERIFIED": "Esta dirección no puede iniciar sesión con el inicio de sesión único."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Informes",
+        "description": "Cómo va el trabajo del proyecto: qué está abierto, quién lo lleva, cómo terminan los ciclos y dónde va el tiempo."
       }
     }
   }

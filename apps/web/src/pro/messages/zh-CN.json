@@ -422,6 +422,32 @@
       "workEmail": "工作邮箱",
       "continue": "继续",
       "notSetUp": "此地址尚未设置单点登录。"
+    },
+    "reports": {
+      "overview": "概览",
+      "workload": "工作量",
+      "cycles": "迭代",
+      "time": "时间",
+      "open": "未完成",
+      "inProgress": "进行中",
+      "backlog": "待办",
+      "overdue": "已逾期",
+      "unassigned": "未分配",
+      "closedLast7d": "7 天内关闭",
+      "byStatus": "按状态统计的事项",
+      "byAssignee": "按负责人统计的事项",
+      "weekly": "每周创建与关闭",
+      "created": "已创建",
+      "closed": "已关闭",
+      "window": "时间范围",
+      "lastDays": "最近 {days} 天",
+      "completed": "已完成",
+      "cycleTime": "周期时间",
+      "columns": "各列耗时",
+      "logged": "已记录工时",
+      "noneCompleted": "此期间没有完成的事项。",
+      "noneLogged": "此期间没有记录工时。",
+      "loadFailed": "无法加载报告。"
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "请先确认您账户的邮箱地址，然后重试。",
         "SSO_DOMAIN_MISMATCH": "此地址无法通过单点登录登录。",
         "SSO_DOMAIN_UNVERIFIED": "此地址无法通过单点登录登录。"
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "报告",
+        "description": "项目工作进展如何：哪些未完成、由谁负责、迭代如何收尾、时间花在哪里。"
       }
     }
   }

@@ -422,6 +422,32 @@
       "workEmail": "工作電子郵件",
       "continue": "繼續",
       "notSetUp": "此地址尚未設定單一登入。"
+    },
+    "reports": {
+      "overview": "總覽",
+      "workload": "工作量",
+      "cycles": "週期",
+      "time": "時間",
+      "open": "未完成",
+      "inProgress": "進行中",
+      "backlog": "待辦",
+      "overdue": "已逾期",
+      "unassigned": "未指派",
+      "closedLast7d": "7 天內關閉",
+      "byStatus": "依狀態統計的項目",
+      "byAssignee": "依負責人統計的項目",
+      "weekly": "每週建立與關閉",
+      "created": "已建立",
+      "closed": "已關閉",
+      "window": "時間範圍",
+      "lastDays": "最近 {days} 天",
+      "completed": "已完成",
+      "cycleTime": "週期時間",
+      "columns": "各欄耗時",
+      "logged": "已記錄工時",
+      "noneCompleted": "此期間沒有完成的項目。",
+      "noneLogged": "此期間沒有記錄工時。",
+      "loadFailed": "無法載入報告。"
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "請先確認您帳號的電子郵件地址，然後再試一次。",
         "SSO_DOMAIN_MISMATCH": "此地址無法透過單一登入登入。",
         "SSO_DOMAIN_UNVERIFIED": "此地址無法透過單一登入登入。"
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "報告",
+        "description": "專案工作進展如何：哪些未完成、由誰負責、週期如何收尾、時間花在哪裡。"
       }
     }
   }

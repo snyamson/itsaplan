@@ -422,6 +422,32 @@
       "workEmail": "업무용 이메일",
       "continue": "계속",
       "notSetUp": "이 주소에는 싱글 사인온이 설정되어 있지 않습니다."
+    },
+    "reports": {
+      "overview": "개요",
+      "workload": "업무량",
+      "cycles": "사이클",
+      "time": "시간",
+      "open": "열림",
+      "inProgress": "진행 중",
+      "backlog": "백로그",
+      "overdue": "기한 초과",
+      "unassigned": "담당자 없음",
+      "closedLast7d": "7일 내 종료",
+      "byStatus": "상태별 이슈",
+      "byAssignee": "담당자별 이슈",
+      "weekly": "주간 생성 및 종료",
+      "created": "생성",
+      "closed": "종료",
+      "window": "기간",
+      "lastDays": "최근 {days}일",
+      "completed": "완료",
+      "cycleTime": "사이클 시간",
+      "columns": "열별 소요 시간",
+      "logged": "기록된 시간",
+      "noneCompleted": "이 기간에 완료된 이슈가 없습니다.",
+      "noneLogged": "이 기간에 기록된 시간이 없습니다.",
+      "loadFailed": "보고서를 불러오지 못했습니다."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "먼저 계정의 이메일 주소를 확인한 뒤 다시 시도하세요.",
         "SSO_DOMAIN_MISMATCH": "이 주소는 싱글 사인온으로 로그인할 수 없습니다.",
         "SSO_DOMAIN_UNVERIFIED": "이 주소는 싱글 사인온으로 로그인할 수 없습니다."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "보고서",
+        "description": "프로젝트 작업이 어떻게 진행되는지 보여 줍니다. 열린 항목, 담당자, 사이클의 마무리, 시간이 쓰이는 곳을 확인하세요."
       }
     }
   }

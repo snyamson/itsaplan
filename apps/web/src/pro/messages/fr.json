@@ -422,6 +422,32 @@
       "workEmail": "E-mail professionnel",
       "continue": "Continuer",
       "notSetUp": "L'authentification unique n'est pas configurée pour cette adresse."
+    },
+    "reports": {
+      "overview": "Vue d'ensemble",
+      "workload": "Charge de travail",
+      "cycles": "Cycles",
+      "time": "Temps",
+      "open": "Ouvertes",
+      "inProgress": "En cours",
+      "backlog": "En attente",
+      "overdue": "En retard",
+      "unassigned": "Non assignées",
+      "closedLast7d": "Fermées en 7 jours",
+      "byStatus": "Tâches par statut",
+      "byAssignee": "Tâches par responsable",
+      "weekly": "Créées et fermées par semaine",
+      "created": "créées",
+      "closed": "fermées",
+      "window": "Période",
+      "lastDays": "{days} derniers jours",
+      "completed": "Terminées",
+      "cycleTime": "Durée de cycle",
+      "columns": "Temps dans chaque colonne",
+      "logged": "Temps enregistré",
+      "noneCompleted": "Aucune tâche n'a été terminée sur cette période.",
+      "noneLogged": "Aucun temps n'a été enregistré sur cette période.",
+      "loadFailed": "Impossible de charger le rapport."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Confirmez d'abord l'adresse de votre compte, puis réessayez.",
         "SSO_DOMAIN_MISMATCH": "Cette adresse ne peut pas se connecter par authentification unique.",
         "SSO_DOMAIN_UNVERIFIED": "Cette adresse ne peut pas se connecter par authentification unique."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Rapports",
+        "description": "Où en est le travail du projet : ce qui est ouvert, qui le porte, comment les cycles se terminent et où va le temps."
       }
     }
   }

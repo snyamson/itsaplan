@@ -422,6 +422,32 @@
       "workEmail": "Email di lavoro",
       "continue": "Continua",
       "notSetUp": "Il single sign-on non è configurato per questo indirizzo."
+    },
+    "reports": {
+      "overview": "Panoramica",
+      "workload": "Carico di lavoro",
+      "cycles": "Cicli",
+      "time": "Tempo",
+      "open": "Aperte",
+      "inProgress": "In corso",
+      "backlog": "In coda",
+      "overdue": "In ritardo",
+      "unassigned": "Non assegnate",
+      "closedLast7d": "Chiuse in 7 giorni",
+      "byStatus": "Attività per stato",
+      "byAssignee": "Attività per responsabile",
+      "weekly": "Create e chiuse per settimana",
+      "created": "create",
+      "closed": "chiuse",
+      "window": "Periodo",
+      "lastDays": "Ultimi {days} giorni",
+      "completed": "Completate",
+      "cycleTime": "Tempo di ciclo",
+      "columns": "Tempo in ogni colonna",
+      "logged": "Tempo registrato",
+      "noneCompleted": "Nessuna attività è stata completata in questo periodo.",
+      "noneLogged": "Nessun tempo è stato registrato in questo periodo.",
+      "loadFailed": "Impossibile caricare il report."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Conferma prima l'indirizzo del tuo account, poi riprova.",
         "SSO_DOMAIN_MISMATCH": "Questo indirizzo non può accedere tramite single sign-on.",
         "SSO_DOMAIN_UNVERIFIED": "Questo indirizzo non può accedere tramite single sign-on."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Report",
+        "description": "Come procede il lavoro del progetto: cosa è aperto, chi lo porta avanti, come finiscono i cicli e dove va il tempo."
       }
     }
   }

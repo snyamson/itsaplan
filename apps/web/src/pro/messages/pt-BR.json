@@ -422,6 +422,32 @@
       "workEmail": "E-mail de trabalho",
       "continue": "Continuar",
       "notSetUp": "O login único não está configurado para este endereço."
+    },
+    "reports": {
+      "overview": "Visão geral",
+      "workload": "Carga de trabalho",
+      "cycles": "Ciclos",
+      "time": "Tempo",
+      "open": "Abertas",
+      "inProgress": "Em andamento",
+      "backlog": "Backlog",
+      "overdue": "Atrasadas",
+      "unassigned": "Sem responsável",
+      "closedLast7d": "Fechadas em 7 dias",
+      "byStatus": "Tarefas por status",
+      "byAssignee": "Tarefas por responsável",
+      "weekly": "Criadas e fechadas por semana",
+      "created": "criadas",
+      "closed": "fechadas",
+      "window": "Período",
+      "lastDays": "Últimos {days} dias",
+      "completed": "Concluídas",
+      "cycleTime": "Tempo de ciclo",
+      "columns": "Tempo em cada coluna",
+      "logged": "Tempo registrado",
+      "noneCompleted": "Nenhuma tarefa foi concluída neste período.",
+      "noneLogged": "Nenhum tempo foi registrado neste período.",
+      "loadFailed": "Não foi possível carregar o relatório."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Confirme primeiro o endereço da sua conta e tente de novo.",
         "SSO_DOMAIN_MISMATCH": "Este endereço não pode entrar por login único.",
         "SSO_DOMAIN_UNVERIFIED": "Este endereço não pode entrar por login único."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Relatórios",
+        "description": "Como vai o trabalho do projeto: o que está aberto, quem o conduz, como os ciclos terminam e para onde vai o tempo."
       }
     }
   }

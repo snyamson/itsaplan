@@ -422,6 +422,32 @@
       "workEmail": "İş e-postası",
       "continue": "Devam",
       "notSetUp": "Bu adres için çoklu oturum açma kurulu değil."
+    },
+    "reports": {
+      "overview": "Genel bakış",
+      "workload": "İş yükü",
+      "cycles": "Döngüler",
+      "time": "Süre",
+      "open": "Açık",
+      "inProgress": "Devam eden",
+      "backlog": "Bekleyen",
+      "overdue": "Gecikmiş",
+      "unassigned": "Atanmamış",
+      "closedLast7d": "7 günde kapanan",
+      "byStatus": "Duruma göre işler",
+      "byAssignee": "Sorumluya göre işler",
+      "weekly": "Haftalık oluşturulan ve kapatılan",
+      "created": "oluşturuldu",
+      "closed": "kapatıldı",
+      "window": "Dönem",
+      "lastDays": "Son {days} gün",
+      "completed": "Tamamlanan",
+      "cycleTime": "Döngü süresi",
+      "columns": "Her sütundaki süre",
+      "logged": "Kaydedilen süre",
+      "noneCompleted": "Bu dönemde tamamlanan iş yok.",
+      "noneLogged": "Bu dönemde süre kaydedilmedi.",
+      "loadFailed": "Rapor yüklenemedi."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Önce hesabınızın adresini onaylayın, sonra yeniden deneyin.",
         "SSO_DOMAIN_MISMATCH": "Bu adres çoklu oturum açma ile giriş yapamaz.",
         "SSO_DOMAIN_UNVERIFIED": "Bu adres çoklu oturum açma ile giriş yapamaz."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Raporlar",
+        "description": "Proje işi nasıl ilerliyor: nelerin açık olduğu, kimin taşıdığı, döngülerin nasıl bittiği ve zamanın nereye gittiği."
       }
     }
   }

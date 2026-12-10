@@ -34,7 +34,42 @@ export const cloudMessages = {
       },
     },
   },
+  sections: {
+    settings: {
+      reports: {
+        label: 'Reports',
+        description:
+          'How the work of the project is going: what is open, who carries it, how cycles end and where the time goes.',
+      },
+    },
+  },
   pro: {
+    reports: {
+      overview: 'Overview',
+      workload: 'Workload',
+      cycles: 'Cycles',
+      time: 'Time',
+      open: 'Open',
+      inProgress: 'In progress',
+      backlog: 'Backlog',
+      overdue: 'Overdue',
+      unassigned: 'Unassigned',
+      closedLast7d: 'Closed in 7 days',
+      byStatus: 'Issues by status',
+      byAssignee: 'Issues by assignee',
+      weekly: 'Created and closed per week',
+      created: 'created',
+      closed: 'closed',
+      window: 'Window',
+      lastDays: 'Last {days} days',
+      completed: 'Completed',
+      cycleTime: 'Cycle time',
+      columns: 'Time in each column',
+      logged: 'Time logged',
+      noneCompleted: 'No issues were completed in this window.',
+      noneLogged: 'No time was logged in this window.',
+      loadFailed: 'The report could not be loaded.',
+    },
     sso: {
       type: 'Protocol',
       saml: 'SAML',

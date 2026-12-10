@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it } from 'bun:test';
+import { db, issueStatus } from '@repo/db';
+import { eq } from 'drizzle-orm';
+import { authedApi, createProject, type Api } from '#tests/helpers/app';
+import { signUpTestUser } from '#tests/helpers/auth';
+import { resetDb } from '#tests/helpers/db';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ago = (days: number) => new Date(Date.now() - days * DAY_MS);
+const today = () => new Date().toISOString().slice(0, 10);
+
+const project = (api: Api) => api.projects({ projectKey: 'MKT' });
+
+async function setup() {
+  const owner = await signUpTestUser({ name: 'Owner' });
+  const api = authedApi(owner.cookie);
+  await createProject(api, { key: 'MKT', name: 'Marketing' });
+  const columns = (await project(api).get()).data!.columns;
+  const of = (stateType: string) => columns.find((c) => c.stateType === stateType)!;
+  return { owner, api, todo: of('unstarted'), progress: of('started'), done: of('completed') };
+}
+
+// No route moves an issue through columns in the past, so its stretches are written directly.
+async function stretches(issueId: number, list: [number, string, Date][]) {
+  await db.delete(issueStatus).where(eq(issueStatus.issueId, issueId));
+  await db.insert(issueStatus).values(
+    list.map(([columnId, stateType, enteredAt], k) => ({
+      issueId,
+      columnId,
+      stateType,
+      enteredAt,
+      leftAt: list[k + 1]?.[2] ?? null,
+    })),
+  );
+}
+
+describe('project time report', () => {
+  beforeEach(resetDb);
+
+  it('reads the time in columns of recently completed issues and the time logged', async () => {
+    const { api, todo, progress, done } = await setup();
+    const made = await project(api).issues.post({ title: 'Ship it', columnId: todo.id });
+    const issueId = made.data!.id;
+    await stretches(issueId, [
+      [todo.id, 'unstarted', ago(6)],
+      [progress.id, 'started', ago(4)],
+      [done.id, 'completed', ago(2)],
+    ]);
+    await api.issues({ issueId }).worklogs.post({ minutes: 90, spentOn: today() });
+
+    const res = await project(api).reports.time.get({ query: { days: 30 } });
+
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({
+      days: 30,
+      completed: 1,
+      logged: [{ name: 'Owner', minutes: 90 }],
+    });
+    expect(res.data!.cycleTimeDays).toBeCloseTo(2, 0);
+    expect(res.data!.columns).toMatchObject([{ columnId: progress.id }]);
+    expect(res.data!.columns[0]!.days).toBeCloseTo(2, 0);
+  });
+
+  it('leaves out issues completed before the window and answers an empty project', async () => {
+    const { api, todo, progress, done } = await setup();
+    const empty = await project(api).reports.time.get({ query: {} });
+    expect(empty.data).toMatchObject({
+      days: 30,
+      completed: 0,
+      cycleTimeDays: null,
+      columns: [],
+      logged: [],
+    });
+
+    const made = await project(api).issues.post({ title: 'Old', columnId: todo.id });
+    await stretches(made.data!.id, [
+      [todo.id, 'unstarted', ago(60)],
+      [progress.id, 'started', ago(58)],
+      [done.id, 'completed', ago(50)],
+    ]);
+    const res = await project(api).reports.time.get({ query: { days: 30 } });
+    expect(res.data!.completed).toBe(0);
+  });
+
+  it('refuses a window outside 7 to 365 days and a person outside the project', async () => {
+    const { api } = await setup();
+    expect((await project(api).reports.time.get({ query: { days: 3 } })).status).toBe(400);
+    expect((await project(api).reports.time.get({ query: { days: 400 } })).status).toBe(400);
+
+    const stranger = await signUpTestUser({ name: 'Stranger' });
+    const res = await project(authedApi(stranger.cookie)).reports.time.get({ query: {} });
+    expect([403, 404]).toContain(res.status);
+  });
+});

@@ -422,6 +422,32 @@
       "workEmail": "Email kerja",
       "continue": "Lanjutkan",
       "notSetUp": "Single sign-on belum diatur untuk alamat ini."
+    },
+    "reports": {
+      "overview": "Ringkasan",
+      "workload": "Beban kerja",
+      "cycles": "Siklus",
+      "time": "Waktu",
+      "open": "Terbuka",
+      "inProgress": "Sedang dikerjakan",
+      "backlog": "Antrean",
+      "overdue": "Terlambat",
+      "unassigned": "Belum ditugaskan",
+      "closedLast7d": "Ditutup dalam 7 hari",
+      "byStatus": "Tugas menurut status",
+      "byAssignee": "Tugas menurut penanggung jawab",
+      "weekly": "Dibuat dan ditutup per minggu",
+      "created": "dibuat",
+      "closed": "ditutup",
+      "window": "Periode",
+      "lastDays": "{days} hari terakhir",
+      "completed": "Selesai",
+      "cycleTime": "Waktu siklus",
+      "columns": "Waktu di setiap kolom",
+      "logged": "Waktu tercatat",
+      "noneCompleted": "Tidak ada tugas yang selesai pada periode ini.",
+      "noneLogged": "Tidak ada waktu yang dicatat pada periode ini.",
+      "loadFailed": "Laporan tidak dapat dimuat."
     }
   },
   "settings": {
@@ -450,6 +476,14 @@
         "SSO_EMAIL_UNCONFIRMED": "Konfirmasi dulu alamat akun Anda, lalu coba lagi.",
         "SSO_DOMAIN_MISMATCH": "Alamat ini tidak dapat masuk melalui single sign-on.",
         "SSO_DOMAIN_UNVERIFIED": "Alamat ini tidak dapat masuk melalui single sign-on."
+      }
+    }
+  },
+  "sections": {
+    "settings": {
+      "reports": {
+        "label": "Laporan",
+        "description": "Bagaimana pekerjaan proyek berjalan: apa yang terbuka, siapa yang memegangnya, bagaimana siklus berakhir, dan ke mana waktu terpakai."
       }
     }
   }
