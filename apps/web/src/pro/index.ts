@@ -14,6 +14,7 @@ export { default as SignInExtras } from './sso/SignInSso';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';
+export { default as startupScreens } from './startupScreens';
 export { default as useToolSources } from './useToolSources';
 export { default as useWorkspaceSections } from './useWorkspaceSections';
 export { default as WorkspaceRailActions } from './workspaces/WorkspaceRailActions';
