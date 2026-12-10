@@ -437,17 +437,17 @@
       "byStatus": "المهام حسب الحالة",
       "byAssignee": "المهام حسب المسؤول",
       "weekly": "المُنشأ والمُغلق أسبوعيًا",
-      "created": "أُنشئت",
-      "closed": "أُغلقت",
       "window": "الفترة",
-      "lastDays": "آخر {days} يومًا",
+      "lastDays": "{days, plural, few {آخر # أيام} other {آخر # يومًا}}",
       "completed": "المكتملة",
       "cycleTime": "زمن الدورة",
       "columns": "الوقت في كل عمود",
       "logged": "الوقت المسجّل",
       "noneCompleted": "لم تكتمل أي مهمة في هذه الفترة.",
       "noneLogged": "لم يُسجَّل أي وقت في هذه الفترة.",
-      "loadFailed": "تعذّر تحميل التقرير."
+      "loadFailed": "تعذّر تحميل التقرير.",
+      "weeklyRow": "{created} أُنشئت · {closed} أُغلقت",
+      "noneStarted": "لم تمرّ المهام المكتملة بأي عمود قيد التنفيذ."
     }
   },
   "settings": {

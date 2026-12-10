@@ -437,8 +437,6 @@
       "byStatus": "Duruma göre işler",
       "byAssignee": "Sorumluya göre işler",
       "weekly": "Haftalık oluşturulan ve kapatılan",
-      "created": "oluşturuldu",
-      "closed": "kapatıldı",
       "window": "Dönem",
       "lastDays": "Son {days} gün",
       "completed": "Tamamlanan",
@@ -447,7 +445,9 @@
       "logged": "Kaydedilen süre",
       "noneCompleted": "Bu dönemde tamamlanan iş yok.",
       "noneLogged": "Bu dönemde süre kaydedilmedi.",
-      "loadFailed": "Rapor yüklenemedi."
+      "loadFailed": "Rapor yüklenemedi.",
+      "weeklyRow": "{created} oluşturuldu · {closed} kapatıldı",
+      "noneStarted": "Tamamlanan işler hiçbir devam eden sütundan geçmedi."
     }
   },
   "settings": {

@@ -437,8 +437,6 @@
       "byStatus": "按状态统计的事项",
       "byAssignee": "按负责人统计的事项",
       "weekly": "每周创建与关闭",
-      "created": "已创建",
-      "closed": "已关闭",
       "window": "时间范围",
       "lastDays": "最近 {days} 天",
       "completed": "已完成",
@@ -447,7 +445,9 @@
       "logged": "已记录工时",
       "noneCompleted": "此期间没有完成的事项。",
       "noneLogged": "此期间没有记录工时。",
-      "loadFailed": "无法加载报告。"
+      "loadFailed": "无法加载报告。",
+      "weeklyRow": "已创建 {created} · 已关闭 {closed}",
+      "noneStarted": "已完成的事项没有经过任何进行中的列。"
     }
   },
   "settings": {

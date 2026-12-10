@@ -437,8 +437,6 @@
       "byStatus": "依狀態統計的項目",
       "byAssignee": "依負責人統計的項目",
       "weekly": "每週建立與關閉",
-      "created": "已建立",
-      "closed": "已關閉",
       "window": "時間範圍",
       "lastDays": "最近 {days} 天",
       "completed": "已完成",
@@ -447,7 +445,9 @@
       "logged": "已記錄工時",
       "noneCompleted": "此期間沒有完成的項目。",
       "noneLogged": "此期間沒有記錄工時。",
-      "loadFailed": "無法載入報告。"
+      "loadFailed": "無法載入報告。",
+      "weeklyRow": "已建立 {created} · 已關閉 {closed}",
+      "noneStarted": "已完成的項目沒有經過任何進行中的欄。"
     }
   },
   "settings": {

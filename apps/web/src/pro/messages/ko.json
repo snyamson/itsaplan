@@ -437,8 +437,6 @@
       "byStatus": "상태별 이슈",
       "byAssignee": "담당자별 이슈",
       "weekly": "주간 생성 및 종료",
-      "created": "생성",
-      "closed": "종료",
       "window": "기간",
       "lastDays": "최근 {days}일",
       "completed": "완료",
@@ -447,7 +445,9 @@
       "logged": "기록된 시간",
       "noneCompleted": "이 기간에 완료된 이슈가 없습니다.",
       "noneLogged": "이 기간에 기록된 시간이 없습니다.",
-      "loadFailed": "보고서를 불러오지 못했습니다."
+      "loadFailed": "보고서를 불러오지 못했습니다.",
+      "weeklyRow": "생성 {created} · 종료 {closed}",
+      "noneStarted": "완료된 이슈가 진행 중 열을 거치지 않았습니다."
     }
   },
   "settings": {

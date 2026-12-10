@@ -55,7 +55,9 @@ export default function ReportsTime({ projectKey }: { projectKey: string }) {
           </div>
           <ReportBlock title={t('columns')}>
             {data.columns.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('noneCompleted')}</p>
+              <p className="text-sm text-muted-foreground">
+                {t(data.completed === 0 ? 'noneCompleted' : 'noneStarted')}
+              </p>
             ) : (
               <BarList
                 bars={data.columns.map((column) => ({

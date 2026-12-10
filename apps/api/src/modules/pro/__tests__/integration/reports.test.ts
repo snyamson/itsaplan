@@ -82,13 +82,14 @@ describe('project time report', () => {
     expect(res.data!.completed).toBe(0);
   });
 
-  it('refuses a window outside 7 to 365 days and a person outside the project', async () => {
+  it('takes a window of 7 to 365 days and refuses a person outside the project', async () => {
     const { api } = await setup();
-    expect((await project(api).reports.time.get({ query: { days: 3 } })).status).toBe(400);
-    expect((await project(api).reports.time.get({ query: { days: 400 } })).status).toBe(400);
+    const read = (days: number) => project(api).reports.time.get({ query: { days } });
+    expect([(await read(6)).status, (await read(366)).status]).toEqual([400, 400]);
+    expect([(await read(7)).status, (await read(365)).status]).toEqual([200, 200]);
 
     const stranger = await signUpTestUser({ name: 'Stranger' });
     const res = await project(authedApi(stranger.cookie)).reports.time.get({ query: {} });
-    expect([403, 404]).toContain(res.status);
+    expect(res.status).toBe(403);
   });
 });

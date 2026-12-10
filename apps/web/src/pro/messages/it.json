@@ -437,8 +437,6 @@
       "byStatus": "Attività per stato",
       "byAssignee": "Attività per responsabile",
       "weekly": "Create e chiuse per settimana",
-      "created": "create",
-      "closed": "chiuse",
       "window": "Periodo",
       "lastDays": "Ultimi {days} giorni",
       "completed": "Completate",
@@ -447,7 +445,9 @@
       "logged": "Tempo registrato",
       "noneCompleted": "Nessuna attività è stata completata in questo periodo.",
       "noneLogged": "Nessun tempo è stato registrato in questo periodo.",
-      "loadFailed": "Impossibile caricare il report."
+      "loadFailed": "Impossibile caricare il report.",
+      "weeklyRow": "{created} create · {closed} chiuse",
+      "noneStarted": "Le attività completate non sono passate per nessuna colonna in corso."
     }
   },
   "settings": {

@@ -437,8 +437,6 @@
       "byStatus": "Tâches par statut",
       "byAssignee": "Tâches par responsable",
       "weekly": "Créées et fermées par semaine",
-      "created": "créées",
-      "closed": "fermées",
       "window": "Période",
       "lastDays": "{days} derniers jours",
       "completed": "Terminées",
@@ -447,7 +445,9 @@
       "logged": "Temps enregistré",
       "noneCompleted": "Aucune tâche n'a été terminée sur cette période.",
       "noneLogged": "Aucun temps n'a été enregistré sur cette période.",
-      "loadFailed": "Impossible de charger le rapport."
+      "loadFailed": "Impossible de charger le rapport.",
+      "weeklyRow": "{created} créées · {closed} fermées",
+      "noneStarted": "Les tâches terminées ne sont passées par aucune colonne en cours."
     }
   },
   "settings": {

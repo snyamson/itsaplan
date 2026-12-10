@@ -437,8 +437,6 @@
       "byStatus": "Tareas por estado",
       "byAssignee": "Tareas por responsable",
       "weekly": "Creadas y cerradas por semana",
-      "created": "creadas",
-      "closed": "cerradas",
       "window": "Periodo",
       "lastDays": "Últimos {days} días",
       "completed": "Completadas",
@@ -447,7 +445,9 @@
       "logged": "Tiempo registrado",
       "noneCompleted": "No se completó ninguna tarea en este periodo.",
       "noneLogged": "No se registró tiempo en este periodo.",
-      "loadFailed": "No se pudo cargar el informe."
+      "loadFailed": "No se pudo cargar el informe.",
+      "weeklyRow": "{created} creadas · {closed} cerradas",
+      "noneStarted": "Las tareas completadas no pasaron por ninguna columna en curso."
     }
   },
   "settings": {

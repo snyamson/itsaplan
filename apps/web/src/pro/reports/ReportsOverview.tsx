@@ -1,7 +1,8 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import ListSkeleton from '@/components/common/skeleton/ListSkeleton';
+import { formatShortDate } from '@/utils/dates';
 import BarList from './BarList';
 import ReportBlock from './ReportBlock';
 import StatTile from './StatTile';
@@ -12,7 +13,6 @@ const WEEKS = 8;
 
 export default function ReportsOverview({ projectKey }: { projectKey: string }) {
   const t = useTranslations('pro.reports');
-  const format = useFormatter();
   const stats = useStatsQuery(projectKey);
   const status = useBreakdownReport(projectKey, 'status');
   const weekly = useWeeklyReport(projectKey, WEEKS);
@@ -44,9 +44,9 @@ export default function ReportsOverview({ projectKey }: { projectKey: string }) 
         <BarList
           bars={weekly.data.map((week) => ({
             key: week.week,
-            label: format.dateTime(new Date(week.week), { month: 'short', day: 'numeric' }),
+            label: formatShortDate(week.week),
             value: week.closed,
-            text: `${week.created} ${t('created')} · ${week.closed} ${t('closed')}`,
+            text: t('weeklyRow', { created: week.created, closed: week.closed }),
           }))}
         />
       </ReportBlock>
