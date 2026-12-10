@@ -28,7 +28,8 @@ export default function SignInSso({ pending, email }: { pending: boolean; email?
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           email: address.trim(),
-          callbackURL: `${window.location.origin}/`,
+          // The invite screen passes its address and has to come back to itself.
+          callbackURL: email ? window.location.href : `${window.location.origin}/`,
           errorCallbackURL: `${window.location.origin}/login`,
         }),
       });

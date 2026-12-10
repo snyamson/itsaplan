@@ -446,7 +446,7 @@
   "auth": {
     "errors": {
       "codes": {
-        "SSO_NO_ACCOUNT": "Non esiste ancora un account per questo indirizzo. Chiedi prima di essere invitato nello spazio di lavoro.",
+        "SSO_NO_ACCOUNT": "Non esiste ancora un account per questo indirizzo. Crealo prima (con il tuo invito o registrandoti), conferma l'indirizzo e poi usa il single sign-on.",
         "SSO_EMAIL_UNCONFIRMED": "Conferma prima l'indirizzo del tuo account, poi riprova.",
         "SSO_DOMAIN_MISMATCH": "Questo indirizzo non può accedere tramite single sign-on.",
         "SSO_DOMAIN_UNVERIFIED": "Questo indirizzo non può accedere tramite single sign-on."

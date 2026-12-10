@@ -446,7 +446,7 @@
   "auth": {
     "errors": {
       "codes": {
-        "SSO_NO_ACCOUNT": "Todavía no hay una cuenta para esta dirección. Pide primero que te inviten al espacio de trabajo.",
+        "SSO_NO_ACCOUNT": "Todavía no hay una cuenta para esta dirección. Créala primero (con tu invitación o registrándote), confirma la dirección y usa después el inicio de sesión único.",
         "SSO_EMAIL_UNCONFIRMED": "Confirma primero la dirección de tu cuenta y vuelve a intentarlo.",
         "SSO_DOMAIN_MISMATCH": "Esta dirección no puede iniciar sesión con el inicio de sesión único.",
         "SSO_DOMAIN_UNVERIFIED": "Esta dirección no puede iniciar sesión con el inicio de sesión único."

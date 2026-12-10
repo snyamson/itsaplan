@@ -446,7 +446,7 @@
   "auth": {
     "errors": {
       "codes": {
-        "SSO_NO_ACCOUNT": "Bu adres için henüz bir hesap yok. Önce çalışma alanına davet edilmeyi isteyin.",
+        "SSO_NO_ACCOUNT": "Bu adres için henüz bir hesap yok. Önce davetiniz veya kayıt yoluyla hesabı oluşturun, adresi onaylayın, sonra çoklu oturum açmayı kullanın.",
         "SSO_EMAIL_UNCONFIRMED": "Önce hesabınızın adresini onaylayın, sonra yeniden deneyin.",
         "SSO_DOMAIN_MISMATCH": "Bu adres çoklu oturum açma ile giriş yapamaz.",
         "SSO_DOMAIN_UNVERIFIED": "Bu adres çoklu oturum açma ile giriş yapamaz."

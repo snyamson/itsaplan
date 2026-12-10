@@ -17,7 +17,6 @@ import {
   text,
   timestamp,
   unique,
-  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { decryptSecret, encryptSecret } from '@repo/crypto';
@@ -442,31 +441,26 @@ const encryptedText = customType<{ data: string; driverData: string }>({
 // plugin reads by name, which is why they are not named as the rest are; the plugin's own
 // registration paths are shut, and ../../api/src/modules/pro/sso writes the rows. The OIDC
 // settings hold the client secret, so they are kept encrypted. Only a verified domain can
-// sign anyone in, and one workspace holds a verified domain at a time.
-export const ssoProvider = pgTable(
-  'sso_provider',
-  {
-    id: text('id').primaryKey(),
-    // Never null in a row this build writes. The plugin checks its table for columns it
-    // never fills, so the column cannot say not null.
-    workspaceId: integer('workspace_id')
-      .unique()
-      .references(() => workspace.id, { onDelete: 'cascade' }),
-    issuer: text('issuer').notNull(),
-    oidcConfig: encryptedText('oidc_config'),
-    samlConfig: text('saml_config'),
-    userId: text('user_id').notNull(),
-    providerId: text('provider_id').notNull().unique(),
-    organizationId: text('organization_id'),
-    domain: text('domain').notNull(),
-    domainVerified: boolean('domain_verified').notNull().default(false),
-    // What the owner puts in the domain's DNS to prove it is theirs.
-    domainToken: text('domain_token'),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    uniqueIndex('sso_provider_verified_domain')
-      .on(table.domain)
-      .where(sql`${table.domainVerified}`),
-  ],
-);
+// sign anyone in, and one workspace holds a domain at a time.
+export const ssoProvider = pgTable('sso_provider', {
+  id: text('id').primaryKey(),
+  // Never null in a row this build writes. The plugin checks its table for columns it
+  // never fills, so the column cannot say not null.
+  workspaceId: integer('workspace_id')
+    .unique()
+    .references(() => workspace.id, { onDelete: 'cascade' }),
+  issuer: text('issuer').notNull(),
+  oidcConfig: encryptedText('oidc_config'),
+  samlConfig: text('saml_config'),
+  userId: text('user_id').notNull(),
+  providerId: text('provider_id').notNull().unique(),
+  organizationId: text('organization_id'),
+  // The verified domain. Until then a placeholder no address matches, so a claim that has
+  // not been proven never answers a sign-in that looks the domain up.
+  domain: text('domain').notNull().unique(),
+  pendingDomain: text('pending_domain'),
+  domainVerified: boolean('domain_verified').notNull().default(false),
+  // What the owner puts in the domain's DNS to prove it is theirs.
+  domainToken: text('domain_token'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

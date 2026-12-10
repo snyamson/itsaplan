@@ -128,8 +128,56 @@ describe('single sign-on', () => {
     expect(moved.data?.verified).toBe(false);
   });
 
+  it('keeps an unproven claim from answering for a domain, whoever claimed it first', async () => {
+    const real = await setup();
+    const squatter = await signUpTestUser({ name: 'Squatter' });
+    const squatterApi = authedApi(squatter.cookie);
+    const squatterId = await ownWorkspaceId(squatterApi);
+    const signIn = async () =>
+      app.handle(
+        new Request('http://localhost/api/auth/sign-in/sso', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: 'x@acme.test', callbackURL: 'http://localhost:3000/' }),
+        }),
+      );
+
+    const saved = await sso(real.ownerApi, real.workspaceId).put({
+      type: 'saml',
+      domain: 'acme.test',
+      saml,
+    });
+    const claim = await sso(squatterApi, squatterId).put({
+      type: 'saml',
+      domain: 'acme.test',
+      saml,
+    });
+    spyOn(dns, 'resolveTxt').mockResolvedValue([
+      [saved.data!.proof!.value],
+      [claim.data!.proof!.value],
+    ]);
+    await sso(real.ownerApi, real.workspaceId).verify.post();
+    expect((await signIn()).status).toBe(200);
+
+    await sso(squatterApi, squatterId).put({ type: 'saml', domain: 'other.test', saml });
+    const again = await sso(squatterApi, squatterId).put({
+      type: 'saml',
+      domain: 'acme.test',
+      saml,
+    });
+    spyOn(dns, 'resolveTxt').mockResolvedValue([[again.data!.proof!.value]]);
+    expect((await signIn()).status).toBe(200);
+    expect((await sso(squatterApi, squatterId).verify.post()).status).toBe(409);
+  });
+
   it('shuts the plugin paths that act for any signed-in user', async () => {
     const { owner } = await setup();
+    for (const path of ['/sso/providers', '/sso/get-provider?providerId=ws-1']) {
+      const response = await app.handle(
+        new Request(`http://localhost/api/auth${path}`, { headers: { cookie: owner.cookie } }),
+      );
+      expect(response.status).toBe(404);
+    }
     for (const path of ['/sso/register', '/sso/delete-provider', '/sso/verify-domain']) {
       const response = await app.handle(
         new Request(`http://localhost/api/auth${path}`, {
@@ -152,7 +200,7 @@ describe('single sign-on', () => {
         body: JSON.stringify({ email: 'ada@acme.test', callbackURL: 'http://localhost:3000/' }),
       }),
     );
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(404);
   });
 
   describe('signing in as an account', () => {

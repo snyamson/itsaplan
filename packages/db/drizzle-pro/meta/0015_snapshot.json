@@ -1,5 +1,5 @@
 {
-  "id": "cf293b1e-5fd2-453d-979b-c6d864ff98bc",
+  "id": "942d3970-bd6e-4f24-a265-2ea1b39f32ff",
   "prevId": "353dfd1f-35ef-4246-89b6-e455d7070afa",
   "version": "7",
   "dialect": "postgresql",
@@ -1426,6 +1426,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "pending_domain": {
+          "name": "pending_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "domain_verified": {
           "name": "domain_verified",
           "type": "boolean",
@@ -1447,24 +1453,7 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "sso_provider_verified_domain": {
-          "name": "sso_provider_verified_domain",
-          "columns": [
-            {
-              "expression": "domain",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"sso_provider\".\"domain_verified\"",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "sso_provider_workspace_id_workspace_id_fk": {
           "name": "sso_provider_workspace_id_workspace_id_fk",
@@ -1494,6 +1483,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "provider_id"
+          ]
+        },
+        "sso_provider_domain_unique": {
+          "name": "sso_provider_domain_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "domain"
           ]
         }
       },

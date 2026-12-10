@@ -446,7 +446,7 @@
   "auth": {
     "errors": {
       "codes": {
-        "SSO_NO_ACCOUNT": "此地址還沒有帳號。請先請求受邀加入工作區。",
+        "SSO_NO_ACCOUNT": "此地址還沒有帳號。請先透過邀請或註冊建立帳號並確認電子郵件地址，然後再使用單一登入。",
         "SSO_EMAIL_UNCONFIRMED": "請先確認您帳號的電子郵件地址，然後再試一次。",
         "SSO_DOMAIN_MISMATCH": "此地址無法透過單一登入登入。",
         "SSO_DOMAIN_UNVERIFIED": "此地址無法透過單一登入登入。"

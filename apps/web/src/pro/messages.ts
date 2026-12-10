@@ -8,7 +8,7 @@ export const cloudMessages = {
     errors: {
       codes: {
         SSO_NO_ACCOUNT:
-          'There is no account for this address yet. Ask to be invited to the workspace first.',
+          'There is no account for this address yet. Create it first (through your invite or by signing up), confirm the address, then use single sign-on.',
         SSO_EMAIL_UNCONFIRMED: 'Confirm the address of your account first, then try again.',
         SSO_DOMAIN_MISMATCH: 'This address cannot sign in through single sign-on.',
         SSO_DOMAIN_UNVERIFIED: 'This address cannot sign in through single sign-on.',

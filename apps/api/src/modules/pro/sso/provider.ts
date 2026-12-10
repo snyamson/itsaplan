@@ -26,6 +26,10 @@ export interface SsoInput {
 
 const REDIRECT = 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect';
 
+// What no address can match, held in `domain` while the claim is unproven.
+const placeholder = (workspaceId: number) => `ws-${workspaceId}.pending.invalid`;
+const claimed = (row: Row) => (row.domainVerified ? row.domain : (row.pendingDomain ?? row.domain));
+
 async function rowOf(workspaceId: number): Promise<Row | undefined> {
   const [row] = await db.select().from(ssoProvider).where(eq(ssoProvider.workspaceId, workspaceId));
   return row;
@@ -100,11 +104,11 @@ export async function getSso(workspaceId: number) {
   return {
     configured: true,
     type: saml ? ('saml' as const) : ('oidc' as const),
-    domain: row.domain,
+    domain: claimed(row),
     verified: row.domainVerified,
     proof:
-      !row.domainVerified && row.domainToken
-        ? { host: proofHost(row.domain), value: proofValue(row.domainToken) }
+      !row.domainVerified && row.pendingDomain && row.domainToken
+        ? { host: proofHost(row.pendingDomain), value: proofValue(row.domainToken) }
         : null,
     saml: saml
       ? {
@@ -148,15 +152,17 @@ export async function saveSso(workspaceId: number, userId: string, input: SsoInp
     issuer = input.oidc!.issuer.trim().replace(/\/+$/, '');
   }
 
-  const sameDomain = previous?.domain === domain;
+  const sameDomain = previous !== undefined && claimed(previous) === domain;
+  const proven = sameDomain && previous.domainVerified;
   const values = {
     issuer,
     samlConfig: saml,
     oidcConfig: oidc,
     userId,
     organizationId: String(workspaceId),
-    domain,
-    domainVerified: sameDomain ? previous.domainVerified : false,
+    domain: proven ? domain : placeholder(workspaceId),
+    pendingDomain: proven ? null : domain,
+    domainVerified: proven,
     domainToken: sameDomain ? previous.domainToken : newProofToken(),
   };
   try {
@@ -184,13 +190,14 @@ export async function verifyDomain(workspaceId: number) {
   const row = await rowOf(workspaceId);
   if (!row) throw new HttpError(404, 'No identity provider is set up');
   if (!row.domainVerified) {
-    if (!row.domainToken || !(await proofIsPublished(row.domain, row.domainToken))) {
+    const domain = row.pendingDomain;
+    if (!domain || !row.domainToken || !(await proofIsPublished(domain, row.domainToken))) {
       throw new HttpError(400, 'The DNS record was not found yet. It can take a while to appear.');
     }
     try {
       await db
         .update(ssoProvider)
-        .set({ domainVerified: true })
+        .set({ domain, pendingDomain: null, domainVerified: true })
         .where(and(eq(ssoProvider.workspaceId, workspaceId), ne(ssoProvider.domainVerified, true)));
     } catch (error) {
       if (pgErrorCode(error) === '23505') {

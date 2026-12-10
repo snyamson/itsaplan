@@ -446,7 +446,7 @@
   "auth": {
     "errors": {
       "codes": {
-        "SSO_NO_ACCOUNT": "Belum ada akun untuk alamat ini. Minta diundang ke ruang kerja terlebih dahulu.",
+        "SSO_NO_ACCOUNT": "Belum ada akun untuk alamat ini. Buat dulu (lewat undangan atau pendaftaran), konfirmasi alamatnya, lalu gunakan single sign-on.",
         "SSO_EMAIL_UNCONFIRMED": "Konfirmasi dulu alamat akun Anda, lalu coba lagi.",
         "SSO_DOMAIN_MISMATCH": "Alamat ini tidak dapat masuk melalui single sign-on.",
         "SSO_DOMAIN_UNVERIFIED": "Alamat ini tidak dapat masuk melalui single sign-on."
