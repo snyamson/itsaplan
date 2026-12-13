@@ -370,5 +370,16 @@
     "application": "تطبيق Discord",
     "applicationHint": "التطبيق الذي يتبع له رمز الروبوت. يرى الأعضاء اسمه عند الربط."
   },
-  "fromHost": "من {host}"
+  "fromHost": "من {host}",
+  "emojiGroups": {
+    "smileysEmotion": "الوجوه والمشاعر",
+    "peopleBody": "الأشخاص والجسم",
+    "animalsNature": "الحيوانات والطبيعة",
+    "foodDrink": "الطعام والشراب",
+    "travelPlaces": "السفر والأماكن",
+    "activities": "الأنشطة",
+    "objects": "الأشياء",
+    "symbols": "الرموز",
+    "flags": "الأعلام"
+  }
 }

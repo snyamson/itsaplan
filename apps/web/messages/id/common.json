@@ -370,5 +370,16 @@
     "application": "Aplikasi Discord",
     "applicationHint": "Aplikasi pemilik token bot. Anggota melihat namanya saat terhubung."
   },
-  "fromHost": "Dari {host}"
+  "fromHost": "Dari {host}",
+  "emojiGroups": {
+    "smileysEmotion": "Smiley & emosi",
+    "peopleBody": "Orang & tubuh",
+    "animalsNature": "Hewan & alam",
+    "foodDrink": "Makanan & minuman",
+    "travelPlaces": "Perjalanan & tempat",
+    "activities": "Aktivitas",
+    "objects": "Objek",
+    "symbols": "Simbol",
+    "flags": "Bendera"
+  }
 }

@@ -370,5 +370,16 @@
     "application": "Застосунок Discord",
     "applicationHint": "Застосунок, якому належить токен бота. Учасники бачать його назву під час підключення."
   },
-  "fromHost": "З {host}"
+  "fromHost": "З {host}",
+  "emojiGroups": {
+    "smileysEmotion": "Смайлики та емоції",
+    "peopleBody": "Люди та тіло",
+    "animalsNature": "Тварини та природа",
+    "foodDrink": "Їжа та напої",
+    "travelPlaces": "Подорожі та місця",
+    "activities": "Заняття",
+    "objects": "Предмети",
+    "symbols": "Символи",
+    "flags": "Прапори"
+  }
 }

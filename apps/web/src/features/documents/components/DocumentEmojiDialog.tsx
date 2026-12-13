@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
+import EmojiGrid from '@/components/common/EmojiGrid';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FREQUENT_ICONS, MORE_ICONS } from '../utils/documentEmoji';
+import { FREQUENT_ICONS } from '../utils/documentEmoji';
 
 export default function DocumentEmojiDialog({
   onPick,
@@ -17,8 +18,9 @@ export default function DocumentEmojiDialog({
         <DialogHeader className="text-start">
           <DialogTitle>{t('emoji')}</DialogTitle>
         </DialogHeader>
-        <div className="grid grid-cols-[repeat(8,32px)] gap-0.5" dir="ltr">
-          {[...FREQUENT_ICONS, ...MORE_ICONS].map((emoji) => (
+        <EmojiGrid
+          pinned={FREQUENT_ICONS}
+          renderEmoji={(emoji) => (
             <button
               key={emoji}
               type="button"
@@ -27,8 +29,8 @@ export default function DocumentEmojiDialog({
             >
               {emoji}
             </button>
-          ))}
-        </div>
+          )}
+        />
       </DialogContent>
     </Dialog>
   );

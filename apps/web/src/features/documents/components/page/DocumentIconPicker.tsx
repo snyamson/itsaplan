@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { SmilePlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import EmojiGrid from '@/components/common/EmojiGrid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { FREQUENT_ICONS, MORE_ICONS } from '../../utils/documentEmoji';
+import { FREQUENT_ICONS } from '../../utils/documentEmoji';
 import { TITLE_ACTION } from '../titleAction';
 
 // The first character of the text when it is an emoji, so a pasted word is refused.
@@ -78,11 +79,7 @@ export default function DocumentIconPicker({
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-2" aria-label={t('pageIcon')}>
-        <div className="grid grid-cols-[repeat(8,32px)] gap-0.5" dir="ltr">
-          {FREQUENT_ICONS.map(option)}
-          <span className="col-span-full my-1 h-px bg-border" aria-hidden />
-          {MORE_ICONS.map(option)}
-        </div>
+        <EmojiGrid pinned={FREQUENT_ICONS} renderEmoji={option} />
         <form
           className="mt-2 flex gap-2"
           onSubmit={(event) => {

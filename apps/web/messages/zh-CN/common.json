@@ -370,5 +370,16 @@
     "application": "Discord 应用",
     "applicationHint": "机器人令牌所属的应用。成员连接时会看到它的名称。"
   },
-  "fromHost": "来自 {host}"
+  "fromHost": "来自 {host}",
+  "emojiGroups": {
+    "smileysEmotion": "表情与情绪",
+    "peopleBody": "人物与身体",
+    "animalsNature": "动物与自然",
+    "foodDrink": "食物与饮料",
+    "travelPlaces": "旅行与地点",
+    "activities": "活动",
+    "objects": "物体",
+    "symbols": "符号",
+    "flags": "旗帜"
+  }
 }

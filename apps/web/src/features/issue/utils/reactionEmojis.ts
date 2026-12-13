@@ -1,16 +1,2 @@
-// The emoji the reaction picker offers. The API takes any single emoji; a reaction
-// added another way, outside this set, renders the same.
-
-// The first row of the picker.
+// The first row of the reaction picker; the rest of the picker lists every emoji.
 export const PINNED_REACTION_EMOJIS = ['👍', '✅', '❤️', '🎉', '👀', '😄'];
-
-// prettier-ignore
-export const MORE_REACTION_EMOJIS = [
-  '👎', '👏', '🙌', '🙏', '💪', '👌', '🤝', '✌️',
-  '😀', '😂', '🙂', '😉', '😍', '🤔', '😅', '😎',
-  '😮', '😢', '😭', '😡', '🤯', '🥳', '😴', '🙈',
-  '🔥', '💯', '⭐', '✨', '🚀', '💡', '⚡', '🏆',
-  '❌', '⚠️', '❓', '❗', '⏳', '🚧', '🔒', '🐛',
-  '📌', '📎', '📝', '📅', '💬', '🔗', '🔁', '➕',
-  '💙', '💚', '💛', '💜', '🖤', '💔', '🍀', '☕',
-];

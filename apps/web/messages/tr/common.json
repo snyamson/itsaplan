@@ -370,5 +370,16 @@
     "application": "Discord uygulaması",
     "applicationHint": "Bot jetonunun ait olduğu uygulama. Üyeler bağlanırken uygulamanın adını görür."
   },
-  "fromHost": "{host} kaynaklı"
+  "fromHost": "{host} kaynaklı",
+  "emojiGroups": {
+    "smileysEmotion": "Yüzler ve duygular",
+    "peopleBody": "İnsanlar ve vücut",
+    "animalsNature": "Hayvanlar ve doğa",
+    "foodDrink": "Yiyecek ve içecek",
+    "travelPlaces": "Seyahat ve yerler",
+    "activities": "Etkinlikler",
+    "objects": "Nesneler",
+    "symbols": "Semboller",
+    "flags": "Bayraklar"
+  }
 }

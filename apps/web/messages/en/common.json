@@ -370,5 +370,16 @@
     "application": "Discord application",
     "applicationHint": "The application the bot token belongs to. Members see its name when they connect."
   },
-  "fromHost": "From {host}"
+  "fromHost": "From {host}",
+  "emojiGroups": {
+    "smileysEmotion": "Smileys & emotion",
+    "peopleBody": "People & body",
+    "animalsNature": "Animals & nature",
+    "foodDrink": "Food & drink",
+    "travelPlaces": "Travel & places",
+    "activities": "Activities",
+    "objects": "Objects",
+    "symbols": "Symbols",
+    "flags": "Flags"
+  }
 }
