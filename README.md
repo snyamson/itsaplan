@@ -256,5 +256,8 @@ Copyright © 2026 Andrii Poluosmak.
 [AGPL-3.0](LICENSE), except `packages/runner`, which is
 [Apache-2.0](packages/runner/LICENSE).
 
+The flag emoji font is Twemoji Country Flags, with artwork from [Twemoji](https://github.com/twitter/twemoji),
+licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 A commercial licence is available if AGPL-3.0 does not fit your company. Ask on
 [Telegram](https://telegram.me/croffasia).
