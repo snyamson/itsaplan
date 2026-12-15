@@ -3,6 +3,7 @@ import MentionMenu from '@/components/common/inputs/MentionMenu';
 import { Textarea } from '@/components/ui/textarea';
 import { useMentionCandidates } from '@/hooks/useMentionCandidates';
 import { useMentionMenu } from '@/hooks/useMentionMenu';
+import { useDocumentGuest } from '../../context/documentGuestContext';
 import { cn } from '@/lib/utils';
 
 // The text box of a document comment, with the "@" menu of who a comment on the
@@ -21,12 +22,11 @@ export default function DocumentCommentInput({
   value: string;
   onValueChange: (value: string) => void;
 }) {
-  const candidates = useMentionCandidates({
-    projectKey,
-    on: 'document',
-    documentId,
-    place: 'comment',
-  });
+  // Someone with a public link has no account, so nobody is offered to them.
+  const guest = useDocumentGuest();
+  const candidates = useMentionCandidates(
+    guest ? null : { projectKey, on: 'document', documentId, place: 'comment' },
+  );
   const mention = useMentionMenu(value, onValueChange, candidates);
   return (
     <div className="relative">

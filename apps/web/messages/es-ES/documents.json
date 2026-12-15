@@ -310,7 +310,8 @@
     "noOpen": "No hay conversaciones abiertas.",
     "showInPage": "Mostrar en la página",
     "resolvedBy": "Resuelto por {name}, {time}",
-    "resolvedAt": "Resuelto {time}"
+    "resolvedAt": "Resuelto {time}",
+    "guest": "Invitado"
   },
   "access": {
     "nothingFound": "No se ha encontrado nada.",
@@ -362,7 +363,14 @@
     "open": "Abrir página pública",
     "created": "Enlace público creado",
     "stopped": "Se ha dejado de compartir. El enlace anterior ya no se abre",
-    "copied": "Enlace público copiado"
+    "copied": "Enlace público copiado",
+    "access": "Quienes tengan el enlace pueden",
+    "accessView": "Leer",
+    "accessComment": "Leer y comentar",
+    "accessEdit": "Leer, comentar y editar",
+    "accessWarning": "Cualquiera con el enlace puede cambiar esta página. Desactiva el enlace para impedirlo.",
+    "guestsOff": "Comentar y editar mediante un enlace está desactivado en esta instancia.",
+    "workItemsEdit": "Los elementos de trabajo vinculados no se muestran mientras quienes tienen el enlace puedan editar."
   },
   "home": {
     "pageCount": "{count, plural, one {# página} other {# páginas}} en {project}",
@@ -536,5 +544,19 @@
     "choose": "Elige un bloque",
     "search": "Buscar bloques…",
     "noBlocks": "Esta página no tiene bloques que mostrar."
+  },
+  "guest": {
+    "canComment": "Puedes leer y comentar esta página.",
+    "canEdit": "Puedes editar y comentar esta página.",
+    "commentOnSelection": "Comentar la selección",
+    "selectText": "Selecciona primero un texto de la página y luego coméntalo.",
+    "nameTitle": "¿Cómo te llamamos?",
+    "nameHint": "Tu nombre aparece junto a tus comentarios, con la etiqueta Invitado. Se guarda en este navegador.",
+    "nameLabel": "Tu nombre",
+    "nameSave": "Guardar y continuar",
+    "nameCancel": "Cancelar",
+    "nameNeeded": "Escribe un nombre para comentar.",
+    "commentingAs": "Comentas como {name}.",
+    "changeName": "Cambiar nombre"
   }
 }

@@ -310,7 +310,8 @@
     "noOpen": "Açık tartışma yok.",
     "showInPage": "Sayfada göster",
     "resolvedBy": "{name} çözdü, {time}",
-    "resolvedAt": "Çözüldü, {time}"
+    "resolvedAt": "Çözüldü, {time}",
+    "guest": "Konuk"
   },
   "access": {
     "nothingFound": "Hiçbir şey bulunamadı.",
@@ -362,7 +363,14 @@
     "open": "Herkese açık sayfayı aç",
     "created": "Herkese açık bağlantı oluşturuldu",
     "stopped": "Paylaşım durduruldu. Eski bağlantı artık açılmıyor",
-    "copied": "Herkese açık bağlantı kopyalandı"
+    "copied": "Herkese açık bağlantı kopyalandı",
+    "access": "Bağlantıya sahip olanlar",
+    "accessView": "Okuyabilir",
+    "accessComment": "Okuyabilir ve yorum yapabilir",
+    "accessEdit": "Okuyabilir, yorum yapabilir ve düzenleyebilir",
+    "accessWarning": "Bağlantıya sahip herkes bu sayfayı değiştirebilir. Engellemek için bağlantıyı kapatın.",
+    "guestsOff": "Bağlantı üzerinden yorum yapma ve düzenleme bu örnekte kapalı.",
+    "workItemsEdit": "Bağlantıya sahip olanlar düzenleyebildiği sürece bağlı iş öğeleri gösterilmez."
   },
   "home": {
     "pageCount": "{project} içinde {count, plural, one {# sayfa} other {# sayfa}}",
@@ -536,5 +544,19 @@
     "choose": "Blok seçin",
     "search": "Blok ara…",
     "noBlocks": "Bu sayfada gösterilecek blok yok."
+  },
+  "guest": {
+    "canComment": "Bu sayfayı okuyabilir ve yorum yapabilirsiniz.",
+    "canEdit": "Bu sayfayı düzenleyebilir ve yorum yapabilirsiniz.",
+    "commentOnSelection": "Seçime yorum yap",
+    "selectText": "Önce sayfada bir metin seçin, sonra yorum yapın.",
+    "nameTitle": "Size nasıl hitap edelim?",
+    "nameHint": "Adınız yorumlarınızın yanında Konuk etiketiyle görünür. Bu tarayıcıda saklanır.",
+    "nameLabel": "Adınız",
+    "nameSave": "Kaydet ve devam et",
+    "nameCancel": "İptal",
+    "nameNeeded": "Yorum yapmak için bir ad girin.",
+    "commentingAs": "{name} olarak yorum yapıyorsunuz.",
+    "changeName": "Adı değiştir"
   }
 }

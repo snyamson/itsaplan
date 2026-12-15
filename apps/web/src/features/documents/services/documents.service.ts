@@ -10,7 +10,6 @@ import {
   type ProjectDocumentSummary,
   listDocumentThreadsForYou,
   getDocument,
-  listDocumentComments,
   listDocumentIssueLinks,
   listIssueDocumentLinks,
   linkDocumentIssue,
@@ -43,6 +42,8 @@ import {
   listProjectShares,
 } from '@/lib/api/endpoints/share';
 import { qk } from '@/services/queryKeys';
+import { getLinkAccess, setLinkAccess, type LinkLevel } from '@/lib/api/endpoints/guests';
+import { useDocumentApi } from '../hooks/useDocumentApi';
 import { applyDocumentPinOrder, documentPinPlacement } from '../utils/documentHome';
 import { applyOptimisticDocumentMove } from '../utils/documentMove';
 
@@ -74,9 +75,11 @@ export function useDocumentQuery(projectKey: string | null, documentId: number |
 }
 
 export function useDocumentCommentsQuery(projectKey: string, documentId: number) {
+  const api = useDocumentApi(projectKey);
   return useQuery({
-    queryKey: qk.documentComments(projectKey, documentId),
-    queryFn: () => listDocumentComments(projectKey, documentId),
+    queryKey: api.commentsKey(documentId),
+    queryFn: () => api.listComments(documentId),
+    refetchInterval: api.polls ? 5000 : false,
   });
 }
 
@@ -308,6 +311,21 @@ export function useEnableDocumentShare(projectKey: string, documentId: number) {
 
 export function useDisableDocumentShare(projectKey: string, documentId: number) {
   return useDocumentShareMutation(projectKey, documentId, () => disableDocumentShare(documentId));
+}
+
+export function useLinkAccessQuery(documentId: number, token: string) {
+  return useQuery({
+    queryKey: qk.documentLinkAccess(documentId, token),
+    queryFn: () => getLinkAccess(documentId),
+  });
+}
+
+export function useSetLinkAccess(documentId: number, token: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (access: LinkLevel) => setLinkAccess(documentId, access),
+    onSuccess: (data) => qc.setQueryData(qk.documentLinkAccess(documentId, token), data),
+  });
 }
 
 export function useSetDocumentLocked(projectKey: string | null) {

@@ -231,7 +231,9 @@
     "answerLimit": "Answer length limit",
     "answerLimitHint": "How many characters of an agent's answer are saved. The rest is cut off. Chats show the whole answer, but external agents get back only the saved part as history. 0 sets no limit.",
     "answerLimitInvalid": "Enter a whole number from 0 to {max, number}.",
-    "answerLimitNone": "No limit. Long answers are saved whole and can make agent run lists slow to load."
+    "answerLimitNone": "No limit. Long answers are saved whole and can make agent run lists slow to load.",
+    "sharingGuests": "Let people with a link comment and edit",
+    "sharingGuestsHint": "Off, every page link is read only. On, whoever shares a page can let people with its link comment or edit it, without an account."
   },
   "authentication": {
     "saved": "Authentication settings saved",

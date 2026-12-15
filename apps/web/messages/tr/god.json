@@ -231,7 +231,9 @@
     "answerLimit": "Yanıt uzunluğu sınırı",
     "answerLimitHint": "Bir ajanın yanıtından kaç karakterin kaydedileceği. Gerisi kesilir. Sohbetler yanıtın tamamını gösterir, ancak harici ajanlar geçmiş olarak yalnızca kaydedilen kısmı alır. 0 sınırsız demektir.",
     "answerLimitInvalid": "0 ile {max, number} arasında bir tam sayı girin.",
-    "answerLimitNone": "Sınır yok. Uzun yanıtlar tamamen kaydedilir ve çalıştırma listelerinin yüklenmesini yavaşlatabilir."
+    "answerLimitNone": "Sınır yok. Uzun yanıtlar tamamen kaydedilir ve çalıştırma listelerinin yüklenmesini yavaşlatabilir.",
+    "sharingGuests": "Bağlantısı olanların yorum yapmasına ve düzenlemesine izin ver",
+    "sharingGuestsHint": "Kapalıyken tüm sayfa bağlantıları salt okunurdur. Açıkken bir sayfayı paylaşan kişi, bağlantıya sahip olanların hesapsız yorum yapmasına veya düzenlemesine izin verebilir."
   },
   "authentication": {
     "saved": "Kimlik doğrulama ayarları kaydedildi",

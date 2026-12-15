@@ -13,9 +13,9 @@ export default function GodSharingSection({ sharing }: { sharing: SharingSetting
   const t = useTranslations('god.general');
   const update = useUpdateInstanceSharingSettings();
 
-  async function setEnabled(enabled: boolean) {
+  async function save(next: SharingSettings) {
     try {
-      await update.mutateAsync({ enabled });
+      await update.mutateAsync(next);
       toast.success(t('sharingSaved'));
     } catch {
       // The failure already surfaced through the global mutation error toast.
@@ -32,10 +32,23 @@ export default function GodSharingSection({ sharing }: { sharing: SharingSetting
             <Switch
               checked={sharing.enabled}
               disabled={update.isPending}
-              onCheckedChange={(checked) => void setEnabled(checked)}
+              onCheckedChange={(enabled) => void save({ ...sharing, enabled })}
             />
           }
         />
+        {sharing.enabled && (
+          <SettingsRow
+            title={t('sharingGuests')}
+            description={t('sharingGuestsHint')}
+            control={
+              <Switch
+                checked={sharing.guests}
+                disabled={update.isPending}
+                onCheckedChange={(guests) => void save({ ...sharing, guests })}
+              />
+            }
+          />
+        )}
       </SettingsCard>
     </SettingsSection>
   );

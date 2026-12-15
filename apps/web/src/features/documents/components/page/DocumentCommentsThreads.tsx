@@ -1,7 +1,7 @@
+import { useContext } from 'react';
 import type { Editor } from '@tiptap/react';
 import type { DocumentComment } from '@/lib/api/endpoints/documents';
-import { useShell } from '@/context/shellContext';
-import { useSession } from '@/lib/auth-client';
+import { ShellCtx } from '@/context/shellContext';
 import type { useDocumentComments } from '../../hooks/useDocumentComments';
 import { highlightCommentMark } from '../../hooks/useDocumentCommentMarks';
 import { jumpToComment } from '../../utils/documentComments';
@@ -36,8 +36,8 @@ export default function DocumentCommentsThreads({
   onActiveChange: (id: string | null) => void;
   onReopen: (id: string) => void;
 }) {
-  const { data: session } = useSession();
-  const { project } = useShell();
+  // Outside a project, on a page opened through its public link, nobody has a picture.
+  const project = useContext(ShellCtx)?.project;
   const images = new Map(project?.assignees.map((person) => [person.userId, person.image]));
   const busy = reply.isPending || update.isPending;
 
@@ -48,7 +48,6 @@ export default function DocumentCommentsThreads({
       comment={comment}
       replies={comments.filter((item) => item.parentId === comment.id)}
       images={images}
-      userId={session?.user.id ?? null}
       active={comment.id === activeThreadId}
       canComment={canComment}
       busy={busy}

@@ -310,7 +310,8 @@
     "noOpen": "열린 토론이 없습니다.",
     "showInPage": "페이지에서 보기",
     "resolvedBy": "{name}님이 해결함, {time}",
-    "resolvedAt": "해결됨, {time}"
+    "resolvedAt": "해결됨, {time}",
+    "guest": "게스트"
   },
   "access": {
     "nothingFound": "검색 결과가 없습니다.",
@@ -362,7 +363,14 @@
     "open": "공개 페이지 열기",
     "created": "공개 링크를 만들었습니다",
     "stopped": "공유를 중지했습니다. 이전 링크는 더 이상 열리지 않습니다",
-    "copied": "공개 링크가 복사되었습니다"
+    "copied": "공개 링크가 복사되었습니다",
+    "access": "링크가 있는 사람은",
+    "accessView": "읽기",
+    "accessComment": "읽기 및 댓글",
+    "accessEdit": "읽기, 댓글 및 편집",
+    "accessWarning": "링크가 있는 누구나 이 페이지를 변경할 수 있습니다. 막으려면 링크를 끄세요.",
+    "guestsOff": "링크를 통한 댓글 및 편집은 이 인스턴스에서 꺼져 있습니다.",
+    "workItemsEdit": "링크가 있는 사람이 편집할 수 있는 동안에는 연결된 작업 항목이 표시되지 않습니다."
   },
   "home": {
     "pageCount": "{project}에 페이지 {count, plural, other {#개}}",
@@ -536,5 +544,19 @@
     "choose": "블록 선택",
     "search": "블록 검색…",
     "noBlocks": "이 페이지에는 표시할 블록이 없습니다."
+  },
+  "guest": {
+    "canComment": "이 페이지를 읽고 댓글을 달 수 있습니다.",
+    "canEdit": "이 페이지를 편집하고 댓글을 달 수 있습니다.",
+    "commentOnSelection": "선택 영역에 댓글 달기",
+    "selectText": "먼저 페이지에서 텍스트를 선택한 다음 댓글을 다세요.",
+    "nameTitle": "어떻게 불러 드릴까요?",
+    "nameHint": "이름은 댓글 옆에 게스트 표시와 함께 나타나며 이 브라우저에 저장됩니다.",
+    "nameLabel": "이름",
+    "nameSave": "저장하고 계속",
+    "nameCancel": "취소",
+    "nameNeeded": "댓글을 달려면 이름을 입력하세요.",
+    "commentingAs": "{name}(으)로 댓글 작성 중.",
+    "changeName": "이름 변경"
   }
 }

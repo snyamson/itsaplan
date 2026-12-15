@@ -5,16 +5,9 @@ import { Step } from '@tiptap/pm/transform';
 import { history } from '@tiptap/pm/history';
 import { collab, getVersion, receiveTransaction, sendableSteps } from 'prosemirror-collab';
 import { ApiError } from '@/lib/api/core/client';
-import {
-  type DocumentSaveResult,
-  type ProjectDocument,
-  getDocument,
-  getDocumentChanges,
-  saveDocumentChanges,
-  openDocumentSession,
-} from '@/lib/api/endpoints/documents';
-import { qk } from '@/services/queryKeys';
+import type { DocumentSaveResult, ProjectDocument } from '@/lib/api/endpoints/documents';
 import { uuid } from '@/utils/uuid';
+import { useDocumentApi } from './useDocumentApi';
 import {
   persistDocumentRecovery,
   readDocumentRecovery,
@@ -40,6 +33,7 @@ export function useDocumentCollaboration({
   onSaved: (document: ProjectDocument) => void;
 }) {
   const qc = useQueryClient();
+  const api = useDocumentApi(projectKey);
   const [status, setStatus] = useState<DocumentSyncState>('connecting');
   const [ready, setReady] = useState(false);
   const state = useRef<(DocumentSessionState & { recovering: boolean }) | null>(null);
@@ -64,12 +58,7 @@ export function useDocumentCollaboration({
     const activeSession = state.current;
     let more = true;
     while (more) {
-      const result = await getDocumentChanges(
-        projectKey,
-        document.id,
-        state.current.epoch,
-        getVersion(editor.state),
-      );
+      const result = await api.changes(document.id, state.current.epoch, getVersion(editor.state));
       if (editor.isDestroyed || state.current !== activeSession) return;
       const steps = result.steps.map((item) => Step.fromJSON(editor.schema, item.step));
       const pending = sendableSteps(editor.state);
@@ -103,7 +92,7 @@ export function useDocumentCollaboration({
       more = result.hasMore;
     }
     persist();
-  }, [document.id, editor, persist, projectKey]);
+  }, [api, document.id, editor, persist]);
 
   const flush = useCallback((): Promise<ProjectDocument | null> => {
     if (saving.current) return saving.current;
@@ -148,7 +137,7 @@ export function useDocumentCollaboration({
           const content = editor.storage.markdown.serializer.serialize(snapshot);
           let result: DocumentSaveResult;
           try {
-            result = await saveDocumentChanges(projectKey, document.id, {
+            result = await api.save(document.id, {
               epoch: activeSession.epoch,
               version: pending.version,
               clientId: activeSession.clientId,
@@ -175,7 +164,7 @@ export function useDocumentCollaboration({
           );
           activeSession.snapshot = editor.state;
           // The api answers with what the save changed; the text is the one just sent.
-          const key = qk.document(projectKey, document.id);
+          const key = api.documentKey(document.id);
           saved = {
             ...(qc.getQueryData<ProjectDocument>(key) ?? saved ?? latest.current.document),
             ...result,
@@ -193,7 +182,9 @@ export function useDocumentCollaboration({
         }
         saved ??= latest.current.document;
         if (saved.version < confirmedVersion.current) {
-          saved = await getDocument(projectKey, document.id);
+          saved = api.reload
+            ? await api.reload(document.id)
+            : { ...saved, version: confirmedVersion.current };
           if (stale()) return null;
           latest.current.onSaved(saved);
         }
@@ -230,7 +221,7 @@ export function useDocumentCollaboration({
     });
     saving.current = pending;
     return pending;
-  }, [document.id, editor, enabled, persist, projectKey, qc, receive]);
+  }, [api, document.id, editor, enabled, persist, qc, receive]);
 
   useEffect(() => {
     if (!editor || !userId || !enabled) return;
@@ -238,7 +229,7 @@ export function useDocumentCollaboration({
     const start = async () => {
       setStatus('connecting');
       try {
-        const session = await openDocumentSession(projectKey, document.id);
+        const session = await api.openSession(document.id);
         if (cancelled || editor.isDestroyed) return;
         const recovery = readDocumentRecovery(storageKey);
         const canRecover = recovery?.epoch === session.epoch;
@@ -321,7 +312,7 @@ export function useDocumentCollaboration({
       setReady(false);
       if (!editor.isDestroyed) editor.unregisterPlugin('collab');
     };
-  }, [attempt, document.id, editor, enabled, flush, persist, projectKey, storageKey, userId]);
+  }, [api, attempt, document.id, editor, enabled, flush, persist, storageKey, userId]);
 
   useEffect(() => {
     if (!editor || !ready) return;
@@ -380,6 +371,13 @@ export function useDocumentCollaboration({
     if (ready) void flush();
   }, [document.version, flush, ready]);
   useEffect(() => {
+    if (!ready || !api.polls) return;
+    const timer = setInterval(() => {
+      if (!window.document.hidden) void flush();
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [api.polls, flush, ready]);
+  useEffect(() => {
     if (!ready || !retry) return;
     const timer = setTimeout(() => void flush(), retry.delay);
     return () => clearTimeout(timer);
@@ -410,6 +408,9 @@ export function useDocumentCollaboration({
     },
   };
 }
+
+// How often a page opened through a link asks for the changes of others.
+const POLL_MS = 3000;
 
 // Another attempt does not hide the error: only a save that went through clears it.
 function savingUnlessFailed(current: DocumentSyncState): DocumentSyncState {

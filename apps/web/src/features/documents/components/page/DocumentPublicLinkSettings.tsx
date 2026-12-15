@@ -11,6 +11,8 @@ import { shareDocumentPath, shareUrl } from '@/utils/paths';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDocumentsQuery } from '@/services/documents.service';
+import { useLinkAccessQuery, useSetLinkAccess } from '../../services/documents.service';
+import DocumentPublicLinkAccess from './DocumentPublicLinkAccess';
 import DocumentPublicLinkExpiry from './DocumentPublicLinkExpiry';
 import DocumentShareToggle from './DocumentShareToggle';
 
@@ -34,6 +36,8 @@ export default function DocumentPublicLinkSettings({
   const canShareIssues = usePermissions().can('work_items', 'edit');
   const { data: documents } = useDocumentsQuery(projectKey);
   const hasSubpages = documents?.some((d) => d.parentId === document.id) ?? false;
+  const link = useLinkAccessQuery(document.id, token).data;
+  const setAccess = useSetLinkAccess(document.id, token);
   const url = shareUrl(shareDocumentPath(token));
   const set = (options: ShareOptions) => void onChange(options).catch(() => undefined);
 
@@ -62,6 +66,13 @@ export default function DocumentPublicLinkSettings({
           {tShare('copy')}
         </Button>
       </div>
+      {link && (
+        <DocumentPublicLinkAccess
+          link={link}
+          disabled={busy || setAccess.isPending}
+          onChange={(access) => setAccess.mutate(access)}
+        />
+      )}
       <div className="mt-2 flex flex-col">
         <DocumentShareToggle
           label={tShare('includeSubpages')}
@@ -70,7 +81,12 @@ export default function DocumentPublicLinkSettings({
           disabled={busy}
           onCheckedChange={(includeChildren) => set({ includeChildren })}
         />
-        {canShareIssues && (
+        {canShareIssues && link?.access === 'edit' && (
+          <p className="py-2 text-xs leading-[1.45] text-muted-foreground">
+            {t('publicLink.workItemsEdit')}
+          </p>
+        )}
+        {canShareIssues && link?.access !== 'edit' && (
           <DocumentShareToggle
             label={t('publicLink.workItems')}
             hint={t('publicLink.workItemsHint')}

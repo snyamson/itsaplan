@@ -29,7 +29,7 @@ export default function DocumentCommentMessage({
   const t = useTranslations('documents.comments');
   const relativeTime = useRelativeTime();
   const [draft, setDraft] = useState<string | null>(null);
-  const name = comment.authorName ?? t('unknownAuthor');
+  const name = comment.authorName ?? (comment.guest ? t('guest') : t('unknownAuthor'));
 
   return (
     <div className="group/msg relative flex gap-2.5 not-last:pb-3.5 not-last:before:absolute not-last:before:start-[11.5px] not-last:before:top-[30px] not-last:before:bottom-1 not-last:before:w-px not-last:before:bg-border">
@@ -39,6 +39,11 @@ export default function DocumentCommentMessage({
           <span className="truncate text-[13px] font-medium text-foreground" dir="auto">
             {name}
           </span>
+          {comment.guest && (
+            <span className="shrink-0 rounded-sm bg-muted px-1 text-[11px] leading-4">
+              {t('guest')}
+            </span>
+          )}
           <time dateTime={comment.createdAt} className="shrink-0">
             {relativeTime(comment.createdAt)}
           </time>

@@ -18,7 +18,7 @@ export async function lockVisibleDocument(
   tx: Transaction,
   projectId: number,
   documentId: number,
-  userId: string,
+  userId: string | null,
   editing = false,
 ) {
   const [document] = await tx
@@ -32,7 +32,11 @@ export async function lockVisibleDocument(
   return document;
 }
 
-export async function openDocumentSession(projectId: number, documentId: number, userId: string) {
+export async function openDocumentSession(
+  projectId: number,
+  documentId: number,
+  userId: string | null,
+) {
   return db.transaction(async (tx) => {
     const document = await lockVisibleDocument(tx, projectId, documentId, userId, true);
     const [existing] = await tx
@@ -79,7 +83,7 @@ export async function openDocumentSession(projectId: number, documentId: number,
 export async function getDocumentSteps(
   projectId: number,
   documentId: number,
-  userId: string,
+  userId: string | null,
   epoch: string,
   version: number,
 ) {
@@ -132,7 +136,7 @@ export async function getDocumentSteps(
 export async function saveDocumentSteps(
   projectId: number,
   documentId: number,
-  userId: string,
+  userId: string | null,
   input: {
     epoch: string;
     version: number;
@@ -235,17 +239,20 @@ export async function saveDocumentSteps(
     `);
     return { saved: saved!, previous: document.contentJson, contentJson };
   });
-  await fanOutTextMentions({
-    projectId,
-    documentId,
-    before: documentMentionHandles({ content: '', contentJson: previous }),
-    after: documentMentionHandles({ content: input.content, contentJson }),
-    actorUserId: userId,
-  });
+  // Someone with a public link has no account to notify as, and a mention they type must
+  // not start an agent run.
+  if (userId !== null)
+    await fanOutTextMentions({
+      projectId,
+      documentId,
+      before: documentMentionHandles({ content: '', contentJson: previous }),
+      after: documentMentionHandles({ content: input.content, contentJson }),
+      actorUserId: userId,
+    });
   return { ...saved, updatedAt };
 }
 
-function visibleDocument(projectId: number, documentId: number, userId: string) {
+function visibleDocument(projectId: number, documentId: number, userId: string | null) {
   return and(
     eq(projectDocument.id, documentId),
     eq(projectDocument.projectId, projectId),

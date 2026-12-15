@@ -307,7 +307,8 @@
     "noOpen": "Tidak ada diskusi terbuka.",
     "showInPage": "Tampilkan di halaman",
     "resolvedBy": "Diselesaikan oleh {name}, {time}",
-    "resolvedAt": "Diselesaikan {time}"
+    "resolvedAt": "Diselesaikan {time}",
+    "guest": "Tamu"
   },
   "selectionActions": "Selection actions",
   "recentAndFavorites": "Recent and favorites",
@@ -362,7 +363,14 @@
     "open": "Buka halaman publik",
     "created": "Tautan publik dibuat",
     "stopped": "Berbagi dihentikan. Tautan lama tidak lagi terbuka",
-    "copied": "Tautan publik disalin"
+    "copied": "Tautan publik disalin",
+    "access": "Pemegang tautan dapat",
+    "accessView": "Membaca",
+    "accessComment": "Membaca dan berkomentar",
+    "accessEdit": "Membaca, berkomentar, dan mengedit",
+    "accessWarning": "Siapa pun yang memiliki tautan dapat mengubah halaman ini. Matikan tautan untuk menghentikannya.",
+    "guestsOff": "Berkomentar dan mengedit lewat tautan dimatikan di instans ini.",
+    "workItemsEdit": "Item kerja terkait tidak ditampilkan selama pemegang tautan dapat mengedit."
   },
   "home": {
     "pageCount": "{count, plural, other {# halaman}} di {project}",
@@ -536,5 +544,19 @@
     "choose": "Pilih blok",
     "search": "Cari blok…",
     "noBlocks": "Halaman ini tidak punya blok untuk ditampilkan."
+  },
+  "guest": {
+    "canComment": "Anda dapat membaca dan berkomentar di halaman ini.",
+    "canEdit": "Anda dapat mengedit dan berkomentar di halaman ini.",
+    "commentOnSelection": "Komentari pilihan",
+    "selectText": "Pilih dulu teks di halaman, lalu komentari.",
+    "nameTitle": "Kami harus memanggil Anda siapa?",
+    "nameHint": "Nama Anda tampil di samping komentar Anda, dengan label Tamu. Nama disimpan di browser ini.",
+    "nameLabel": "Nama Anda",
+    "nameSave": "Simpan dan lanjutkan",
+    "nameCancel": "Batal",
+    "nameNeeded": "Masukkan nama untuk berkomentar.",
+    "commentingAs": "Berkomentar sebagai {name}.",
+    "changeName": "Ubah nama"
   }
 }

@@ -35,6 +35,8 @@ const comment: DocumentComment = {
   parentId: null,
   authorId: 'user-2',
   authorName: 'Ann',
+  guest: false,
+  mine: false,
   body: 'Is this right?',
   quote: 'Hello',
   from: 1,

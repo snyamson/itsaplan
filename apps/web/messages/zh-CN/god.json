@@ -231,7 +231,9 @@
     "answerLimit": "回答长度上限",
     "answerLimitHint": "保存的代理回答字符数。超出部分会被截断。聊天中显示完整回答，但外部代理收到的历史记录只有保存的部分。0 表示不限。",
     "answerLimitInvalid": "请输入 0 到 {max, number} 之间的整数。",
-    "answerLimitNone": "不限长度。长回答会完整保存，可能拖慢运行列表的加载。"
+    "answerLimitNone": "不限长度。长回答会完整保存，可能拖慢运行列表的加载。",
+    "sharingGuests": "允许持有链接的人评论和编辑",
+    "sharingGuestsHint": "关闭时，所有页面链接均为只读。开启后，分享页面的人可以让持有其链接的人无需账号即可评论或编辑。"
   },
   "authentication": {
     "saved": "身份验证设置已保存",

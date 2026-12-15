@@ -197,22 +197,30 @@ export async function setJobSettings(patch: JobSettingsPatch): Promise<JobSettin
   return next;
 }
 
-// Whether public links work on this instance (app_setting key 'sharing'). Off closes every
-// link and takes the choice away from the workspaces; on leaves it to each of them.
+// Whether public links work on this instance, and whether the people who hold a link may
+// comment or edit (app_setting key 'sharing'). Off closes every link and takes the choice
+// away from the workspaces; on leaves it to each of them. Guests are off until the owner
+// turns them on, and off they leave every link read only.
 
 const SHARING_SETTINGS_KEY = 'sharing';
 
 export interface SharingSettings {
   enabled: boolean;
+  guests: boolean;
 }
 
 export async function getSharingSettings(): Promise<SharingSettings> {
-  return (await getSetting<SharingSettings>(SHARING_SETTINGS_KEY)) ?? { enabled: true };
+  const stored = await getSetting<Partial<SharingSettings>>(SHARING_SETTINGS_KEY);
+  return { enabled: stored?.enabled ?? true, guests: stored?.guests ?? false };
 }
 
-export async function setSharingSettings(settings: SharingSettings): Promise<SharingSettings> {
-  await setSetting(SHARING_SETTINGS_KEY, settings);
-  return settings;
+// A field left out keeps its value.
+export async function setSharingSettings(
+  settings: Partial<SharingSettings>,
+): Promise<SharingSettings> {
+  const next = { ...(await getSharingSettings()), ...settings };
+  await setSetting(SHARING_SETTINGS_KEY, next);
+  return next;
 }
 
 // Who may read the API docs (app_setting key 'apiDocs'): the entry and the page in the app, and

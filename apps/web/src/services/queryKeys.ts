@@ -142,6 +142,9 @@ export const qk = {
     ['documents', projectKey, 'document', documentId, 'revisions'] as const,
   documentComments: (projectKey: string, documentId: number) =>
     ['documents', projectKey, 'document', documentId, 'comments'] as const,
+  // What the page's public link allows; the token is in the key so a new link reads afresh.
+  documentLinkAccess: (documentId: number, token: string) =>
+    ['documents', 'link-access', documentId, token] as const,
   documentAssets: (projectKey: string, documentId: number) =>
     ['documents', projectKey, 'document', documentId, 'assets'] as const,
   documentIssueLinks: (projectKey: string, documentId: number) =>

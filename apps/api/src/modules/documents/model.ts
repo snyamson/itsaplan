@@ -349,6 +349,8 @@ export const documentCommentResponse = t.Object({
   parentId: t.Nullable(t.String()),
   authorId: t.Nullable(t.String()),
   authorName: t.Nullable(t.String()),
+  guest: t.Boolean({ description: 'Written by someone with a public link, who has no account.' }),
+  mine: t.Boolean({ description: 'Written by the caller.' }),
   body: t.String(),
   quote: t.String(),
   from: t.Nullable(t.Number()),

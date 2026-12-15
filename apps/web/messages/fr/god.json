@@ -231,7 +231,9 @@
     "answerLimit": "Longueur maximale des réponses",
     "answerLimitHint": "Nombre de caractères de la réponse d'un agent qui sont enregistrés. Le reste est coupé. Les discussions affichent la réponse entière, mais les agents externes ne reçoivent que la partie enregistrée comme historique. 0 signifie sans limite.",
     "answerLimitInvalid": "Saisissez un nombre entier entre 0 et {max, number}.",
-    "answerLimitNone": "Aucune limite. Les réponses longues sont enregistrées en entier et peuvent ralentir le chargement des listes d'exécutions."
+    "answerLimitNone": "Aucune limite. Les réponses longues sont enregistrées en entier et peuvent ralentir le chargement des listes d'exécutions.",
+    "sharingGuests": "Autoriser les personnes ayant un lien à commenter et modifier",
+    "sharingGuestsHint": "Désactivé, tous les liens de pages sont en lecture seule. Activé, la personne qui partage une page peut laisser celles qui ont son lien la commenter ou la modifier, sans compte."
   },
   "authentication": {
     "saved": "Paramètres d'authentification enregistrés",

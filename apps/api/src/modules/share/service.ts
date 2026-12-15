@@ -31,6 +31,7 @@ import {
 import { getParentRef, listSubtasks, type IssueRef } from '#modules/issues/subtasks';
 import { applyFilters } from '#modules/views/filters';
 import { revokedDocumentShare, rewriteAssetUrls } from '#modules/documents/service';
+import { linkLevel } from '#modules/pro/guests/level';
 import { projectSharingEnabled } from '#modules/workspaces/service';
 
 // Public read-only sharing: an issue, a saved view or a document carries an unguessable
@@ -476,6 +477,7 @@ export interface SharedDocumentBundle {
     content: string;
     contentJson: Record<string, unknown> | null;
     fullWidth: boolean;
+    version: number;
     updatedAt: string;
   };
   // The pages the link opens, the shared page first with no parent.
@@ -549,7 +551,7 @@ export async function disableDocumentShare(documentId: number): Promise<boolean>
 
 // The shared page of a token and the pages its link opens, or null when no live link
 // carries the token or the link is closed.
-async function sharedDocumentPages(
+export async function sharedDocumentPages(
   token: string,
 ): Promise<{ project: ProjectRow; includeIssues: boolean; pages: SharedDocumentPage[] } | null> {
   const [root] = await db
@@ -576,7 +578,10 @@ async function sharedDocumentPages(
   const pages: SharedDocumentPage[] = [
     { id: root.id, parentId: null, title: root.title, icon: root.icon },
   ];
-  const shared = { project, includeIssues: root.includeIssues, pages };
+  // A link that lets visitors edit never shows the issues the page names: a visitor could
+  // type issue keys into the page to read each issue.
+  const includeIssues = root.includeIssues && (await linkLevel(root.id, token)) !== 'edit';
+  const shared = { project, includeIssues, pages };
   if (!root.includeChildren) return shared;
   const rows = await db
     .select({
@@ -628,6 +633,7 @@ export async function getSharedDocument(
       content: rewriteAssetUrls(row.content, null, assetUrl),
       contentJson: rewriteAssetUrls(row.contentJson, null, assetUrl),
       fullWidth: row.fullWidth,
+      version: row.version,
       updatedAt: iso(row.updatedAt),
     },
     pages: shared.pages,

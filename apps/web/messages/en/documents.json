@@ -310,7 +310,8 @@
     "noOpen": "No open discussions.",
     "showInPage": "Show in page",
     "resolvedBy": "Resolved by {name}, {time}",
-    "resolvedAt": "Resolved {time}"
+    "resolvedAt": "Resolved {time}",
+    "guest": "Guest"
   },
   "access": {
     "nothingFound": "Nothing found.",
@@ -362,7 +363,14 @@
     "open": "Open public page",
     "created": "Public link created",
     "stopped": "Stopped sharing. The old link no longer opens",
-    "copied": "Public link copied"
+    "copied": "Public link copied",
+    "access": "People with the link can",
+    "accessView": "Read",
+    "accessComment": "Read and comment",
+    "accessEdit": "Read, comment and edit",
+    "accessWarning": "Anyone with the link can change this page. Turn the link off to stop them.",
+    "guestsOff": "Commenting and editing through a link is turned off on this instance.",
+    "workItemsEdit": "Linked work items are not shown while people with the link can edit."
   },
   "home": {
     "pageCount": "{count, plural, one {# page} other {# pages}} in {project}",
@@ -536,5 +544,19 @@
     "choose": "Choose a block",
     "search": "Search blocks…",
     "noBlocks": "This page has no blocks to show."
+  },
+  "guest": {
+    "canComment": "You can read and comment on this page.",
+    "canEdit": "You can edit and comment on this page.",
+    "commentOnSelection": "Comment on selection",
+    "selectText": "Select some text on the page first, then comment on it.",
+    "nameTitle": "What should we call you?",
+    "nameHint": "Your name shows beside your comments, with a Guest label. It is saved in this browser.",
+    "nameLabel": "Your name",
+    "nameSave": "Save and continue",
+    "nameCancel": "Cancel",
+    "nameNeeded": "Enter a name to comment.",
+    "commentingAs": "Commenting as {name}.",
+    "changeName": "Change name"
   }
 }

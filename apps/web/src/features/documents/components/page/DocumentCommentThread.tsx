@@ -15,7 +15,6 @@ export default function DocumentCommentThread({
   comment,
   replies,
   images,
-  userId,
   active,
   canComment,
   busy,
@@ -30,7 +29,6 @@ export default function DocumentCommentThread({
   comment: DocumentComment;
   replies: DocumentComment[];
   images: Map<string, string | null>;
-  userId: string | null;
   active: boolean;
   canComment: boolean;
   busy: boolean;
@@ -94,7 +92,7 @@ export default function DocumentCommentThread({
           projectKey={projectKey}
           comment={item}
           image={item.authorId ? (images.get(item.authorId) ?? null) : null}
-          canEdit={canComment && item.authorId !== null && item.authorId === userId}
+          canEdit={canComment && item.mine}
           busy={busy}
           onSave={(body) => onEdit(item.id, body)}
         />

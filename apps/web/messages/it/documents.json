@@ -310,7 +310,8 @@
     "noOpen": "Nessuna discussione aperta.",
     "showInPage": "Mostra nella pagina",
     "resolvedBy": "Risolto da {name}, {time}",
-    "resolvedAt": "Risolto {time}"
+    "resolvedAt": "Risolto {time}",
+    "guest": "Ospite"
   },
   "access": {
     "nothingFound": "Niente trovato.",
@@ -362,7 +363,14 @@
     "open": "Apri pagina pubblica",
     "created": "Link pubblico creato",
     "stopped": "Condivisione interrotta. Il vecchio link non si apre più",
-    "copied": "Link pubblico copiato"
+    "copied": "Link pubblico copiato",
+    "access": "Chi ha il link può",
+    "accessView": "Leggere",
+    "accessComment": "Leggere e commentare",
+    "accessEdit": "Leggere, commentare e modificare",
+    "accessWarning": "Chiunque abbia il link può modificare questa pagina. Disattiva il link per impedirlo.",
+    "guestsOff": "Commentare e modificare tramite link è disattivato su questa istanza.",
+    "workItemsEdit": "Gli elementi di lavoro collegati non vengono mostrati finché chi ha il link può modificare."
   },
   "home": {
     "pageCount": "{count, plural, one {# pagina} other {# pagine}} in {project}",
@@ -536,5 +544,19 @@
     "choose": "Scegli un blocco",
     "search": "Cerca blocchi…",
     "noBlocks": "Questa pagina non ha blocchi da mostrare."
+  },
+  "guest": {
+    "canComment": "Puoi leggere e commentare questa pagina.",
+    "canEdit": "Puoi modificare e commentare questa pagina.",
+    "commentOnSelection": "Commenta la selezione",
+    "selectText": "Seleziona prima del testo nella pagina, poi commentalo.",
+    "nameTitle": "Come ti chiamiamo?",
+    "nameHint": "Il tuo nome appare accanto ai tuoi commenti, con l'etichetta Ospite. Viene salvato in questo browser.",
+    "nameLabel": "Il tuo nome",
+    "nameSave": "Salva e continua",
+    "nameCancel": "Annulla",
+    "nameNeeded": "Inserisci un nome per commentare.",
+    "commentingAs": "Commenti come {name}.",
+    "changeName": "Cambia nome"
   }
 }

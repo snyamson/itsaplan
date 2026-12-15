@@ -21,6 +21,7 @@ import { setMcpApp } from './mcp/app-ref';
 import { gitWebhookRoutes } from './modules/git/webhook';
 import { workflowHookRoutes } from './modules/pro/workflows/hooks';
 import { formPublicRoutes } from './modules/pro/forms/public';
+import { guestRoutes } from './modules/pro/guests/public';
 import { scimRoutes } from './modules/scim';
 import { currentUserRoutes } from './modules/current-user';
 import { EmbedSitesSchema } from './modules/settings/model';
@@ -109,7 +110,7 @@ export const app = new Elysia()
       origin: trustedOrigins,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'x-guest-key'],
     }),
   )
   // Before the routes: a hook applies only to the routes registered after it.
@@ -420,6 +421,8 @@ export const app = new Elysia()
   // Starts a workflow from outside (authenticated by the token in the address).
   .use(workflowHookRoutes)
   .use(formPublicRoutes)
+  // What people with a document link reach beyond reading it (no session).
+  .use(guestRoutes)
   // SCIM 2.0 provisioning (authenticated by the instance SCIM bearer token). Mounted
   // here rather than under the planner: the planner's session guard would answer 401
   // before the bearer check runs, and its error handler emits a body SCIM does not

@@ -2,9 +2,11 @@
 
 import { useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link2Off } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ApiError } from '@/lib/api/core/client';
+import { getGuestLevel } from '@/lib/api/endpoints/guests';
 import { getSharedDocument, getSharedDocumentIssue } from '@/lib/api/endpoints/share';
 import { titlePath, useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { IssueRefsProvider } from '@/context/issueRefs';
@@ -13,6 +15,8 @@ import PublicShareHeader from '@/components/common/page/PublicShareHeader';
 import PublicIssueOverlay from '@/features/issue/components/public/PublicIssueOverlay';
 import DocumentLoadingState from './components/DocumentLoadingState';
 import DocumentShareArticle from './components/public/DocumentShareArticle';
+import DocumentGuestProvider from './components/public/DocumentGuestProvider';
+import DocumentShareGuest from './components/public/DocumentShareGuest';
 import DocumentShareTree from './components/public/DocumentShareTree';
 import { parsePageParam, sharedIssueHref, sharedPageHref } from './utils/sharedLinks';
 
@@ -27,13 +31,30 @@ export default function PublicDocumentPage({ token }: { token: string }) {
   const searchParams = useSearchParams();
   const pageId = parsePageParam(searchParams.get('page'));
   const issueId = parsePageParam(searchParams.get('issue'));
+  const qc = useQueryClient();
+  const levelKey = ['share', 'document', token, 'level'];
   const query = useQuery({
     queryKey: ['share', 'document', token, pageId],
     queryFn: () => getSharedDocument(token, pageId ?? undefined),
     retry: false,
     placeholderData: keepPreviousData,
+    // A comment-only guest has no editing session, so the page is read again for changes.
+    refetchInterval: () =>
+      qc.getQueryData<{ access: string }>(levelKey)?.access === 'comment' ? 5000 : false,
   });
-  const shared = query.isError ? undefined : query.data;
+  // What the link allows beyond reading. A failed read of it leaves the page read only.
+  const levelQuery = useQuery({
+    queryKey: levelKey,
+    queryFn: () => getGuestLevel(token),
+    retry: false,
+    enabled: query.data !== undefined && !query.isError,
+    staleTime: 10_000,
+    refetchInterval: 10_000,
+  });
+  const level = levelQuery.data?.access;
+  // A link that is stopped or has expired while the page is open answers 404.
+  const stopped = levelQuery.error instanceof ApiError && levelQuery.error.status === 404;
+  const shared = query.isError || stopped ? undefined : query.data;
   const rootId = shared?.pages[0].id ?? 0;
   const issueRefs = useMemo(
     () => ({
@@ -84,19 +105,32 @@ export default function PublicDocumentPage({ token }: { token: string }) {
           {shared.pages.length > 1 && (
             <DocumentShareTree pages={shared.pages} currentId={shared.document.id} onOpen={open} />
           )}
-          <main key={shared.document.id} className="min-w-0 flex-1 overflow-y-auto">
-            <IssueRefsProvider
-              refs={issueRefs.issues.size > 0 ? [`share.${shared.project.key}`] : []}
-              shared={issueRefs}
-            >
-              <DocumentShareArticle
+          {level && level !== 'view' ? (
+            <DocumentGuestProvider token={token}>
+              <DocumentShareGuest
+                key={`${shared.document.id}:${level}`}
                 token={token}
                 shared={shared}
+                level={level}
                 onOpen={open}
                 onOpenIssue={(id) => router.push(issueRefs.href(id))}
               />
-            </IssueRefsProvider>
-          </main>
+            </DocumentGuestProvider>
+          ) : (
+            <main key={shared.document.id} className="min-w-0 flex-1 overflow-y-auto">
+              <IssueRefsProvider
+                refs={issueRefs.issues.size > 0 ? [`share.${shared.project.key}`] : []}
+                shared={issueRefs}
+              >
+                <DocumentShareArticle
+                  token={token}
+                  shared={shared}
+                  onOpen={open}
+                  onOpenIssue={(id) => router.push(issueRefs.href(id))}
+                />
+              </IssueRefsProvider>
+            </main>
+          )}
         </div>
       </div>
       <PublicIssueOverlay

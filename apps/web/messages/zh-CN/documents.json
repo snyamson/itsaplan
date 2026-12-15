@@ -310,7 +310,8 @@
     "noOpen": "没有未解决的讨论。",
     "showInPage": "在页面中显示",
     "resolvedBy": "{name} 已解决，{time}",
-    "resolvedAt": "已解决，{time}"
+    "resolvedAt": "已解决，{time}",
+    "guest": "访客"
   },
   "access": {
     "nothingFound": "未找到结果。",
@@ -362,7 +363,14 @@
     "open": "打开公开页面",
     "created": "已创建公开链接",
     "stopped": "已停止共享。旧链接不再能打开",
-    "copied": "公开链接已复制"
+    "copied": "公开链接已复制",
+    "access": "持有链接的人可以",
+    "accessView": "阅读",
+    "accessComment": "阅读和评论",
+    "accessEdit": "阅读、评论和编辑",
+    "accessWarning": "任何持有链接的人都可以修改此页面。关闭链接即可阻止。",
+    "guestsOff": "此实例已关闭通过链接评论和编辑。",
+    "workItemsEdit": "持有链接的人可以编辑时，不显示关联的工作项。"
   },
   "home": {
     "pageCount": "{project} 中有 {count, plural, other {# 个页面}}",
@@ -536,5 +544,19 @@
     "choose": "选择区块",
     "search": "搜索区块…",
     "noBlocks": "此页面没有可显示的区块。"
+  },
+  "guest": {
+    "canComment": "你可以阅读并评论此页面。",
+    "canEdit": "你可以编辑并评论此页面。",
+    "commentOnSelection": "评论所选内容",
+    "selectText": "请先在页面中选中文本，然后再评论。",
+    "nameTitle": "我们该怎么称呼你？",
+    "nameHint": "你的名字会与“访客”标签一起显示在评论旁，并保存在此浏览器中。",
+    "nameLabel": "你的名字",
+    "nameSave": "保存并继续",
+    "nameCancel": "取消",
+    "nameNeeded": "请输入名字后再评论。",
+    "commentingAs": "正在以 {name} 的身份评论。",
+    "changeName": "更改名字"
   }
 }

@@ -1,4 +1,4 @@
-import { db, documentComment, projectDocument } from '@repo/db';
+import { db, documentComment, documentCommentGuest, projectDocument } from '@repo/db';
 import { user } from '@repo/db/schema';
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -84,22 +84,50 @@ export async function listDocumentThreadsForUser(projectId: number, userId: stri
     .map((thread) => ({ ...thread, createdAt: iso(thread.createdAt) }));
 }
 
-export async function listDocumentComments(projectId: number, documentId: number, userId: string) {
+// A person with a public link has no account: `viewer` is then the hash of the key their
+// browser holds, which marks the comments that browser wrote as its own.
+export async function listDocumentComments(
+  projectId: number,
+  documentId: number,
+  userId: string | null,
+  viewer?: { guestKeyHash: string },
+) {
   return db.transaction(async (tx) => {
     const document = await lockVisibleDocument(tx, projectId, documentId, userId);
     const resolver = alias(user, 'resolver');
     const rows = await tx
-      .select({ comment: documentComment, authorName: user.name, resolvedByName: resolver.name })
+      .select({
+        comment: documentComment,
+        authorName: user.name,
+        resolvedByName: resolver.name,
+        guestKeyHash: documentCommentGuest.keyHash,
+        guestName: documentCommentGuest.name,
+      })
       .from(documentComment)
       .leftJoin(user, eq(documentComment.authorId, user.id))
       .leftJoin(resolver, eq(documentComment.resolvedByUserId, resolver.id))
+      .leftJoin(documentCommentGuest, eq(documentCommentGuest.commentId, documentComment.id))
       .where(eq(documentComment.documentId, documentId))
       .orderBy(asc(documentComment.createdAt));
     return rows.map(
-      ({ comment: { resolvedByUserId: _resolver, ...comment }, authorName, resolvedByName }) => ({
+      ({
+        comment: { resolvedByUserId: _resolver, ...comment },
+        authorName,
+        resolvedByName,
+        guestKeyHash,
+        guestName,
+      }) => ({
         ...comment,
         documentVersion: document.version,
-        authorName,
+        // Someone with a link is told the members' names, not their ids.
+        authorId: userId === null ? null : comment.authorId,
+        authorName: authorName ?? guestName,
+        // The hash never leaves the api: the response says only whether it is the viewer's.
+        guest: guestKeyHash !== null,
+        mine:
+          guestKeyHash !== null
+            ? guestKeyHash === viewer?.guestKeyHash
+            : userId !== null && comment.authorId === userId,
         resolvedByName,
         createdAt: comment.createdAt.toISOString(),
         updatedAt: comment.updatedAt.toISOString(),
@@ -111,7 +139,7 @@ export async function listDocumentComments(projectId: number, documentId: number
 export async function addDocumentComment(
   projectId: number,
   documentId: number,
-  userId: string,
+  userId: string | null,
   input: {
     body: string;
     parentId?: string;
@@ -120,6 +148,7 @@ export async function addDocumentComment(
     to?: number;
     version?: number;
   },
+  guest?: { keyHash: string; name: string },
 ) {
   const { comment, answeredUserId } = await db.transaction(async (tx) => {
     const document = await lockVisibleDocument(tx, projectId, documentId, userId);
@@ -174,23 +203,31 @@ export async function addDocumentComment(
         to: input.parentId ? null : input.to,
       })
       .returning({ id: documentComment.id, body: documentComment.body });
+    if (guest) {
+      await tx
+        .insert(documentCommentGuest)
+        .values({ commentId: comment!.id, keyHash: guest.keyHash, name: guest.name });
+    }
     return { comment: comment!, answeredUserId };
   });
-  await fanOutCommentMentions({
-    projectId,
-    documentId,
-    comment: { ...comment, authorId: userId },
-    handles: parseMentionHandles(comment.body),
-    answeredUserId,
-  });
+  // A guest has no account to notify as, and what a guest writes must not start an agent run.
+  if (userId !== null)
+    await fanOutCommentMentions({
+      projectId,
+      documentId,
+      comment: { ...comment, authorId: userId },
+      handles: parseMentionHandles(comment.body),
+      answeredUserId,
+    });
   return { id: comment.id };
 }
 export async function updateDocumentComment(
   projectId: number,
   documentId: number,
-  userId: string,
+  userId: string | null,
   commentId: string,
   input: { body?: string; resolved?: boolean },
+  guestKeyHash?: string,
 ) {
   const body = input.body?.trim();
   const comment = await db.transaction(async (tx) => {
@@ -200,7 +237,7 @@ export async function updateDocumentComment(
       .from(documentComment)
       .where(and(eq(documentComment.id, commentId), eq(documentComment.documentId, documentId)));
     if (!comment) throw new HttpError(404, 'Comment not found');
-    if (body !== undefined && comment.authorId !== userId)
+    if (body !== undefined && !(await writtenBy(tx, comment, userId, guestKeyHash)))
       throw new HttpError(403, 'Only the author can edit a comment');
     if (body === '') throw new HttpError(400, 'A comment cannot be empty');
     if (input.resolved !== undefined && comment.parentId)
@@ -220,7 +257,7 @@ export async function updateDocumentComment(
       .where(eq(documentComment.id, commentId));
     return comment;
   });
-  if (body !== undefined) {
+  if (body !== undefined && userId !== null) {
     await fanOutCommentMentions({
       projectId,
       documentId,
@@ -229,4 +266,21 @@ export async function updateDocumentComment(
     });
   }
   return { ok: true };
+}
+
+// Whether the comment is the caller's: its author, or the browser whose key wrote it. A
+// comment whose author is gone has neither, so nobody edits it.
+async function writtenBy(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  comment: typeof documentComment.$inferSelect,
+  userId: string | null,
+  guestKeyHash: string | undefined,
+): Promise<boolean> {
+  if (userId !== null) return comment.authorId === userId;
+  if (!guestKeyHash) return false;
+  const [guest] = await tx
+    .select({ keyHash: documentCommentGuest.keyHash })
+    .from(documentCommentGuest)
+    .where(eq(documentCommentGuest.commentId, comment.id));
+  return guest?.keyHash === guestKeyHash;
 }

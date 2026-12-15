@@ -13,6 +13,7 @@ import { httpToolRoutes } from './http-tools';
 import { workflowRoutes } from './workflows';
 import { formRoutes } from './forms';
 import { ssoRoutes } from './sso';
+import { guestAccessRoutes } from './guests';
 import { reportRoutes } from './reports';
 import { exportAuditEvents, listAuditEvents, type AuditScope } from './audit-log';
 import { getWorkspaceDashboard } from './dashboard';
@@ -58,6 +59,7 @@ export const proRoutes = new Elysia({ name: 'pro', detail: { tags: ['Workspaces'
   .use(workflowRoutes)
   .use(formRoutes)
   .use(ssoRoutes)
+  .use(guestAccessRoutes)
   .use(reportRoutes)
   .use(brandRoutes)
 

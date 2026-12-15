@@ -348,6 +348,10 @@ export interface DocumentComment {
   parentId: string | null;
   authorId: string | null;
   authorName: string | null;
+  // Written by someone with a public link, who has no account.
+  guest: boolean;
+  // Written by the caller.
+  mine: boolean;
   body: string;
   quote: string;
   from: number | null;

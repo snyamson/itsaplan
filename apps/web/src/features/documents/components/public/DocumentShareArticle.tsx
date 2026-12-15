@@ -18,11 +18,16 @@ export default function DocumentShareArticle({
   shared,
   onOpen,
   onOpenIssue,
+  editable = false,
+  onEditor,
 }: {
   token: string;
   shared: SharedDocumentBundle;
   onOpen: (pageId: number | null) => void;
   onOpenIssue: (issueId: number) => void;
+  // A link that allows editing opens the page in the collaborative editor.
+  editable?: boolean;
+  onEditor?: (editor: Editor | null) => void;
 }) {
   const t = useTranslations('documents');
   const relativeTime = useRelativeTime();
@@ -33,11 +38,12 @@ export default function DocumentShareArticle({
 
   const onReady = useCallback(
     (editor: Editor | null) => {
+      onEditor?.(editor);
       if (!editor) return;
       const share = { token, origin: window.location.origin, rootId, pageIds };
       rewriteSharedLinks(editor, share, lockedTitle);
     },
-    [token, rootId, pageIds, lockedTitle],
+    [token, rootId, pageIds, lockedTitle, onEditor],
   );
 
   const onClick = (event: MouseEvent<HTMLElement>) => {
@@ -81,7 +87,8 @@ export default function DocumentShareArticle({
             key={document.id}
             defaultValue={document.content}
             defaultJson={document.contentJson}
-            editable={false}
+            editable={editable}
+            collaborative={editable}
             placeholder=""
             onReady={onReady}
             onChange={noop}

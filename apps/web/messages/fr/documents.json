@@ -310,7 +310,8 @@
     "noOpen": "Aucune discussion ouverte.",
     "showInPage": "Afficher dans la page",
     "resolvedBy": "Résolu par {name}, {time}",
-    "resolvedAt": "Résolu {time}"
+    "resolvedAt": "Résolu {time}",
+    "guest": "Invité"
   },
   "access": {
     "nothingFound": "Aucun résultat.",
@@ -362,7 +363,14 @@
     "open": "Ouvrir la page publique",
     "created": "Lien public créé",
     "stopped": "Partage arrêté. L’ancien lien ne s’ouvre plus",
-    "copied": "Lien public copié"
+    "copied": "Lien public copié",
+    "access": "Les personnes ayant le lien peuvent",
+    "accessView": "Lire",
+    "accessComment": "Lire et commenter",
+    "accessEdit": "Lire, commenter et modifier",
+    "accessWarning": "Toute personne ayant le lien peut modifier cette page. Désactivez le lien pour l'en empêcher.",
+    "guestsOff": "Commenter et modifier via un lien est désactivé sur cette instance.",
+    "workItemsEdit": "Les éléments de travail liés ne sont pas affichés tant que les personnes ayant le lien peuvent modifier."
   },
   "home": {
     "pageCount": "{count, plural, one {# page} other {# pages}} dans {project}",
@@ -536,5 +544,19 @@
     "choose": "Choisir un bloc",
     "search": "Rechercher des blocs…",
     "noBlocks": "Cette page n’a aucun bloc à afficher."
+  },
+  "guest": {
+    "canComment": "Vous pouvez lire et commenter cette page.",
+    "canEdit": "Vous pouvez modifier et commenter cette page.",
+    "commentOnSelection": "Commenter la sélection",
+    "selectText": "Sélectionnez d'abord du texte dans la page, puis commentez-le.",
+    "nameTitle": "Comment doit-on vous appeler ?",
+    "nameHint": "Votre nom s'affiche à côté de vos commentaires, avec l'étiquette Invité. Il est enregistré dans ce navigateur.",
+    "nameLabel": "Votre nom",
+    "nameSave": "Enregistrer et continuer",
+    "nameCancel": "Annuler",
+    "nameNeeded": "Saisissez un nom pour commenter.",
+    "commentingAs": "Vous commentez en tant que {name}.",
+    "changeName": "Changer de nom"
   }
 }

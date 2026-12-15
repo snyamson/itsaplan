@@ -4,8 +4,10 @@ import { HttpError } from '#shared/lib';
 import { listAccessCandidates, type AccessCandidate } from '#modules/members/service';
 
 // Who may open a page: everyone for a public page, and for a private page its owner
-// and the members it is shared with.
-export function documentVisibleTo(userId: string) {
+// and the members it is shared with. Someone with a public link has no account and so
+// opens only a public page.
+export function documentVisibleTo(userId: string | null) {
+  if (userId === null) return eq(projectDocument.isPrivate, false);
   return or(
     eq(projectDocument.isPrivate, false),
     eq(projectDocument.ownerUserId, userId),

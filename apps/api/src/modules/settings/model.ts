@@ -27,6 +27,12 @@ export const SharingSettingsSchema = t.Object({
     description:
       'Whether public links work on this instance. Off closes every link until it is on again.',
   }),
+  guests: t.Optional(
+    t.Boolean({
+      description:
+        'Whether the people who hold a page link may comment or edit, where the page allows it. Off leaves every link read only. Leave it out to keep it as it is.',
+    }),
+  ),
 });
 
 export const ApiDocsSettingsSchema = t.Object({

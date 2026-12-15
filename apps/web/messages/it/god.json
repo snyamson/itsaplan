@@ -231,7 +231,9 @@
     "answerLimit": "Limite di lunghezza della risposta",
     "answerLimitHint": "Quanti caratteri della risposta di un agente vengono salvati. Il resto viene tagliato. Le chat mostrano la risposta intera, ma gli agenti esterni ricevono solo la parte salvata come storico. 0 non imposta un limite.",
     "answerLimitInvalid": "Inserisci un numero intero da 0 a {max, number}.",
-    "answerLimitNone": "Nessun limite. Le risposte lunghe vengono salvate intere e possono rendere lenti i carichi delle liste di esecuzioni agente."
+    "answerLimitNone": "Nessun limite. Le risposte lunghe vengono salvate intere e possono rendere lenti i carichi delle liste di esecuzioni agente.",
+    "sharingGuests": "Consenti a chi ha un link di commentare e modificare",
+    "sharingGuestsHint": "Disattivato, tutti i link delle pagine sono di sola lettura. Attivato, chi condivide una pagina può lasciare che chi ha il suo link la commenti o la modifichi, senza account."
   },
   "authentication": {
     "saved": "Impostazioni di autenticazione salvate",

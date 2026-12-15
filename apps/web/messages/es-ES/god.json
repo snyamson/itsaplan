@@ -231,7 +231,9 @@
     "answerLimit": "Límite de longitud de la respuesta",
     "answerLimitHint": "Cuántos caracteres de la respuesta de un agente se guardan. El resto se corta. Los chats muestran la respuesta entera, pero los agentes externos solo reciben la parte guardada como historial. 0 es sin límite.",
     "answerLimitInvalid": "Escribe un número entero entre 0 y {max, number}.",
-    "answerLimitNone": "Sin límite. Las respuestas largas se guardan enteras y pueden ralentizar la carga de las listas de ejecuciones."
+    "answerLimitNone": "Sin límite. Las respuestas largas se guardan enteras y pueden ralentizar la carga de las listas de ejecuciones.",
+    "sharingGuests": "Permitir que quien tenga un enlace comente y edite",
+    "sharingGuestsHint": "Desactivado, todos los enlaces de páginas son de solo lectura. Activado, quien comparte una página puede dejar que quienes tengan su enlace la comenten o la editen, sin cuenta."
   },
   "authentication": {
     "saved": "Los ajustes de autenticación se han guardado",

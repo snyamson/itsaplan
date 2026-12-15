@@ -91,7 +91,7 @@ describe('share', () => {
       const settings = asOwner.god['sharing-settings'];
       const enabled = 'nonsense' as unknown as boolean;
       expect((await settings.put({ enabled })).status).toBe(400);
-      expect((await settings.get()).data).toEqual({ enabled: true });
+      expect((await settings.get()).data).toEqual({ enabled: true, guests: false });
     });
 
     it('closes the links of a workspace with sharing off', async () => {

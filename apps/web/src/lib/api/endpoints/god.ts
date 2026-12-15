@@ -415,9 +415,11 @@ export const updateInstanceAgentSettings = (body: Partial<AgentSettings>) =>
     body: JSON.stringify(body),
   });
 
-// Whether public links work on this instance.
+// Whether public links work on this instance, and whether the people who hold a page link may
+// comment or edit.
 export interface SharingSettings {
   enabled: boolean;
+  guests: boolean;
 }
 
 export const getInstanceSharingSettings = () => request<SharingSettings>('/god/sharing-settings');

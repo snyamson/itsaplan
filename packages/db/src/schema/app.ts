@@ -3127,3 +3127,24 @@ export const documentComment = pgTable(
   },
   (t) => [index('document_comment_document_idx').on(t.documentId, t.createdAt)],
 );
+
+// What people with a page's public link may do beyond reading it: comment, or comment and
+// edit. The level belongs to one link token. A page that is shared again gets a new token,
+// so the old level no longer matches and the link reads only.
+export const documentLinkAccess = pgTable('document_link_access', {
+  documentId: integer('document_id')
+    .primaryKey()
+    .references(() => projectDocument.id, { onDelete: 'cascade' }),
+  token: text('token').notNull(),
+  access: text('access').$type<'comment' | 'edit'>().notNull(),
+});
+
+// A comment written through a public link. It has no author; the hash of the key the
+// visitor's browser holds says which visitor wrote it, so only that browser edits it.
+export const documentCommentGuest = pgTable('document_comment_guest', {
+  commentId: uuid('comment_id')
+    .primaryKey()
+    .references(() => documentComment.id, { onDelete: 'cascade' }),
+  keyHash: text('key_hash').notNull(),
+  name: text('name').notNull(),
+});

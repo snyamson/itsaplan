@@ -310,7 +310,8 @@
     "noOpen": "沒有未解決的討論。",
     "showInPage": "在頁面中顯示",
     "resolvedBy": "{name} 已解決，{time}",
-    "resolvedAt": "已解決，{time}"
+    "resolvedAt": "已解決，{time}",
+    "guest": "訪客"
   },
   "access": {
     "nothingFound": "未找到結果。",
@@ -362,7 +363,14 @@
     "open": "開啟公開頁面",
     "created": "已建立公開連結",
     "stopped": "已停止共享。舊連結無法再開啟",
-    "copied": "公開連結已複製"
+    "copied": "公開連結已複製",
+    "access": "持有連結的人可以",
+    "accessView": "閱讀",
+    "accessComment": "閱讀和留言",
+    "accessEdit": "閱讀、留言和編輯",
+    "accessWarning": "任何持有連結的人都可以修改此頁面。關閉連結即可阻止。",
+    "guestsOff": "此執行個體已關閉透過連結留言和編輯。",
+    "workItemsEdit": "持有連結的人可以編輯時，不顯示關聯的工作項目。"
   },
   "home": {
     "pageCount": "{project} 中有 {count, plural, other {# 個頁面}}",
@@ -536,5 +544,19 @@
     "choose": "選擇區塊",
     "search": "搜尋區塊…",
     "noBlocks": "此頁面沒有可顯示的區塊。"
+  },
+  "guest": {
+    "canComment": "你可以閱讀並留言此頁面。",
+    "canEdit": "你可以編輯並留言此頁面。",
+    "commentOnSelection": "留言所選內容",
+    "selectText": "請先在頁面中選取文字，然後再留言。",
+    "nameTitle": "我們該怎麼稱呼你？",
+    "nameHint": "你的名字會與「訪客」標籤一起顯示在留言旁，並儲存在此瀏覽器中。",
+    "nameLabel": "你的名字",
+    "nameSave": "儲存並繼續",
+    "nameCancel": "取消",
+    "nameNeeded": "請輸入名字後再留言。",
+    "commentingAs": "正在以 {name} 的身分留言。",
+    "changeName": "變更名字"
   }
 }

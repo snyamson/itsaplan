@@ -54,6 +54,7 @@ export interface SharedDocumentBundle {
     content: string;
     contentJson: Record<string, unknown> | null;
     fullWidth: boolean;
+    version: number;
     updatedAt: string;
   };
   // The pages the link opens, the shared page first with no parent.
