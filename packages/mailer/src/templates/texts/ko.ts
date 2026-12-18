@@ -73,6 +73,11 @@ export const ko: EmailLocaleTexts = {
       body: '{actor}님이 이 문서의 댓글에서 나를 멘션했습니다.\n\n{document}',
       button: '문서 열기',
     },
+    documentCommentAdded: {
+      subject: '{document}: 새 댓글',
+      body: '페이지 링크를 가진 게스트 {actor}님이 이 문서에 댓글을 남겼습니다.\n\n{document}',
+      button: '문서 열기',
+    },
     test: {
       subject: '{site_name} 이메일 테스트',
       body: '이 메일이 보인다면 {site_name}의 이메일 발송이 정상입니다.',

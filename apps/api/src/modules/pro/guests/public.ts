@@ -13,6 +13,7 @@ import {
   guestAddComment,
   guestComments,
   guestLevel,
+  guestRevision,
   guestSave,
   guestSession,
   guestSteps,
@@ -45,6 +46,24 @@ export const guestRoutes = new Elysia({
       params: guestTokenParams,
       response: { 200: guestLevelResponse, ...errors(400, 404, 429) },
       detail: { summary: 'What a document link allows' },
+    },
+  )
+
+  .get(
+    '/share/document/:token/documents/:documentId/rev',
+    async ({ params, request, set }) => {
+      limit(request, params.token, 'read');
+      set.headers['cache-control'] = 'no-store';
+      return { rev: await guestRevision(params.token, params.documentId) };
+    },
+    {
+      params: guestPageParams,
+      response: { 200: t.Object({ rev: t.String() }), ...errors(400, 403, 404, 429) },
+      detail: {
+        summary: 'Read the change marker of a shared document',
+        description:
+          'A marker that moves when the link level, the page, its editing session or its comments change. Compare it with the previous one and read the rest when it differs.',
+      },
     },
   )
 

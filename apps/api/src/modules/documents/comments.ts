@@ -7,6 +7,7 @@ import { addedMentionHandles, parseMentionHandles } from '#shared/mentions';
 import { collaborationSchema } from './collaboration-schema';
 import { lockVisibleDocument } from './collaboration';
 import { documentVisibleTo } from './access';
+import { notifyGuestDocumentComment } from '#modules/notifications/service';
 import { fanOutCommentMentions } from './mentions';
 
 // The open threads that wait for the user: on a live page they can open, the last message is
@@ -45,6 +46,7 @@ export async function listDocumentThreadsForUser(projectId: number, userId: stri
       createdAt: documentComment.createdAt,
       authorName: user.name,
       authorImage: user.image,
+      guestName: documentCommentGuest.name,
       documentId: projectDocument.id,
       documentTitle: projectDocument.title,
       documentIcon: projectDocument.icon,
@@ -52,6 +54,7 @@ export async function listDocumentThreadsForUser(projectId: number, userId: stri
     .from(documentComment)
     .innerJoin(projectDocument, eq(projectDocument.id, documentComment.documentId))
     .leftJoin(user, eq(user.id, documentComment.authorId))
+    .leftJoin(documentCommentGuest, eq(documentCommentGuest.commentId, documentComment.id))
     .where(or(inArray(documentComment.id, ids), inArray(documentComment.parentId, ids)))
     .orderBy(asc(documentComment.createdAt), asc(documentComment.id));
   const byThread = new Map<string, typeof rows>();
@@ -72,8 +75,9 @@ export async function listDocumentThreadsForUser(projectId: number, userId: stri
           documentTitle: last.documentTitle,
           documentIcon: last.documentIcon,
           authorId: last.authorId,
-          authorName: last.authorName,
+          authorName: last.authorName ?? last.guestName,
           authorImage: last.authorImage,
+          guest: last.guestName !== null,
           body: last.body,
           kind: mentions(last.body) ? ('mention' as const) : ('reply' as const),
           createdAt: last.createdAt,
@@ -210,7 +214,8 @@ export async function addDocumentComment(
     }
     return { comment: comment!, answeredUserId };
   });
-  // A guest has no account to notify as, and what a guest writes must not start an agent run.
+  // A guest has no account to notify as. What a guest writes starts no agent run and
+  // mentions nobody: anyone with the link could otherwise ping any member.
   if (userId !== null)
     await fanOutCommentMentions({
       projectId,
@@ -219,8 +224,26 @@ export async function addDocumentComment(
       handles: parseMentionHandles(comment.body),
       answeredUserId,
     });
+  else if (guest)
+    await notifyGuestDocumentComment({
+      projectId,
+      documentId,
+      documentCommentId: comment.id,
+      guestName: guest.name,
+      threadAuthorIds: await threadMemberIds(input.parentId),
+    });
   return { id: comment.id };
 }
+// The members who wrote in a thread, so a guest's reply reaches them.
+async function threadMemberIds(parentId: string | undefined): Promise<string[]> {
+  if (!parentId) return [];
+  const rows = await db
+    .selectDistinct({ authorId: documentComment.authorId })
+    .from(documentComment)
+    .where(or(eq(documentComment.id, parentId), eq(documentComment.parentId, parentId)));
+  return rows.flatMap((row) => (row.authorId ? [row.authorId] : []));
+}
+
 export async function updateDocumentComment(
   projectId: number,
   documentId: number,

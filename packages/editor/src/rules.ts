@@ -19,6 +19,7 @@ export const DOCUMENT_BLOCK_TYPES = [
   'details',
   'tableOfContents',
   'embed',
+  'file',
   'video',
   'audio',
   'tabs',
@@ -73,6 +74,14 @@ export function isSafeLinkHref(value: unknown): value is string {
 const DOCUMENT_ASSET_PATH =
   /^\/(?:protected-media\/)?projects\/[A-Za-z0-9._~%+-]+\/documents\/[1-9]\d*\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/raw$/i;
 
+// The address of an upload of a page shared by its link, which the api hands out in place of
+// the page's own address while it serves the page to someone with the link.
+const SHARED_ASSET_PATH =
+  /^\/media\/share\/document\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/raw$/i;
+
+export const isSharedAssetPath = (value: unknown): value is string =>
+  typeof value === 'string' && SHARED_ASSET_PATH.test(value);
+
 // A page shows images from the web and its own uploads. Any other path would be read
 // from the web origin of whoever opens the page.
 export function isSafeDocumentImageSource(value: unknown): value is string {
@@ -85,6 +94,16 @@ export function isSafeDocumentImageSource(value: unknown): value is string {
     return false;
   return DOCUMENT_ASSET_PATH.test(value) || isWebUrl(value);
 }
+
+// The name a file card shows: one line of text.
+export const isFileName = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.length > 0 &&
+  value.length <= 255 &&
+  ![...value].some((character) => /[\p{Cc}\p{Cf}]/u.test(character));
+
+export const isFileSize = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2 ** 40;
 
 export const isHexColor = (value: unknown): value is string =>
   typeof value === 'string' &&

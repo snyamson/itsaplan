@@ -141,7 +141,7 @@ function telegramPayload(
   return { text, html, url };
 }
 
-// A document only sends 'mentioned'. The title is the link in Telegram, as the issue
+// A document sends 'mentioned' and, for a guest's comment, 'commented'. The title is the link in Telegram, as the issue
 // reference is.
 function documentTelegramPayload(
   title: string,
@@ -283,9 +283,15 @@ async function composeMessages(
             .from(documentComment)
             .where(eq(documentComment.id, first.documentCommentId))
         : [];
-    const template =
-      first.documentCommentId != null ? 'documentCommentMentioned' : 'documentMentioned';
-    const action = eventAction('mentioned', actor, null, '');
+    // A comment by someone with the page's link is not quoted: the text comes from outside.
+    const byGuest = first.type === 'commented';
+    const template = byGuest
+      ? 'documentCommentAdded'
+      : first.documentCommentId != null
+        ? 'documentCommentMentioned'
+        : 'documentMentioned';
+    const action = eventAction(first.type, actor, null, '');
+    const quoted = byGuest ? null : (commentRow?.body ?? null);
     return {
       email: async (_type, locale) => {
         const words = emailWords(locale);
@@ -293,10 +299,8 @@ async function composeMessages(
         return { ...(await composeEmail(template, locale, vars, url)), url };
       },
       telegram: () => documentTelegramPayload(title || 'Untitled', action, url),
-      slack: () =>
-        slackPayload('💬', title || 'Untitled', '', action, url, commentRow?.body ?? null),
-      discord: () =>
-        discordPayload('💬', title || 'Untitled', '', action, url, commentRow?.body ?? null),
+      slack: () => slackPayload('💬', title || 'Untitled', '', action, url, quoted),
+      discord: () => discordPayload('💬', title || 'Untitled', '', action, url, quoted),
       push: (_type, notificationId) =>
         pushPayload(title || 'Untitled', action, url, notificationId),
     };

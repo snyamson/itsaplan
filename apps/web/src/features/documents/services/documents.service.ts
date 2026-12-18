@@ -79,7 +79,6 @@ export function useDocumentCommentsQuery(projectKey: string, documentId: number)
   return useQuery({
     queryKey: api.commentsKey(documentId),
     queryFn: () => api.listComments(documentId),
-    refetchInterval: api.polls ? 5000 : false,
   });
 }
 

@@ -73,6 +73,11 @@ export const ptBR: EmailLocaleTexts = {
       body: '{actor} mencionou você em um comentário neste documento.\n\n{document}',
       button: 'Abrir o documento',
     },
+    documentCommentAdded: {
+      subject: '{document}: novo comentário',
+      body: '{actor}, convidado com o link da página, comentou neste documento.\n\n{document}',
+      button: 'Abrir o documento',
+    },
     test: {
       subject: 'Teste de e-mail do {site_name}',
       body: 'Se você consegue ler isto, o e-mail do {site_name} está funcionando.',

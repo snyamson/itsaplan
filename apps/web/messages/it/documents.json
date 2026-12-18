@@ -246,7 +246,12 @@
     "graphviz": "Diagramma Graphviz",
     "abc": "Spartito (ABC)",
     "template": "Inserisci modello",
-    "liveBlock": "Blocco dinamico"
+    "liveBlock": "Blocco dinamico",
+    "file": "File",
+    "uploadingFile": "Caricamento del file…",
+    "uploadFileFailed": "Impossibile caricare il file.",
+    "downloadFile": "Scarica {name}",
+    "uploadFile": "Carica file"
   },
   "recentAndFavorites": "Recenti e preferiti",
   "searching": "Ricerca nei documenti…",

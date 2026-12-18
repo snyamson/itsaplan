@@ -73,6 +73,11 @@ export const uk: EmailLocaleTexts = {
       body: '{actor}: вас згадали в коментарі до цього документа.\n\n{document}',
       button: 'Відкрити документ',
     },
+    documentCommentAdded: {
+      subject: '{document}: новий коментар',
+      body: '{actor}, гість із посиланням на сторінку, прокоментував цей документ.\n\n{document}',
+      button: 'Відкрити документ',
+    },
     test: {
       subject: 'Перевірка пошти {site_name}',
       body: 'Якщо ви це читаєте, пошта з {site_name} працює.',

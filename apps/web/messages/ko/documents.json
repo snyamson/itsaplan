@@ -246,7 +246,12 @@
     "graphviz": "Graphviz 다이어그램",
     "abc": "악보 (ABC)",
     "template": "템플릿 삽입",
-    "liveBlock": "라이브 블록"
+    "liveBlock": "라이브 블록",
+    "file": "파일",
+    "uploadingFile": "파일 업로드 중…",
+    "uploadFileFailed": "파일을 업로드할 수 없습니다.",
+    "downloadFile": "{name} 다운로드",
+    "uploadFile": "파일 업로드"
   },
   "recentAndFavorites": "최근 항목 및 즐겨찾기",
   "searching": "문서 검색 중…",

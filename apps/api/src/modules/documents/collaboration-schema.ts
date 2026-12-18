@@ -41,6 +41,11 @@ const nodes: Record<string, NodeSpec> = {
     defining: true,
   },
   embed: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
+  file: {
+    group: 'block',
+    atom: true,
+    attrs: { ...block, src: { default: null }, name: { default: null }, size: { default: null } },
+  },
   video: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
   audio: { group: 'block', atom: true, attrs: { ...block, src: { default: null } } },
   database: {

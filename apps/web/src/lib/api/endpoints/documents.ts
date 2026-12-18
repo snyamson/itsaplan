@@ -436,6 +436,7 @@ export interface DocumentThreadForYou {
   authorId: string | null;
   authorName: string | null;
   authorImage: string | null;
+  guest: boolean;
   body: string;
   kind: 'mention' | 'reply';
   createdAt: string;

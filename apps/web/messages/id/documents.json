@@ -246,7 +246,12 @@
     "graphviz": "Diagram Graphviz",
     "abc": "Partitur (ABC)",
     "template": "Sisipkan templat",
-    "liveBlock": "Blok langsung"
+    "liveBlock": "Blok langsung",
+    "file": "Berkas",
+    "uploadingFile": "Mengunggah berkas…",
+    "uploadFileFailed": "Berkas tidak dapat diunggah.",
+    "downloadFile": "Unduh {name}",
+    "uploadFile": "Unggah berkas"
   },
   "blocks": {
     "actions": "Block actions",

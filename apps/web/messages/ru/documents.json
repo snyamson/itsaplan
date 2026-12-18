@@ -246,7 +246,12 @@
     "graphviz": "Диаграмма Graphviz",
     "abc": "Ноты (ABC)",
     "template": "Вставить шаблон",
-    "liveBlock": "Живой блок"
+    "liveBlock": "Живой блок",
+    "file": "Файл",
+    "uploadingFile": "Загрузка файла…",
+    "uploadFileFailed": "Не удалось загрузить файл.",
+    "downloadFile": "Скачать {name}",
+    "uploadFile": "Загрузить файл"
   },
   "recentAndFavorites": "Недавние и избранные",
   "searching": "Поиск документов…",

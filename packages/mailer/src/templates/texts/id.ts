@@ -73,6 +73,11 @@ export const id: EmailLocaleTexts = {
       body: '{actor} menyebut Anda dalam komentar di dokumen ini.\n\n{document}',
       button: 'Buka dokumen',
     },
+    documentCommentAdded: {
+      subject: '{document}: komentar baru',
+      body: '{actor}, tamu dengan tautan halaman, berkomentar pada dokumen ini.\n\n{document}',
+      button: 'Buka dokumen',
+    },
     test: {
       subject: 'Tes email {site_name}',
       body: 'Jika Anda bisa membaca ini, email dari {site_name} berfungsi.',

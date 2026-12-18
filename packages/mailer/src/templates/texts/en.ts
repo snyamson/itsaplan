@@ -73,6 +73,11 @@ export const en: EmailLocaleTexts = {
       body: '{actor} mentioned you in a comment on this document.\n\n{document}',
       button: 'Open the document',
     },
+    documentCommentAdded: {
+      subject: '{document}: new comment',
+      body: '{actor}, a guest with the page link, commented on this document.\n\n{document}',
+      button: 'Open the document',
+    },
     test: {
       subject: '{site_name} email test',
       body: 'If you can read this, email from {site_name} works.',

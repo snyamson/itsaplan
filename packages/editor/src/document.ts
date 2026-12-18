@@ -11,6 +11,7 @@ import { Callout } from './callout';
 import { BlockEmbed } from './block-embed';
 import { DatabaseBlock } from './database';
 import { Embed } from './embed';
+import { FileBlock } from './file';
 import { Keyboard, Subscript, Superscript } from './formats';
 import { Audio, Video } from './media';
 import { Tab, Tabs } from './tabs';
@@ -33,6 +34,7 @@ export type DocumentEditorParts = {
   toc?: AnyExtension;
   callout?: AnyExtension;
   embed?: AnyExtension;
+  file?: AnyExtension;
   video?: AnyExtension;
   audio?: AnyExtension;
   tabs?: AnyExtension;
@@ -70,6 +72,7 @@ export function documentExtensions(parts: DocumentEditorParts = {}): AnyExtensio
     TaskItem.configure({ nested: true }),
     parts.callout ?? Callout,
     parts.embed ?? Embed,
+    parts.file ?? FileBlock,
     parts.video ?? Video,
     parts.audio ?? Audio,
     parts.tabs ?? Tabs,

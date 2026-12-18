@@ -73,6 +73,11 @@ export const tr: EmailLocaleTexts = {
       body: '{actor} bu belgedeki bir yorumda sizden bahsetti.\n\n{document}',
       button: 'Belgeyi aç',
     },
+    documentCommentAdded: {
+      subject: '{document}: yeni yorum',
+      body: '{actor}, sayfa bağlantısına sahip bir konuk, bu belgeye yorum yaptı.\n\n{document}',
+      button: 'Belgeyi aç',
+    },
     test: {
       subject: '{site_name} e-posta testi',
       body: 'Bunu okuyabiliyorsanız {site_name} e-postaları çalışıyor.',

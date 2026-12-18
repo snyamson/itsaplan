@@ -246,7 +246,12 @@
     "graphviz": "نمودار Graphviz",
     "abc": "نت موسیقی (ABC)",
     "template": "درج الگو",
-    "liveBlock": "بلوک زنده"
+    "liveBlock": "بلوک زنده",
+    "file": "فایل",
+    "uploadingFile": "در حال بارگذاری فایل…",
+    "uploadFileFailed": "بارگذاری فایل ممکن نشد.",
+    "downloadFile": "دانلود {name}",
+    "uploadFile": "بارگذاری فایل"
   },
   "recentAndFavorites": "اخیر و موردعلاقه‌ها",
   "searching": "در حال جست‌وجوی مستندات…",

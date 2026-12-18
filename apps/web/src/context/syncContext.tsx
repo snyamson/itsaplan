@@ -28,11 +28,25 @@ export interface ScopeWatcher {
   scope: string;
   targets: QueryKey[];
   background?: boolean;
+  // Called when the scope's marker moves, for what is not a query to refetch.
+  onChange?: () => void;
 }
+
+type RevFetcher = (scopes: string[]) => Promise<{ revs: Record<string, string> }>;
 
 const SyncCtx = createContext<((watcher: ScopeWatcher) => () => void) | null>(null);
 
-export function SyncProvider({ children }: { children: ReactNode }) {
+// `fetchRevs` and `pollMs` are for a page that has no session: the markers of someone with a
+// page link come from the link's own route, and are read more often.
+export function SyncProvider({
+  children,
+  fetchRevs = getRevs,
+  pollMs = POLL_MS,
+}: {
+  children: ReactNode;
+  fetchRevs?: RevFetcher;
+  pollMs?: number;
+}) {
   const qc = useQueryClient();
   const watchers = useRef(new Set<ScopeWatcher>());
   const [scopes, setScopes] = useState<string[]>([]);
@@ -59,15 +73,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     // The scope list is part of the key: a screen that mounts starts its own read
     // right away instead of waiting for the next tick.
     queryKey: ['sync', 'rev', polled],
-    queryFn: () => getRevs(polled),
+    queryFn: () => fetchRevs(polled),
     enabled: polled.length > 0,
-    refetchInterval: POLL_MS,
+    refetchInterval: pollMs,
     refetchIntervalInBackground: backgroundScopes.length > 0,
     refetchOnWindowFocus: true,
     // Never served as fresh, but kept for one interval: with gcTime 0 a remount in
     // the same tick drops the in-flight read and fires a second one.
     staleTime: 0,
-    gcTime: POLL_MS,
+    gcTime: pollMs,
   });
 
   useEffect(() => {
@@ -82,6 +96,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       for (const watcher of watchers.current) {
         if (watcher.scope !== scope) continue;
         for (const key of watcher.targets) void qc.invalidateQueries({ queryKey: key });
+        watcher.onChange?.();
       }
     }
   }, [data, qc]);

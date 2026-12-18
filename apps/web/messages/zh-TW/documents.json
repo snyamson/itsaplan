@@ -246,7 +246,12 @@
     "graphviz": "Graphviz 圖",
     "abc": "樂譜 (ABC)",
     "template": "插入範本",
-    "liveBlock": "即時區塊"
+    "liveBlock": "即時區塊",
+    "file": "檔案",
+    "uploadingFile": "正在上傳檔案…",
+    "uploadFileFailed": "無法上傳檔案。",
+    "downloadFile": "下載 {name}",
+    "uploadFile": "上傳檔案"
   },
   "recentAndFavorites": "最近與我的最愛",
   "searching": "正在搜尋文件…",

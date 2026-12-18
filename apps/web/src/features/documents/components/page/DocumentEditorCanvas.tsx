@@ -45,7 +45,7 @@ export default function DocumentEditorCanvas({
   onTagsChange,
   onContentChange,
   onContentBlur,
-  onUploadImage,
+  onUpload,
 }: {
   projectKey: string;
   document: ProjectDocument;
@@ -79,7 +79,7 @@ export default function DocumentEditorCanvas({
     json: NonNullable<ProjectDocument['contentJson']>;
   }) => void;
   onContentBlur: () => void;
-  onUploadImage: (file: File) => Promise<{ url: string; filename: string }>;
+  onUpload: (file: File) => Promise<{ url: string; filename: string }>;
 }) {
   const t = useTranslations('documents');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -177,7 +177,7 @@ export default function DocumentEditorCanvas({
               onReady={onEditorReady}
               onChange={onContentChange}
               onBlur={onContentBlur}
-              onUploadImage={editable ? onUploadImage : undefined}
+              onUpload={editable ? onUpload : undefined}
             />
             {subpages}
           </article>

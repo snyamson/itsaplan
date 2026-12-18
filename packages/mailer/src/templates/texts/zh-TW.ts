@@ -72,6 +72,11 @@ export const zhTW: EmailLocaleTexts = {
       body: '{actor} 在此文件的留言中提及了你。\n\n{document}',
       button: '開啟文件',
     },
+    documentCommentAdded: {
+      subject: '{document}：新留言',
+      body: '持有頁面連結的訪客 {actor} 在此文件留言。\n\n{document}',
+      button: '開啟文件',
+    },
     test: {
       subject: '{site_name} 電子郵件測試',
       body: '如果你看得到這封信，表示 {site_name} 的電子郵件功能正常。',

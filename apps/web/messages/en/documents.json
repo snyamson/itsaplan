@@ -246,7 +246,12 @@
     "graphviz": "Graphviz diagram",
     "abc": "Music score (ABC)",
     "template": "Insert template",
-    "liveBlock": "Live block"
+    "liveBlock": "Live block",
+    "file": "File",
+    "uploadingFile": "Uploading file…",
+    "uploadFileFailed": "Could not upload the file.",
+    "downloadFile": "Download {name}",
+    "uploadFile": "Upload file"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

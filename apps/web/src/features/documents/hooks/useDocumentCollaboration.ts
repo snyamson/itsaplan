@@ -7,6 +7,7 @@ import { collab, getVersion, receiveTransaction, sendableSteps } from 'prosemirr
 import { ApiError } from '@/lib/api/core/client';
 import type { DocumentSaveResult, ProjectDocument } from '@/lib/api/endpoints/documents';
 import { uuid } from '@/utils/uuid';
+import { useDocumentGuest } from '../context/documentGuestContext';
 import { useDocumentApi } from './useDocumentApi';
 import {
   persistDocumentRecovery,
@@ -370,13 +371,10 @@ export function useDocumentCollaboration({
   useEffect(() => {
     if (ready) void flush();
   }, [document.version, flush, ready]);
+  const pulse = useDocumentGuest()?.pulse;
   useEffect(() => {
-    if (!ready || !api.polls) return;
-    const timer = setInterval(() => {
-      if (!window.document.hidden) void flush();
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [api.polls, flush, ready]);
+    if (ready && api.polls && pulse) void flush();
+  }, [api.polls, flush, pulse, ready]);
   useEffect(() => {
     if (!ready || !retry) return;
     const timer = setTimeout(() => void flush(), retry.delay);
@@ -408,9 +406,6 @@ export function useDocumentCollaboration({
     },
   };
 }
-
-// How often a page opened through a link asks for the changes of others.
-const POLL_MS = 3000;
 
 // Another attempt does not hide the error: only a save that went through clears it.
 function savingUnlessFailed(current: DocumentSyncState): DocumentSyncState {

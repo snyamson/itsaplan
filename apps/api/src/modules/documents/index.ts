@@ -13,6 +13,7 @@ import {
   deleteAttachmentObject,
   readImportedFile,
   safeAttachmentFilename,
+  uploadContentType,
   VIEWABLE_IMAGES,
 } from '#modules/attachments/storage';
 import {
@@ -420,7 +421,7 @@ export const documentRoutes = new Elysia({
         documentId: params.documentId,
         userId,
         filename: safeAttachmentFilename(file.name),
-        contentType: file.type || 'application/octet-stream',
+        contentType: uploadContentType(file.name, file.type),
         bytes: Buffer.from(await file.arrayBuffer()),
       });
       set.status = 201;

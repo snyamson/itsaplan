@@ -2,12 +2,14 @@
 
 import { useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link2Off } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/api/core/client';
 import { getGuestLevel } from '@/lib/api/endpoints/guests';
 import { getSharedDocument, getSharedDocumentIssue } from '@/lib/api/endpoints/share';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { revScope } from '@/utils/revScopes';
 import { titlePath, useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { IssueRefsProvider } from '@/context/issueRefs';
 import PublicShareFrame from '@/components/common/page/PublicShareFrame';
@@ -16,6 +18,7 @@ import PublicIssueOverlay from '@/features/issue/components/public/PublicIssueOv
 import DocumentLoadingState from './components/DocumentLoadingState';
 import DocumentShareArticle from './components/public/DocumentShareArticle';
 import DocumentGuestProvider from './components/public/DocumentGuestProvider';
+import DocumentGuestSync from './components/public/DocumentGuestSync';
 import DocumentShareGuest from './components/public/DocumentShareGuest';
 import DocumentShareTree from './components/public/DocumentShareTree';
 import { parsePageParam, sharedIssueHref, sharedPageHref } from './utils/sharedLinks';
@@ -26,21 +29,25 @@ import { parsePageParam, sharedIssueHref, sharedPageHref } from './utils/sharedL
 // subpage is in `?page`, so it survives a reload and can be linked to. With linked issues
 // shown, an issue the page names opens over it, read under the same token (`?issue`).
 export default function PublicDocumentPage({ token }: { token: string }) {
+  return (
+    <DocumentGuestSync token={token}>
+      <SharedPage token={token} />
+    </DocumentGuestSync>
+  );
+}
+
+function SharedPage({ token }: { token: string }) {
   const t = useTranslations('documents');
   const router = useRouter();
   const searchParams = useSearchParams();
   const pageId = parsePageParam(searchParams.get('page'));
   const issueId = parsePageParam(searchParams.get('issue'));
-  const qc = useQueryClient();
   const levelKey = ['share', 'document', token, 'level'];
   const query = useQuery({
     queryKey: ['share', 'document', token, pageId],
     queryFn: () => getSharedDocument(token, pageId ?? undefined),
     retry: false,
     placeholderData: keepPreviousData,
-    // A comment-only guest has no editing session, so the page is read again for changes.
-    refetchInterval: () =>
-      qc.getQueryData<{ access: string }>(levelKey)?.access === 'comment' ? 5000 : false,
   });
   // What the link allows beyond reading. A failed read of it leaves the page read only.
   const levelQuery = useQuery({
@@ -49,13 +56,21 @@ export default function PublicDocumentPage({ token }: { token: string }) {
     retry: false,
     enabled: query.data !== undefined && !query.isError,
     staleTime: 10_000,
-    refetchInterval: 10_000,
   });
   const level = levelQuery.data?.access;
   // A link that is stopped or has expired while the page is open answers 404.
   const stopped = levelQuery.error instanceof ApiError && levelQuery.error.status === 404;
   const shared = query.isError || stopped ? undefined : query.data;
   const rootId = shared?.pages[0].id ?? 0;
+  // The link's marker moves with the level, the page text and the comments. A comment-only
+  // guest has no editing session, so the page is read again for changes.
+  useLiveRefresh({
+    scope: shared ? revScope.guestDocument(shared.document.id) : null,
+    targets: [levelKey],
+    onChange: () => {
+      if (level === 'comment') void query.refetch();
+    },
+  });
   const issueRefs = useMemo(
     () => ({
       issues: new Map((shared?.issues ?? []).map((issue) => [issue.sequence, issue])),
@@ -106,7 +121,7 @@ export default function PublicDocumentPage({ token }: { token: string }) {
             <DocumentShareTree pages={shared.pages} currentId={shared.document.id} onOpen={open} />
           )}
           {level && level !== 'view' ? (
-            <DocumentGuestProvider token={token}>
+            <DocumentGuestProvider token={token} documentId={shared.document.id}>
               <DocumentShareGuest
                 key={`${shared.document.id}:${level}`}
                 token={token}

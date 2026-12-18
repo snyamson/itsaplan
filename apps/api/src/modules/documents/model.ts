@@ -369,6 +369,7 @@ export const documentThreadForYouResponse = t.Object({
   authorId: t.Nullable(t.String()),
   authorName: t.Nullable(t.String()),
   authorImage: t.Nullable(t.String()),
+  guest: t.Boolean({ description: 'The last message is by someone with the (public) page link.' }),
   body: t.String({ description: 'The last message of the thread.' }),
   kind: t.Union([t.Literal('mention'), t.Literal('reply')], {
     description: '`mention` when the last message mentions you, `reply` otherwise.',

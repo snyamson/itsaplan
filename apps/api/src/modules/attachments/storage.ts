@@ -59,6 +59,31 @@ export async function assertAttachmentStorageCapacity(
   }
 }
 
+// Some browsers send no type for a file they do not know, such as a .md on Windows. The
+// instance's list of accepted types is still checked against the type found here.
+const TYPE_BY_EXTENSION: Record<string, string> = {
+  md: 'text/markdown',
+  markdown: 'text/markdown',
+  csv: 'text/csv',
+  txt: 'text/plain',
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt: 'application/vnd.oasis.opendocument.text',
+  ods: 'application/vnd.oasis.opendocument.spreadsheet',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+};
+
+export function uploadContentType(filename: string, declared: string): string {
+  if (declared && declared !== 'application/octet-stream') return declared;
+  const extension = filename.split('.').pop()?.toLowerCase() ?? '';
+  return TYPE_BY_EXTENSION[extension] ?? 'application/octet-stream';
+}
+
 export async function assertAttachmentUploadAllowed(
   projectId: number,
   size: number,

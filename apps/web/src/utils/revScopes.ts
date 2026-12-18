@@ -12,4 +12,6 @@ export const revScope = {
   inboxAll: 'inbox:all',
   documents: (projectId: number) => `documents:${projectId}`,
   databases: (projectId: number) => `databases:${projectId}`,
+  // A page read through its public link, by someone with no session.
+  guestDocument: (documentId: number) => `guestDocument:${documentId}`,
 };

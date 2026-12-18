@@ -73,6 +73,11 @@ export const ru: EmailLocaleTexts = {
       body: '{actor}: вас упомянули в комментарии к этому документу.\n\n{document}',
       button: 'Открыть документ',
     },
+    documentCommentAdded: {
+      subject: '{document}: новый комментарий',
+      body: '{actor}, гость со ссылкой на страницу, прокомментировал этот документ.\n\n{document}',
+      button: 'Открыть документ',
+    },
     test: {
       subject: 'Проверка почты {site_name}',
       body: 'Если вы это читаете, почта из {site_name} работает.',

@@ -30,6 +30,8 @@ import {
   isMentionHandle,
   isSafeDocumentImageSource,
   isEmbedSrc,
+  isFileName,
+  isFileSize,
   CALLOUT_KINDS,
   isSafeLinkHref,
 } from '@repo/editor';
@@ -853,6 +855,7 @@ const DOCUMENT_NODE_TYPES = new Set([
   'detailsContent',
   'tableOfContents',
   'embed',
+  'file',
   'video',
   'audio',
   'tabs',
@@ -1058,6 +1061,15 @@ function assertDocumentNodeAttributes(node: Record<string, unknown>): void {
     case 'callout':
       assertAllowedAttributes(attrs, ['kind'], 'A callout');
       assertOptionalOneOf(attrs.kind, CALLOUT_KINDS, 'Callout kind');
+      return;
+    case 'file':
+      assertAllowedAttributes(attrs, ['src', 'name', 'size'], 'A file');
+      if (attrs.src != null && !isSafeDocumentImageSource(attrs.src))
+        throw new HttpError(400, 'A file src must be an http or https URL or a Docs asset path.');
+      if (attrs.name != null && !isFileName(attrs.name))
+        throw new HttpError(400, 'A file name must be one line of at most 255 characters.');
+      if (attrs.size != null && !isFileSize(attrs.size))
+        throw new HttpError(400, 'A file size must be a whole number of bytes.');
       return;
     case 'embed':
       assertAllowedAttributes(attrs, ['src'], 'An embed');

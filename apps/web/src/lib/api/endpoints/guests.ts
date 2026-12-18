@@ -33,6 +33,10 @@ const page = (token: string, documentId: number) =>
   `/share/document/${token}/documents/${documentId}`;
 const as = (key: string) => ({ 'x-guest-key': key });
 
+// The change marker of a page, which moves when its level, text or comments do.
+export const getGuestRev = (token: string, documentId: number) =>
+  request<{ rev: string }>(`${page(token, documentId)}/rev`).then((result) => result.rev);
+
 export const listGuestComments = (token: string, documentId: number, key: string) =>
   request<DocumentComment[]>(`${page(token, documentId)}/comments`, { headers: as(key) });
 

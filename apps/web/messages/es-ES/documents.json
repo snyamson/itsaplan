@@ -246,7 +246,12 @@
     "graphviz": "Diagrama Graphviz",
     "abc": "Partitura (ABC)",
     "template": "Insertar plantilla",
-    "liveBlock": "Bloque en vivo"
+    "liveBlock": "Bloque en vivo",
+    "file": "Archivo",
+    "uploadingFile": "Subiendo archivo…",
+    "uploadFileFailed": "No se pudo subir el archivo.",
+    "downloadFile": "Descargar {name}",
+    "uploadFile": "Subir archivo"
   },
   "recentAndFavorites": "Recientes y favoritos",
   "searching": "Buscando documentos…",

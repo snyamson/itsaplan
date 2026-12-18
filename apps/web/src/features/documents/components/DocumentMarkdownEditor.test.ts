@@ -418,6 +418,7 @@ describe('DocumentMarkdownEditor schema attrs', () => {
       tableCell: ['align', 'colspan', 'colwidth', 'rowspan'],
       callout: ['blockId', 'kind'],
       embed: ['blockId', 'src'],
+      file: ['blockId', 'name', 'size', 'src'],
       video: ['blockId', 'src'],
       audio: ['blockId', 'src'],
       tabs: ['blockId'],

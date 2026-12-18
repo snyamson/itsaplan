@@ -11,6 +11,8 @@ export interface DocumentGuest {
   name: string | null;
   askName: () => Promise<string>;
   changeName: () => void;
+  // Counts the times the page changed under the guest, so what is not a query can read it.
+  pulse: number;
 }
 
 export const DocumentGuestContext = createContext<DocumentGuest | null>(null);

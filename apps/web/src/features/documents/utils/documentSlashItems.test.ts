@@ -76,6 +76,31 @@ describe('documentSlashItems', () => {
   }
 });
 
+describe('the file item', () => {
+  it('is offered only where a file may be added, and opens the picker', () => {
+    assert.equal(
+      documentSlashItems((title) => title, null).some((item) => item.title === 'file'),
+      false,
+    );
+    let picked = 0;
+    const item = documentSlashItems(
+      (title) => title,
+      null,
+      false,
+      () => (picked += 1),
+    ).find((found) => found.title === 'file')!;
+    const editor = new Editor({
+      element: document.querySelector('#editor') as HTMLElement,
+      extensions: documentEditorExtensions({ placeholder: '', codeBlockLabel: '', tableLabel: '' }),
+      content: '<p>/f</p>',
+    });
+    item.run({ editor, range: { from: 1, to: 3 } });
+    assert.equal(picked, 1);
+    assert.equal(editor.getText(), '');
+    editor.destroy();
+  });
+});
+
 describe('writeBlocks', () => {
   it('writes blocks as Markdown and as HTML', () => {
     const blocks = [

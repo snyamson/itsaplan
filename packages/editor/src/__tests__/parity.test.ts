@@ -55,6 +55,8 @@ const samples = [
   '<div data-type="callout" data-callout="warning"><p>w</p></div>\n\n<div data-type="embed" data-src="https://player.vimeo.com/video/1"></div>',
   'x<sup>2</sup> H<sub>2</sub>O <kbd>Ctrl</kbd>',
   '<video src="https://x.y/a.mp4"></video>\n\n<audio src="https://x.y/a.mp3"></audio>\n\n<div data-type="tabs"><div data-type="tab" data-title="One"><p>a</p></div></div>',
+  '<div data-type="file" data-src="/projects/1.A/documents/2/assets/0b4d1d43-8c60-4b6c-8bd8-0a5a3c4a8b7e/raw" data-name="Plan.pdf" data-size="2048"><a href="/x">Plan.pdf</a></div>',
+  '<div data-type="file" data-src="javascript:alert(1)" data-name="a" data-size="-5"></div>',
   '<div data-type="database" data-database-id="7"></div>',
   '<div data-type="block-embed" data-source-document="5" data-source-block="abc"></div>',
   '<div data-type="callout"><p>note</p></div>\n\n<details><summary>More</summary><div data-type="detailsContent"><p>hidden</p></div></details>',

@@ -10,15 +10,17 @@ export function useLiveRefresh(opts: {
   scope: string | null;
   targets: QueryKey[];
   enabled?: boolean;
+  onChange?: () => void;
 }) {
-  const { scope, targets, enabled = true } = opts;
+  const { scope, targets, enabled = true, onChange } = opts;
   const subscribe = useSyncSubscribe();
-  const watcher = useRef<ScopeWatcher>({ scope: scope ?? '', targets });
+  const watcher = useRef<ScopeWatcher>({ scope: scope ?? '', targets, onChange });
 
   // The targets are rebuilt on every render; the registered watcher is one object,
   // so it carries the latest ones.
   useEffect(() => {
     watcher.current.targets = targets;
+    watcher.current.onChange = onChange;
   });
 
   useEffect(() => {

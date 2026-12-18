@@ -246,7 +246,12 @@
     "graphviz": "Diagramme Graphviz",
     "abc": "Partition (ABC)",
     "template": "Insérer un modèle",
-    "liveBlock": "Bloc en direct"
+    "liveBlock": "Bloc en direct",
+    "file": "Fichier",
+    "uploadingFile": "Envoi du fichier…",
+    "uploadFileFailed": "Impossible d'envoyer le fichier.",
+    "downloadFile": "Télécharger {name}",
+    "uploadFile": "Envoyer un fichier"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

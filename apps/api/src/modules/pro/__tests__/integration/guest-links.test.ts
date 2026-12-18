@@ -183,18 +183,56 @@ describe('comments through a page link', () => {
     expect((await edit(KEY_A, memberId)).status).toBe(403);
   });
 
-  it('shows the members a visitor comment as a visitor comment, and notifies nobody', async () => {
+  it('shows the members a visitor comment as a visitor comment', async () => {
     const t = await setup('comment');
-    await t.client.projects({ projectKey: 'GST' }).documents({ documentId: t.id }).comments.get();
     const id = await thread(t);
-    const before = await db.select().from(notification);
+    await t.page.comments.post({ body: 'Thanks', parentId: id, guestName: 'Ana' }, as(KEY_A));
+    const seen = (await t.doc.comments.get()).data!;
+    expect(seen.every((c) => c.guest && !c.mine && c.authorName === 'Ana')).toBe(true);
+  });
+
+  it('tells the page owner once about a visitor comment, and mentions nobody', async () => {
+    const t = await setup('comment');
+    const id = await thread(t);
+    const told = () => db.select().from(notification);
+    const first = await told();
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({
+      userId: t.owner.userId,
+      type: 'commented',
+      actorUserId: null,
+      actorName: 'Ana',
+      documentId: t.id,
+      documentCommentId: id,
+    });
+    // A mention a visitor types reaches nobody, and a second note waits until the first is read.
     await t.page.comments.post(
       { body: 'Thanks @owner', parentId: id, guestName: 'Ana' },
       as(KEY_A),
     );
-    expect(await db.select().from(notification)).toHaveLength(before.length);
-    const seen = (await t.doc.comments.get()).data!;
-    expect(seen.every((c) => c.guest && !c.mine && c.authorName === 'Ana')).toBe(true);
+    expect(await told()).toHaveLength(1);
+    await db.update(notification).set({ readAt: new Date() });
+    await t.page.comments.post({ body: 'Again', parentId: id, guestName: 'Ana' }, as(KEY_A));
+    const after = await told();
+    expect(after).toHaveLength(2);
+    expect(after.every((row) => row.type === 'commented')).toBe(true);
+  });
+
+  it('lists a visitor reply with the visitor name in the for-you list', async () => {
+    const t = await setup('comment');
+    const mine = await t.doc.comments.post({
+      body: 'A question',
+      quote: 'Hello',
+      from: 1,
+      to: 6,
+      version: await version(t),
+    });
+    await t.page.comments.post(
+      { body: 'An answer', parentId: mine.data!.id, guestName: 'Ana' },
+      as(KEY_A),
+    );
+    const list = (await t.client.projects({ projectKey: 'GST' }).documents['for-you'].get()).data!;
+    expect(list[0]).toMatchObject({ authorName: 'Ana', authorId: null, guest: true });
   });
 
   it('keeps the name a guest gives, cleaned to one line, and needs one', async () => {
@@ -415,18 +453,18 @@ describe('editing through a page link', () => {
       .returning();
     const shared = `/media/share/document/${t.token}/assets/${asset!.publicId}/raw`;
     const session = (await t.page.session.post()).data!;
-    const image = {
+    const picture = (src: string) => ({
       stepType: 'replace',
-      from: 1,
-      to: 1,
-      slice: { content: [{ type: 'text', text: 'x' }] },
-    };
+      from: 0,
+      to: 0,
+      slice: { content: [{ type: 'image', attrs: { src, alt: 'a' } }] },
+    });
     const saved = await t.page.steps.post({
       epoch: session.epoch,
       version: session.version,
       clientId: 'guest-1',
-      steps: [image],
-      content: `![a](${shared})`,
+      steps: [picture(shared)],
+      content: '',
     });
     expect(saved.status).toBe(200);
     const read = (await t.doc.get()).data!;
@@ -436,8 +474,12 @@ describe('editing through a page link', () => {
       epoch: session.epoch,
       version: session.version + 1,
       clientId: 'guest-1',
-      steps: [image],
-      content: `![a](/media/share/document/${t.token}/assets/${'0'.repeat(8)}-0000-0000-0000-${'0'.repeat(12)}/raw)`,
+      steps: [
+        picture(
+          `/media/share/document/${t.token}/assets/${'0'.repeat(8)}-0000-0000-0000-${'0'.repeat(12)}/raw`,
+        ),
+      ],
+      content: '',
     });
     expect(unknown.status).toBe(400);
   });
@@ -447,3 +489,141 @@ async function columnId(client: ReturnType<typeof authedApi>) {
   const scaffold = (await client.projects({ projectKey: 'GST' }).get()).data!;
   return scaffold.columns[0]!.id;
 }
+
+describe('what a visitor save stores as the page text', () => {
+  beforeEach(async () => {
+    await resetDb();
+    resetVisits();
+  });
+
+  it('writes the text from the steps and ignores the text the visitor sent', async () => {
+    const t = await setup('edit');
+    const session = (await t.page.session.post()).data!;
+    const saved = await t.page.steps.post({
+      epoch: session.epoch,
+      version: session.version,
+      clientId: 'guest-1',
+      steps: [insert(1, 'Big ')],
+      content: 'Hidden words for search and agents',
+    });
+    expect(saved.status).toBe(200);
+    const read = (await t.doc.get()).data!;
+    expect(read.content).toBe('Big Hello world');
+  });
+
+  it('keeps typed markup and HTML as text', async () => {
+    const t = await setup('edit');
+    const session = (await t.page.session.post()).data!;
+    await t.page.steps.post({
+      epoch: session.epoch,
+      version: session.version,
+      clientId: 'guest-1',
+      steps: [insert(1, '<!-- hidden --> *x* [a](b) ')],
+      content: '',
+    });
+    const content = (await t.doc.get()).data!.content;
+    expect(content).toContain('\\<!-- hidden --\\> \\*x\\* \\[a\\](b) ');
+  });
+});
+
+describe('the change marker of a link', () => {
+  beforeEach(async () => {
+    await resetDb();
+    resetVisits();
+  });
+
+  it('moves with the level, a comment and a save, and stops with the link', async () => {
+    const t = await setup('edit');
+    const rev = async () => (await t.page.rev.get()).data?.rev;
+    const start = await rev();
+    expect(start).toBeString();
+    expect(await rev()).toBe(start);
+
+    await t.page.comments.post(
+      {
+        body: 'Hi',
+        quote: 'Hello',
+        from: 1,
+        to: 6,
+        version: await version(t),
+        guestName: 'Ana',
+      },
+      as(KEY_A),
+    );
+    const afterComment = await rev();
+    expect(afterComment).not.toBe(start);
+
+    const session = (await t.page.session.post()).data!;
+    const afterSession = await rev();
+    await t.page.steps.post({
+      epoch: session.epoch,
+      version: session.version,
+      clientId: 'guest-1',
+      steps: [insert(1, 'Big ')],
+      content: '',
+    });
+    const afterSave = await rev();
+    expect(afterSave).not.toBe(afterSession);
+
+    await t.client.documents({ documentId: t.id }).share.access.put({ access: 'comment' });
+    expect(await rev()).not.toBe(afterSave);
+
+    await t.client.documents({ documentId: t.id }).share.delete();
+    expect((await t.page.rev.get()).status).toBe(404);
+  });
+
+  it('is read on a link that only reads, so a reader learns when the level changes', async () => {
+    const t = await setup('view');
+    const before = (await t.page.rev.get()).data?.rev;
+    expect(before).toBeString();
+    await t.client.documents({ documentId: t.id }).share.access.put({ access: 'comment' });
+    expect((await t.page.rev.get()).data?.rev).not.toBe(before);
+  });
+});
+
+describe('files in a page opened through a link', () => {
+  beforeEach(async () => {
+    await resetDb();
+    resetVisits();
+  });
+
+  it('gives a visitor the link address of an attached file and stores the page address', async () => {
+    const t = await setup('edit');
+    const asset = (
+      await t.doc.assets.post({
+        file: new File(['pdf bytes'], 'plan.pdf', { type: 'application/pdf' }),
+      })
+    ).data!;
+    const shared = `/media/share/document/${t.token}/assets/${asset.id}/raw`;
+    const session = (await t.page.session.post()).data!;
+    const saved = await t.page.steps.post({
+      epoch: session.epoch,
+      version: session.version,
+      clientId: 'guest-1',
+      steps: [
+        {
+          stepType: 'replace',
+          from: 0,
+          to: 0,
+          slice: {
+            content: [{ type: 'file', attrs: { src: shared, name: 'plan.pdf', size: 9 } }],
+          },
+        },
+      ],
+      content: '',
+    });
+    expect(saved.status).toBe(200);
+    const read = (await t.doc.get()).data!;
+    expect(JSON.stringify(read.contentJson)).not.toContain(t.token);
+    expect(read.content).toContain('[plan.pdf](');
+    expect(read.content).toContain(`/documents/${t.id}/assets/${asset.id}/raw`);
+
+    const again = (await t.page.session.post()).data!;
+    expect(JSON.stringify(again.contentJson)).toContain(shared);
+    const raw = await api.share
+      .document({ token: t.token })
+      .assets({ publicId: asset.id })
+      .raw.get();
+    expect(raw.status).toBe(200);
+  });
+});

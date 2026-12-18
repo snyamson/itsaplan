@@ -508,3 +508,65 @@ describe('document assets', () => {
     ).toBe(404);
   });
 });
+
+describe('files attached to a page', () => {
+  beforeEach(resetDb);
+
+  it('accepts a Markdown file the browser sent without a type', async () => {
+    const { asOwner } = await setupProject();
+    const page = (await documents(asOwner).post({ title: 'Guide' })).data!;
+    const uploaded = await upload(asOwner, page.id, 'notes.md', '');
+    expect(uploaded.status).toBe(201);
+    expect(uploaded.data).toMatchObject({ filename: 'notes.md', contentType: 'text/markdown' });
+    const sheet = await upload(asOwner, page.id, 'budget.xlsx', '');
+    expect(sheet.data?.contentType).toBe(
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+  });
+
+  it('still refuses a type the instance does not accept, whatever the extension says', async () => {
+    const { asOwner } = await setupProject();
+    const page = (await documents(asOwner).post({ title: 'Guide' })).data!;
+    expect((await upload(asOwner, page.id, 'tool.exe', '')).status).toBe(400);
+    expect((await upload(asOwner, page.id, 'run.sh', 'application/x-sh')).status).toBe(400);
+  });
+
+  it('serves an uploaded web page as a download that cannot run', async () => {
+    const { asOwner } = await setupProject();
+    const page = (await documents(asOwner).post({ title: 'Guide' })).data!;
+    const html = await upload(asOwner, page.id, 'a.html', 'text/html');
+    // The instance accepts only the types on its list, so a page is either refused or inert.
+    if (html.status === 201) {
+      const raw = await documents(asOwner)({ documentId: page.id })
+        .assets({ publicId: html.data!.id })
+        .raw.get();
+      expect(raw.response.headers.get('content-disposition')).toContain('attachment');
+      expect(raw.response.headers.get('content-security-policy')).toContain('sandbox');
+    } else expect(html.status).toBe(400);
+  });
+
+  it('stores a file block and refuses a bad one', async () => {
+    const { asOwner, project } = await setupProject();
+    const page = (await documents(asOwner).post({ title: 'Guide' })).data!;
+    const asset = await upload(asOwner, page.id, 'plan.pdf', 'application/pdf');
+    const block = (attrs: Record<string, unknown>) => ({
+      type: 'doc',
+      content: [{ type: 'file', attrs }, { type: 'paragraph' }],
+    });
+    const good = await documents(asOwner).post({
+      title: 'With file',
+      contentJson: block({ src: asset.data!.url, name: 'plan.pdf', size: 11 }),
+    });
+    expect(good.status).toBe(201);
+    expect(project.key).toBe('MKT');
+    for (const attrs of [
+      { src: 'javascript:alert(1)', name: 'plan.pdf', size: 1 },
+      { src: asset.data!.url, name: 'a\nb', size: 1 },
+      { src: asset.data!.url, name: 'plan.pdf', size: -1 },
+      { src: asset.data!.url, name: 'plan.pdf', extra: true },
+    ]) {
+      const bad = await documents(asOwner).post({ title: 'Bad', contentJson: block(attrs) });
+      expect(bad.status).toBe(400);
+    }
+  });
+});

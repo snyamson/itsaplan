@@ -73,6 +73,11 @@ export const fa: EmailLocaleTexts = {
       body: '{actor} در دیدگاهی روی این سند از شما نام برد.\n\n{document}',
       button: 'باز کردن سند',
     },
+    documentCommentAdded: {
+      subject: '{document}: دیدگاه جدید',
+      body: '{actor}، مهمانی با پیوند صفحه، روی این سند دیدگاه گذاشت.\n\n{document}',
+      button: 'باز کردن سند',
+    },
     test: {
       subject: 'آزمایش ایمیل {site_name}',
       body: 'اگر این را می‌خوانید، ایمیل {site_name} کار می‌کند.',

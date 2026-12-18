@@ -9,6 +9,7 @@ import { assertValidDocumentContentJson } from './service';
 import { collaborationSchema } from './collaboration-schema';
 import { documentVisibleTo } from './access';
 import { documentMentionHandles, fanOutTextMentions } from './mentions';
+import { documentJsonToMarkdown } from './markdown-export';
 
 // jsdom runs no scripts and fetches nothing unless asked to.
 const { window } = new JSDOM('');
@@ -142,11 +143,13 @@ export async function saveDocumentSteps(
     version: number;
     clientId: string;
     steps: Record<string, unknown>[];
-    content: string;
+    // Null writes the page's Markdown from the steps, for a save whose sender is not trusted
+    // to say what the page reads.
+    content: string | null;
   },
 ) {
   const updatedAt = new Date().toISOString();
-  const { saved, previous, contentJson } = await db.transaction(async (tx) => {
+  const { saved, previous, contentJson, content } = await db.transaction(async (tx) => {
     const document = await lockVisibleDocument(tx, projectId, documentId, userId, true);
     // Read after the lock: a save that waited for it sees the session the previous save left.
     // set_config marks this transaction as the session's own write, so the page keeps the session.
@@ -192,6 +195,7 @@ export async function saveDocumentSteps(
     }
     const contentJson: Record<string, unknown> = node.toJSON();
     assertValidDocumentContentJson(contentJson);
+    const content = input.content ?? documentJsonToMarkdown(contentJson);
     const version = input.version + accepted.length;
     const moved = session.anchors.flatMap((anchor) => {
       const from = mapping.map(anchor.from, 1);
@@ -230,14 +234,14 @@ export async function saveDocumentSteps(
       }
       update project_document
       set content_json = ${sql.param(contentJson, projectDocument.contentJson)}::jsonb,
-        content = ${input.content},
+        content = ${content},
         version = version + 1,
         updated_at = ${updatedAt}::timestamptz,
         updated_by_user_id = ${userId}
       where id = ${documentId}
       returning version, title, updated_by_user_id as "updatedByUserId"
     `);
-    return { saved: saved!, previous: document.contentJson, contentJson };
+    return { saved: saved!, previous: document.contentJson, contentJson, content };
   });
   // Someone with a public link has no account to notify as, and a mention they type must
   // not start an agent run.
@@ -246,7 +250,7 @@ export async function saveDocumentSteps(
       projectId,
       documentId,
       before: documentMentionHandles({ content: '', contentJson: previous }),
-      after: documentMentionHandles({ content: input.content, contentJson }),
+      after: documentMentionHandles({ content, contentJson }),
       actorUserId: userId,
     });
   return { ...saved, updatedAt };

@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   List,
   SquareKanban,
+  File as FileIcon,
   FileInput,
   FileSymlink,
   Keyboard,
@@ -57,7 +58,8 @@ type Name =
   | 'keyboard'
   | 'tabs'
   | 'video'
-  | 'audio';
+  | 'audio'
+  | 'file';
 
 // The "/" items only Docs pages have. `open` is left out where there is no project to
 // search, which drops the two items that pick a page.
@@ -65,6 +67,8 @@ export function documentSlashItems(
   title: (name: Name) => string,
   open: ((dialog: DocumentInsertDialog) => void) | null,
   databases = false,
+  // Opens the file picker. Left out where the reader may not add files.
+  pickFile: (() => void) | null = null,
 ): SlashItem[] {
   const item = (
     name: Name,
@@ -140,6 +144,19 @@ export function documentSlashItems(
       },
       'tab',
     ),
+    ...(pickFile
+      ? [
+          item(
+            'file',
+            FileIcon,
+            ({ editor, range }) => {
+              editor.chain().focus().deleteRange(range).run();
+              pickFile();
+            },
+            'attach pdf doc',
+          ),
+        ]
+      : []),
     item('video', Video, block('video'), 'mp4'),
     item('audio', AudioLines, block('audio'), 'mp3'),
     ...(open

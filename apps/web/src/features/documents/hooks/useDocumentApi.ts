@@ -55,8 +55,8 @@ export interface DocumentApi {
     commentId: string,
     input: { body?: string; resolved?: boolean },
   ) => Promise<{ ok: boolean }>;
-  // The revision engine needs a session, so a page opened through a link asks for changes
-  // and comments itself, every few seconds.
+  // A page opened through a link has no session for the revision engine: the link's own
+  // change marker (DocumentGuestProvider) tells the editor when to ask for changes.
   polls: boolean;
 }
 

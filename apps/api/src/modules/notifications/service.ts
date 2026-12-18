@@ -26,7 +26,8 @@ import { documentVisibleTo } from '#modules/documents/access';
 // modules/issues/watchers.ts); what is addressed to one person ('assigned',
 // 'mentioned') goes to them whether they watch the issue or not, and subscribes them
 // to it. A reaction to a comment ('reacted') goes to the comment's author alone. A
-// document has no watchers, so it only sends 'mentioned'. The actor is never
+// document has no watchers, so it sends 'mentioned', and 'commented' for a comment by
+// someone with its public link. The actor is never
 // notified about their own action, and only project members receive notifications,
 // so agent bot users (assigned via delegate, not members) are excluded.
 
@@ -75,9 +76,11 @@ async function actorName(id: string | null): Promise<string | null> {
 async function insertNotifications(
   rows: NewNotificationRow[],
   commentId: number | null = null,
+  // The name of an actor with no account, such as someone with a document link.
+  guestName?: string,
 ): Promise<void> {
   if (rows.length === 0) return;
-  const name = await actorName(rows[0].actorUserId);
+  const name = guestName ?? (await actorName(rows[0].actorUserId));
   // Postgres returns the rows of a multi-row VALUES insert in the order of its VALUES.
   const inserted = await db
     .insert(notification)
@@ -322,6 +325,67 @@ export async function notifyDocumentMentions(input: {
         type: 'mentioned' as const,
         actorUserId: input.actorUserId,
       })),
+  );
+}
+
+// Tells the page's owner and author, and the members who wrote in the thread, that someone
+// with the page's public link commented. A person who already has an unread note of that
+// kind on the page is not told again within ten minutes, so a visitor cannot fill an inbox.
+export async function notifyGuestDocumentComment(input: {
+  projectId: number;
+  documentId: number;
+  documentCommentId: string;
+  guestName: string;
+  threadAuthorIds: string[];
+}): Promise<void> {
+  const [document] = await db
+    .select({
+      ownerUserId: projectDocument.ownerUserId,
+      createdByUserId: projectDocument.createdByUserId,
+    })
+    .from(projectDocument)
+    .where(
+      and(
+        eq(projectDocument.id, input.documentId),
+        eq(projectDocument.projectId, input.projectId),
+        documentVisibleTo(null),
+      ),
+    );
+  if (!document) return;
+  const wanted = [document.ownerUserId, document.createdByUserId, ...input.threadAuthorIds].filter(
+    (id): id is string => id != null,
+  );
+  const members = await keepProjectMembers(input.projectId, [...new Set(wanted)]);
+  if (members.size === 0) return;
+  const recent = await db
+    .select({ userId: notification.userId })
+    .from(notification)
+    .where(
+      and(
+        eq(notification.documentId, input.documentId),
+        eq(notification.type, 'commented'),
+        isNull(notification.actorUserId),
+        isNull(notification.readAt),
+        inArray(notification.userId, [...members]),
+        sql`${notification.createdAt} > now() - interval '10 minutes'`,
+      ),
+    );
+  const told = new Set(recent.map((row) => row.userId));
+  await insertNotifications(
+    [...members]
+      .filter((userId) => !told.has(userId))
+      .map((userId) => ({
+        userId,
+        projectId: input.projectId,
+        issueId: null,
+        sourceActivityId: null,
+        documentId: input.documentId,
+        documentCommentId: input.documentCommentId,
+        type: 'commented' as const,
+        actorUserId: null,
+      })),
+    null,
+    input.guestName,
   );
 }
 

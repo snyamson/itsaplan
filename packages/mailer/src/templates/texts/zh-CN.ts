@@ -72,6 +72,11 @@ export const zhCN: EmailLocaleTexts = {
       body: '{actor} 在此文档的评论中提及了你。\n\n{document}',
       button: '打开文档',
     },
+    documentCommentAdded: {
+      subject: '{document}：新评论',
+      body: '持有页面链接的访客 {actor} 评论了此文档。\n\n{document}',
+      button: '打开文档',
+    },
     test: {
       subject: '{site_name} 邮件测试',
       body: '如果你能看到这封邮件，说明 {site_name} 的邮件功能正常。',

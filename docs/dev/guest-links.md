@@ -13,30 +13,32 @@ switch `guests` in the sharing settings (god mode, off by default) allows any le
 - A guest is identified by a random key kept in the browser, sent as `x-guest-key`. Only its hash
   is stored, in `document_comment_guest`, with the name the guest gave. Only that browser edits
   its own comments.
-- Edits use the same step routes as members, with a null user. A guest comment sends no
-  notification and starts no agent run.
+- Edits use the same step routes as members, with a null user. A save's `content` is not taken
+  from the guest: the API writes the page's Markdown from the validated document
+  (`documents/markdown-export.ts`), so search, the API and agents read what the editor shows.
+- A guest comment starts no agent run and parses no mentions. It adds a `commented` inbox note,
+  with the guest's name, for the page's owner and author and for the members who wrote in the
+  thread. A person with an unread note of that kind on the page is not told again for ten
+  minutes. The email and the chat messages do not quote the comment.
 - Images in a page are rewritten to the link's media address on the way out and back to the
   stored address on save (`guests/assets.ts`).
 - The web app wraps the page in `DocumentGuestProvider`. `useDocumentApi` then calls the link's
   routes instead of the project's.
+- Live updates use `useLiveRefresh` like any other screen. The page is wrapped in a
+  `SyncProvider` that reads change markers from `GET /share/document/:token/documents/:id/rev`
+  every 3 seconds instead of the session route. The marker moves with the link level, the page,
+  its editing session and its comments; the comments, the level, the page and the editing
+  session are read again only when it moves. A stopped link reads as `gone`, which moves the
+  marker once, and the page then finds the link is unavailable.
+- A file attached to a page (the `file` block) is a Docs upload. A guest sees it through the
+  link's media address like an image and may download it. A guest cannot upload.
 
 ## Known limitations
 
-Each one is to be fixed.
-
-- **`content` is not checked against the steps.** A save carries the markdown `content` next to
-  the steps. The API stores `content` as sent, since it has no serializer to rebuild it from the
-  document. A guest with edit access can store text there that the editor does not show, and
-  search, the API and agents read it. Members can do the same.
-- **Polling.** A page opened through a link has no revision-engine session, so it polls: the
-  steps every 3 s, the comments and the page every 5 s, the level every 10 s. This does not use
-  `useLiveRefresh`, which `apps/web/AGENTS.md` requires for a live screen.
+- **Updates are polled.** There is no push channel, so a change reaches a guest within about
+  3 seconds. The poll reads one small marker; the rest is read only when it moves.
 - **Rate limit key.** The limit is per link and visitor address. Without a forwarded address all
   visitors share one budget. Set `CLIENT_IP_HEADER` behind a proxy.
-- **Links to other pages in an edit session.** The links to other pages of the share are
-  rewritten once, when the page opens. Loading the session content replaces them, so such a link
-  can open the app's own address and ask for a sign-in. The same happens after a comment-level
-  page is re-read.
-- **Unnamed author in "for you".** `listDocumentThreadsForUser` does not read the guest name, so
-  a guest's reply is shown without an author.
-- **No notifications.** Nobody is told about a guest comment.
+- **Markdown written for a guest save is plain.** It follows the page's structure but leaves out
+  live blocks (databases, block embeds) and the table of contents. The next member save writes
+  the page's own Markdown again.

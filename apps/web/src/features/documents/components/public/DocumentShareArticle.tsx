@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { DatabaseContext } from '@/cloud';
 import type { SharedDocumentBundle } from '@/lib/api/endpoints/share';
 import { useRelativeTime } from '@/context/relativeTimeContext';
-import { rewriteSharedLinks, sharedPageOf } from '../../utils/sharedLinks';
+import { rewriteSharedLinks, sharedLinkTarget, sharedPageOf } from '../../utils/sharedLinks';
 import { DocumentEmbedContext } from '../../context/documentEmbedContext';
 import DocumentMarkdownEditor from '../DocumentMarkdownEditor';
 import DocumentShareIssues from './DocumentShareIssues';
@@ -52,7 +52,18 @@ export default function DocumentShareArticle({
     // An issue chip opens its issue through the IssueRef extension.
     const link = (event.target as Element).closest?.('a[href]:not(.issue-ref)');
     if (!(link instanceof HTMLAnchorElement)) return;
-    const pageId = sharedPageOf(link.href, window.location.origin, token);
+    // A link rewritten to the share, or one still pointing at a page of it: loading the editing
+    // session or a re-read replaces the rewritten links, and an editable page keeps its own.
+    const rewritten = sharedPageOf(link.href, window.location.origin, token);
+    const target = sharedLinkTarget(link.href, window.location.origin, pageIds);
+    const pageId =
+      rewritten !== undefined
+        ? rewritten
+        : target && target !== 'locked'
+          ? target.pageId === rootId
+            ? null
+            : target.pageId
+          : undefined;
     if (pageId === undefined) return;
     event.preventDefault();
     onOpen(pageId);

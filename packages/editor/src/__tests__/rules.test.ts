@@ -3,6 +3,8 @@ import {
   allowedImageStyle,
   documentColor,
   isAllowedImageStyle,
+  isFileName,
+  isFileSize,
   isSafeDocumentImageSource,
   isSafeLinkHref,
 } from '../rules';
@@ -89,5 +91,20 @@ describe('isSafeLinkHref', () => {
       expect(isSafeLinkHref(href)).toBe(true);
     for (const href of ['javascript:alert(1)', '//x.y', 'mailto:', 'ftp://x.y', 'https://x.y/a b'])
       expect(isSafeLinkHref(href)).toBe(false);
+  });
+});
+
+describe('file attributes', () => {
+  it('accepts one line of text up to 255 characters, and a whole number of bytes', () => {
+    expect(isFileName('Plan Q1.pdf')).toBe(true);
+    expect(isFileName('x'.repeat(255))).toBe(true);
+    for (const bad of ['', 'x'.repeat(256), 'a\nb', 'a‮b', null, 4]) {
+      expect(isFileName(bad)).toBe(false);
+    }
+    expect(isFileSize(0)).toBe(true);
+    expect(isFileSize(2048)).toBe(true);
+    for (const bad of [-1, 1.5, 2 ** 41, '12', null, Number.NaN]) {
+      expect(isFileSize(bad)).toBe(false);
+    }
   });
 });

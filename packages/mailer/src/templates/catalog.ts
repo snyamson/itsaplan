@@ -86,6 +86,7 @@ const CORE_TEMPLATES: EmailTemplate[] = [
   core('reacted', 'notifications', { ...ISSUE, emoji: '👍' }, '/acme/WEB/issue/42#comment-7'),
   core('documentMentioned', 'notifications', DOCUMENT, '/acme/WEB/documents/7'),
   core('documentCommentMentioned', 'notifications', DOCUMENT, '/acme/WEB/documents/7'),
+  core('documentCommentAdded', 'notifications', DOCUMENT, '/acme/WEB/documents/7'),
   core('test', 'service', {}, null),
 ];
 

@@ -73,6 +73,11 @@ export const ar: EmailLocaleTexts = {
       body: '{actor} أشار إليك في تعليق على المستند ده.\n\n{document}',
       button: 'افتح المستند',
     },
+    documentCommentAdded: {
+      subject: '{document}: تعليق جديد',
+      body: '{actor}، ضيف معاه رابط الصفحة، علّق على المستند ده.\n\n{document}',
+      button: 'افتح المستند',
+    },
     test: {
       subject: 'اختبار بريد {site_name}',
       body: 'لو قريت الرسالة دي، يبقى البريد من {site_name} شغّال.',

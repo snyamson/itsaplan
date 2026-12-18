@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { db } from '@repo/db';
+import { sql } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
 import {
   addDocumentComment,
@@ -19,7 +21,7 @@ import { allows, linkLevel, type LinkLevel } from './level';
 // link that is revoked, expired or closed by a setting stops working at its next request.
 // The page must be one the link opens, and the link's level must allow the action.
 
-type Need = Exclude<LinkLevel, 'view'>;
+type Need = LinkLevel;
 
 // Fixed windows of ten minutes per link and address. Typing saves every second or so and
 // the editor reads changes every few seconds, so those two have the larger budgets.
@@ -63,6 +65,29 @@ export async function guestLevel(token: string): Promise<LinkLevel> {
   const shared = await sharedDocumentPages(token);
   if (!shared) throw new HttpError(404, 'Not found');
   return linkLevel(shared.pages[0]!.id, token);
+}
+
+// One marker for what a visitor of a page reads: the level, the page, its editing session
+// and its comments. It moves when any of them does, so a visitor asks for the marker often
+// and reads the rest only when it has moved. The values are not meant to be read.
+export async function guestRevision(token: string, documentId: number): Promise<string> {
+  const { project } = await guestPage(token, documentId, 'view');
+  const level = await guestLevel(token);
+  const [row] = await db.execute<{ marker: string }>(sql`
+    select concat_ws('.',
+      d.version,
+      coalesce(s.version, -1),
+      (select count(*) from document_comment where document_id = d.id),
+      (select coalesce(max(extract(epoch from updated_at)), 0) from document_comment where document_id = d.id)
+    ) as marker
+    from project_document d
+    left join document_collaboration s on s.document_id = d.id
+    where d.id = ${documentId} and d.project_id = ${project.id}
+  `);
+  if (!row) throw new HttpError(404, 'Not found');
+  // Hashed, so a reader of a link that only reads learns that something changed, not how many
+  // comments the page has.
+  return `${level}.${createHash('sha256').update(row.marker).digest('hex').slice(0, 16)}`;
 }
 
 export async function guestComments(token: string, documentId: number, headers: Headers) {
@@ -134,7 +159,8 @@ export async function guestSave(
   const stored = {
     ...input,
     steps: await fromShared(input.steps, token, project),
-    content: await fromShared(input.content, token, project),
+    // The visitor's `content` is not stored: the page's Markdown is written from the steps.
+    content: null,
   };
   return saveDocumentSteps(project.id, documentId, null, stored);
 }

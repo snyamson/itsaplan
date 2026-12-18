@@ -81,6 +81,7 @@ describe('GET /projects/:projectKey/documents/for-you', () => {
         authorId: owner.userId,
         authorName: 'Owner',
         authorImage: null,
+        guest: false,
         body: `@${member.username} can you check?`,
         kind: 'mention',
         createdAt: expect.any(Date),

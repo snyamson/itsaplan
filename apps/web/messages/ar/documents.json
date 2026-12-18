@@ -246,7 +246,12 @@
     "graphviz": "مخطط Graphviz",
     "abc": "نوتة موسيقية (ABC)",
     "template": "إدراج قالب",
-    "liveBlock": "كتلة حية"
+    "liveBlock": "كتلة حية",
+    "file": "ملف",
+    "uploadingFile": "جارٍ رفع الملف…",
+    "uploadFileFailed": "تعذّر رفع الملف.",
+    "downloadFile": "تنزيل {name}",
+    "uploadFile": "رفع ملف"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

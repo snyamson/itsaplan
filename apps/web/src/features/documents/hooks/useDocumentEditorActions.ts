@@ -152,6 +152,6 @@ export function useDocumentEditorActions({
     setFavorite: (isFavorite: boolean) => {
       void setDocumentFavorite.mutateAsync({ documentId, isFavorite }).catch(() => undefined);
     },
-    uploadImage: (file: File) => uploadDocumentAsset.mutateAsync(file),
+    upload: (file: File) => uploadDocumentAsset.mutateAsync(file),
   };
 }

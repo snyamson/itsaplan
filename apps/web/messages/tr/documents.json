@@ -246,7 +246,12 @@
     "graphviz": "Graphviz diyagramı",
     "abc": "Nota (ABC)",
     "template": "Şablon ekle",
-    "liveBlock": "Canlı blok"
+    "liveBlock": "Canlı blok",
+    "file": "Dosya",
+    "uploadingFile": "Dosya yükleniyor…",
+    "uploadFileFailed": "Dosya yüklenemedi.",
+    "downloadFile": "{name} dosyasını indir",
+    "uploadFile": "Dosya yükle"
   },
   "recentAndFavorites": "Son kullanılanlar ve favoriler",
   "searching": "Belgeler aranıyor…",

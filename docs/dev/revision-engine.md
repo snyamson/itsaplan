@@ -87,6 +87,12 @@ While the tab sits in the background it covers only the scopes of watchers that 
 `background: true`, and stops when there are none. Desktop notifications pass it while they
 are on, so a hidden tab still reads the inbox marker while its other screens stay paused.
 
+`onChange` is called when the scope moves, for what is not a query, such as an editing session
+that has to ask for its changes. `SyncProvider` takes `fetchRevs` and `pollMs` for a screen that
+has no session: a page opened through a public document link reads its marker from the link's
+own route (`DocumentGuestSync`, `modules/pro/guests`). Those markers are not in the revision
+table. They are built from the page, its editing session and its comments.
+
 ## Reading the counters
 
 ```sql

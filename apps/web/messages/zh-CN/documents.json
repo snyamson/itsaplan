@@ -246,7 +246,12 @@
     "graphviz": "Graphviz 图",
     "abc": "乐谱 (ABC)",
     "template": "插入模板",
-    "liveBlock": "实时区块"
+    "liveBlock": "实时区块",
+    "file": "文件",
+    "uploadingFile": "正在上传文件…",
+    "uploadFileFailed": "无法上传文件。",
+    "downloadFile": "下载 {name}",
+    "uploadFile": "上传文件"
   },
   "recentAndFavorites": "Recent and favorites",
   "searching": "Searching documents…",

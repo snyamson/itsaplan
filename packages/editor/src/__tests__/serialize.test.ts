@@ -123,3 +123,21 @@ describe('document Markdown', () => {
     );
   });
 });
+
+describe('a file attached to a page', () => {
+  it('is written as a block with a link to the file', () => {
+    const out = markdown({
+      type: 'doc',
+      content: [
+        {
+          type: 'file',
+          attrs: { src: 'https://x.y/plan.pdf', name: 'Plan "Q1".pdf', size: 2048 },
+        },
+      ],
+    });
+    expect(out).toContain('data-type="file"');
+    expect(out).toContain('data-src="https://x.y/plan.pdf"');
+    expect(out).toContain('data-size="2048"');
+    expect(out).toContain('<a href="https://x.y/plan.pdf">Plan "Q1".pdf</a>');
+  });
+});

@@ -246,7 +246,12 @@
     "graphviz": "Diagrama Graphviz",
     "abc": "Partitura (ABC)",
     "template": "Inserir modelo",
-    "liveBlock": "Bloco ao vivo"
+    "liveBlock": "Bloco ao vivo",
+    "file": "Arquivo",
+    "uploadingFile": "Enviando arquivo…",
+    "uploadFileFailed": "Não foi possível enviar o arquivo.",
+    "downloadFile": "Baixar {name}",
+    "uploadFile": "Enviar arquivo"
   },
   "blocks": {
     "actions": "Block actions",

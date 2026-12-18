@@ -28,7 +28,8 @@ export default function DocumentsHomeForYou({ projectKey }: { projectKey: string
       </h2>
       <ul className="flex flex-col">
         {threads.map((thread) => {
-          const name = thread.authorName ?? t('comments.unknownAuthor');
+          const author = thread.authorName ?? t('comments.unknownAuthor');
+          const name = thread.guest ? `${author} (${t('comments.guest')})` : author;
           const values = {
             name,
             page: thread.documentTitle.trim() || t('untitled'),

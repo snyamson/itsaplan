@@ -9,6 +9,7 @@ import { type Editor, EditorContent, useEditor } from '@tiptap/react';
 import { documentExtensions, isSafeDocumentImageSource, type CalloutKind } from '@repo/editor';
 import { common, createLowlight } from 'lowlight';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import 'katex/dist/katex.min.css';
 import { Markdown } from 'tiptap-markdown';
 import EditorSelectionMenu from '@/components/common/editor/EditorSelectionMenu';
@@ -36,6 +37,7 @@ import { DocumentDatabase } from '../extensions/documentDatabase';
 import { DocumentEmbedContext } from '../context/documentEmbedContext';
 import DocumentBlockMenu from './DocumentBlockMenu';
 import DocumentInsertDialogs from './DocumentInsertDialogs';
+import { DocumentFile } from '../extensions/documentFile';
 import { DocumentAudio, DocumentVideo } from '../extensions/documentMedia';
 import { DocumentTabs } from '../extensions/documentTabs';
 import { documentSlashItems, type DocumentInsertDialog } from '../utils/documentSlashItems';
@@ -52,6 +54,8 @@ type EditorLabels = {
   // Shown on the empty line the cursor is on, once the page has text.
   linePlaceholder?: string;
   uploadingImage?: string;
+  uploadingFile?: string;
+  fileLabels?: { download: (name: string) => string };
   codeBlockLabel: string;
   tableLabel: string;
   blocks?: {
@@ -91,6 +95,7 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
       toc: DocumentTableOfContents.configure(labels.tocLabels),
       callout: DocumentCallout.configure({ names: labels.blocks?.callouts ?? {} }),
       embed: DocumentEmbed.configure(labels.embedLabels),
+      file: DocumentFile.configure(labels.fileLabels),
       video: DocumentVideo.configure(labels.mediaLabels),
       audio: DocumentAudio.configure(labels.mediaLabels),
       tabs: DocumentTabs.configure(labels.tabLabels),
@@ -104,7 +109,10 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
         return editor.isEmpty ? labels.placeholder : (labels.linePlaceholder ?? '');
       },
     }),
-    DocumentImageUpload.configure({ label: labels.uploadingImage ?? '' }),
+    DocumentImageUpload.configure({
+      label: labels.uploadingImage ?? '',
+      fileLabel: labels.uploadingFile ?? '',
+    }),
     SlashCommand.configure({
       codeBlockLabel: labels.codeBlockLabel,
       tableLabel: labels.tableLabel,
@@ -133,7 +141,7 @@ export default function DocumentMarkdownEditor({
   onReady,
   onChange,
   onBlur,
-  onUploadImage,
+  onUpload,
 }: {
   projectKey?: string;
   documentId?: number;
@@ -147,7 +155,8 @@ export default function DocumentMarkdownEditor({
   onReady: (editor: Editor | null) => void;
   onChange: (value: EditorValue) => void;
   onBlur: (value: EditorValue) => void;
-  onUploadImage?: (file: File) => Promise<{ url: string; filename: string }>;
+  // Stores a file as an upload of the page. Left out where the reader may not add files.
+  onUpload?: (file: File) => Promise<{ url: string; filename: string }>;
 }) {
   const t = useTranslations('documents.toolbar');
   const router = useRouter();
@@ -155,6 +164,9 @@ export default function DocumentMarkdownEditor({
   const editorRef = useRef<Editor | null>(null);
   const dragFromPage = useRef(false);
   const imageInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const onUploadRef = useRef(onUpload);
+  onUploadRef.current = onUpload;
   const linkKeyboardHandlers = useMemo(createLinkKeyboardHandlers, []);
   const editableRef = useRef(editable);
   editableRef.current = editable;
@@ -181,6 +193,23 @@ export default function DocumentMarkdownEditor({
 
   const [dialog, setDialog] = useState<DocumentInsertDialog | null>(null);
 
+  // An image goes in as an image, anything else as a file card. A refused file says why:
+  // the instance may not accept its type, or it may be too large.
+  const insertFile = async (
+    target: Editor,
+    file: File,
+    upload: (file: File) => Promise<{ url: string; filename: string }>,
+    position: number,
+  ) => {
+    if (file.type.startsWith('image/')) return uploadAndInsertImage(target, file, upload, position);
+    try {
+      return await uploadAndInsertFile(target, file, upload, position);
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t('uploadFileFailed'));
+      return false;
+    }
+  };
+
   const editor = useEditor({
     immediatelyRender: false,
     editable,
@@ -189,6 +218,8 @@ export default function DocumentMarkdownEditor({
         placeholder,
         linePlaceholder: t('linePlaceholder'),
         uploadingImage: t('uploadingImage'),
+        uploadingFile: t('uploadingFile'),
+        fileLabels: { download: (name) => t('downloadFile', { name }) },
         codeBlockLabel: t('codeBlock'),
         tableLabel: t('table'),
         blocks: {
@@ -230,6 +261,7 @@ export default function DocumentMarkdownEditor({
           (name) => t(name),
           projectKey ? setDialog : null,
           databasesEnabled,
+          () => fileInput.current?.click(),
         ),
         mediaLabels: { field: t('mediaField'), add: t('mediaAdd'), invalid: t('mediaInvalid') },
         tabLabels: { tab: t('tab'), add: t('addTab'), name: t('tabName') },
@@ -266,16 +298,23 @@ export default function DocumentMarkdownEditor({
       handlePaste: (_view, event) => {
         const currentEditor = editorRef.current;
         if (!currentEditor || !editableRef.current) return false;
+        const upload = onUploadRef.current;
         const file = firstImageFile(event.clipboardData?.files);
-        if (file && onUploadImage) {
+        if (file && upload) {
           event.preventDefault();
           void uploadAndInsertImage(
             currentEditor,
             file,
-            onUploadImage,
+            upload,
             currentEditor.state.selection.from,
             () => editableRef.current,
           );
+          return true;
+        }
+        const attached = firstFile(event.clipboardData?.files);
+        if (attached && upload) {
+          event.preventDefault();
+          void insertFile(currentEditor, attached, upload, currentEditor.state.selection.from);
           return true;
         }
         return pasteMarkdown(currentEditor, event.clipboardData);
@@ -283,16 +322,20 @@ export default function DocumentMarkdownEditor({
       handleDrop: (view, event, _slice, moved) => {
         const fromPage = dragFromPage.current;
         dragFromPage.current = false;
-        const file = firstImageFile(event.dataTransfer?.files);
+        const image = firstImageFile(event.dataTransfer?.files);
+        const file = image ?? firstFile(event.dataTransfer?.files);
+        const upload = onUploadRef.current;
         const currentEditor = editorRef.current;
-        if (moved || fromPage || !file || !onUploadImage || !currentEditor || !editableRef.current)
+        if (moved || fromPage || !file || !upload || !currentEditor || !editableRef.current)
           return false;
         const dropPoint = view.posAtCoords({ left: event.clientX, top: event.clientY });
         if (!dropPoint) return false;
         event.preventDefault();
-        void uploadAndInsertImage(currentEditor, file, onUploadImage, dropPoint.pos, () =>
-          Boolean(editableRef.current),
-        );
+        if (image)
+          void uploadAndInsertImage(currentEditor, image, upload, dropPoint.pos, () =>
+            Boolean(editableRef.current),
+          );
+        else void insertFile(currentEditor, file, upload, dropPoint.pos);
         return true;
       },
     },
@@ -401,7 +444,21 @@ export default function DocumentMarkdownEditor({
         source={defaultJson ? '' : defaultValue}
         editLink={editable}
       />
-      {editable && onUploadImage && (
+      {editable && onUpload && (
+        <input
+          ref={fileInput}
+          className="sr-only"
+          type="file"
+          tabIndex={-1}
+          aria-label={t('uploadFile')}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.currentTarget.value = '';
+            if (file) void insertFile(editor, file, onUpload, editor.state.selection.from);
+          }}
+        />
+      )}
+      {editable && onUpload && (
         <input
           ref={imageInput}
           className="sr-only"
@@ -413,7 +470,7 @@ export default function DocumentMarkdownEditor({
             const file = firstImageFile(event.target.files);
             event.currentTarget.value = '';
             if (file)
-              void uploadAndInsertImage(editor, file, onUploadImage, editor.state.selection.from);
+              void uploadAndInsertImage(editor, file, onUpload, editor.state.selection.from);
           }}
         />
       )}
@@ -448,6 +505,37 @@ export function safeDocumentImageSource(source: string): string | null {
 
 export function firstImageFile(files: ArrayLike<File> | null | undefined): File | null {
   return Array.from(files ?? []).find((file) => file.type.startsWith('image/')) ?? null;
+}
+
+export function firstFile(files: ArrayLike<File> | null | undefined): File | null {
+  return Array.from(files ?? [])[0] ?? null;
+}
+
+export async function uploadAndInsertFile(
+  editor: Editor,
+  file: File,
+  upload: (file: File) => Promise<{ url: string; filename: string }>,
+  position: number,
+): Promise<boolean> {
+  const settle = trackImageUpload(editor, position, 'file');
+  try {
+    const asset = await upload(file);
+    const tracked = settle();
+    const source = safeDocumentImageSource(asset.url);
+    if (!source || editor.isDestroyed || !editor.isEditable) return false;
+    const safePosition = Math.max(0, Math.min(tracked ?? position, editor.state.doc.content.size));
+    return editor
+      .chain()
+      .focus()
+      .insertContentAt(safePosition, [
+        { type: 'file', attrs: { src: source, name: asset.filename, size: file.size } },
+        { type: 'paragraph' },
+      ])
+      .run();
+  } catch (error) {
+    settle();
+    throw error;
+  }
 }
 
 export async function uploadAndInsertImage(
