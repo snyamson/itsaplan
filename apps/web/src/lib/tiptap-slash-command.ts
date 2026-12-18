@@ -252,7 +252,7 @@ export function buildSlashItems(options: SlashCommandOptions): SlashItem[] {
       },
     });
   }
-  return items.concat(options.extraItems?.() ?? []);
+  return items.concat(options.extras ?? [], options.extraItems?.() ?? []);
 }
 
 // Typing "/" opens a list of blocks to insert — how they are reached with nothing
