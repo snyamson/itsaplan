@@ -3,8 +3,18 @@ export * from './schema';
 export * from './permissions';
 export { getSetting, getOrCreateSetting, setSetting } from './settings';
 export { readSecret, writeSecret } from './secrets';
-export { createWorkspace, teamWorkspaceId } from './workspace';
-export { TEAM_SLUG_PATTERN, insertOwnedTeam, isReservedSlug } from './team';
+export { createWorkspace, projectWorkspaceId, teamWorkspaceId } from './workspace';
+export { insertOwnedTeam } from './team';
+export {
+  SLUG_PATTERN,
+  freeSlug,
+  isReservedSlug,
+  previousSlugAfter,
+  releaseSlug,
+  slugRedirects,
+  slugStem,
+  slugTaken,
+} from './slug';
 export {
   MAX_SUBTASK_DEPTH,
   ancestorIds,
@@ -34,6 +44,15 @@ export {
   type NotificationConfig,
 } from './domains/notification-settings';
 export { getWebPushConfig, type WebPushConfig } from './domains/web-push';
+export {
+  appendImportJobLog,
+  countImportJobLog,
+  MAX_IMPORT_LOG_MESSAGE_LENGTH,
+  readImportJobLog,
+  type ImportLogEntry,
+  type ImportLogLevel,
+  type ImportLogLine,
+} from './import-log';
 export {
   SLACK_APP_SECRET_KEY,
   getInstanceSlackConfig,
@@ -77,6 +96,9 @@ export {
   projectStoredBytes,
   projectTeamId,
   workspaceStoredBytes,
+  initiativeStoredBytes,
+  documentSpaceStoredBytes,
   lockAttachmentStorage,
+  lockWorkspaceStorage,
   type StorageSettings,
 } from './domains/storage';

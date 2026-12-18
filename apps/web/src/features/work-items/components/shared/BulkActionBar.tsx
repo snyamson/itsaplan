@@ -1,12 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { Archive, Bot, CircleDashed, RefreshCw, Tag, Target, Trash2, User, X } from 'lucide-react';
+import {
+  Archive,
+  Bot,
+  CircleDashed,
+  CirclePlay,
+  Tag,
+  Navigation2,
+  Trash,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ProjectDetail } from '@/lib/api/endpoints/projects';
 import { usePermissions } from '@/hooks/usePermissions';
 import { usePriorityLabel } from '@/hooks/usePriorityLabel';
-import { useInitiativeOptionsQuery } from '@/services/initiatives.service';
 import { CYCLE_STATUS_META } from '@/utils/cycleMeta';
 import { assignableMembers } from '@/utils/project';
 import { subtaskCount } from '@/utils/subtasks';
@@ -17,10 +26,12 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import StateIcon from '@/components/common/StateIcon';
+import AgentIcon from '@/components/common/agent-chat/AgentIcon';
 import { useSelection } from '../../context/useSelection';
 import { useBulkActions } from '../../hooks/useBulkActions';
 import { BarMenu } from './BarMenu';
 import { BulkRemovalDialog } from './BulkRemovalDialog';
+import IssueInitiativePicker from '@/features/issue/components/fields/IssueInitiativePicker';
 
 // Floating bar shown while a board layout has a selection. Each control
 // applies one field to every selected issue at once; archive and delete run their
@@ -35,13 +46,7 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
   const { can } = usePermissions();
   const bulk = useBulkActions(project);
   const [confirming, setConfirming] = useState<'delete' | 'archive' | null>(null);
-  // Initiatives are not in the board scaffold. The bulk picker fetches the linkable
-  // (open) ones only while selection is active, and only while the project shows the
-  // Initiatives section (with none loaded the picker is left out).
-  const initiativesKey =
-    selection.isSelecting && project.project.initiativesEnabled ? project.project.ref : null;
-  const { data } = useInitiativeOptionsQuery(initiativesKey);
-  const initiatives = data ?? [];
+  const [pickingInitiative, setPickingInitiative] = useState(false);
 
   if (!selection.isSelecting) return null;
 
@@ -103,7 +108,7 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
 
               {(members.length > 0 || hasAssigned) && (
                 <BarMenu
-                  icon={<User className="size-4" />}
+                  icon={<UserRound className="size-4" />}
                   label={t('assignee')}
                   disabled={disabled}
                 >
@@ -116,7 +121,7 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
                       key={a.userId}
                       onSelect={() => void bulk.patch(ids, { assigneeUserId: a.userId })}
                     >
-                      <User />
+                      <UserRound />
                       <span className="flex-1 truncate">{a.name}</span>
                     </DropdownMenuItem>
                   ))}
@@ -138,38 +143,29 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
                       key={a.userId}
                       onSelect={() => void bulk.patch(ids, { delegateUserId: a.userId })}
                     >
-                      <Bot />
+                      <AgentIcon image={a.image} />
                       <span className="flex-1 truncate">{a.name}</span>
                     </DropdownMenuItem>
                   ))}
                 </BarMenu>
               )}
 
-              {initiatives.length > 0 && (
-                <BarMenu
-                  icon={<Target className="size-4" />}
-                  label={t('initiative')}
+              {project.project.initiativesEnabled && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 gap-1.5 px-2"
                   disabled={disabled}
+                  onClick={() => setPickingInitiative(true)}
                 >
-                  <DropdownMenuItem onSelect={() => void bulk.patch(ids, { initiativeId: null })}>
-                    <CircleDashed />
-                    <span className="flex-1">{t('noInitiative')}</span>
-                  </DropdownMenuItem>
-                  {initiatives.map((initiative) => (
-                    <DropdownMenuItem
-                      key={initiative.id}
-                      onSelect={() => void bulk.patch(ids, { initiativeId: initiative.id })}
-                    >
-                      <Target />
-                      <span className="flex-1 truncate">{initiative.title}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </BarMenu>
+                  <Navigation2 className="size-4" />
+                  {t('initiative')}
+                </Button>
               )}
 
               {project.plannedCycles.length > 0 && (
                 <BarMenu
-                  icon={<RefreshCw className="size-4" />}
+                  icon={<CirclePlay className="size-4" />}
                   label={t('cycle')}
                   disabled={disabled}
                 >
@@ -232,7 +228,7 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
               disabled={disabled}
               onClick={() => setConfirming('delete')}
             >
-              <Trash2 className="size-4" />
+              <Trash className="size-4" />
               {tCommon('delete')}
             </Button>
           )}
@@ -256,6 +252,14 @@ export function BulkActionBar({ project }: { project: ProjectDetail }) {
         </div>
       </div>
 
+      {pickingInitiative && (
+        <IssueInitiativePicker
+          project={project}
+          value={undefined}
+          onPick={(picked) => void bulk.patch(ids, { initiativeId: picked?.id ?? null })}
+          onClose={() => setPickingInitiative(false)}
+        />
+      )}
       {confirming && (
         <BulkRemovalDialog
           projectKey={project.project.ref}

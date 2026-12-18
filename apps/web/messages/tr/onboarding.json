@@ -8,8 +8,8 @@
   "replay": "Ürün turunu aç",
   "slides": {
     "dashboards": {
-      "title": "Kendi panolarınızı oluşturun",
-      "body": "Takip ettiğiniz her konu için bir pano oluşturun ve bileşenlerini seçin: iş sayıları, dağılımlar, burnup, iş hacmi, etkinlik ve ajan çalıştırmaları."
+      "title": "Kendi gösterge panellerinizi oluşturun",
+      "body": "Takip ettiğiniz her konu için bir gösterge paneli oluşturun ve bileşenlerini seçin: iş sayıları, dağılımlar, burnup, iş hacmi, etkinlik ve ajan çalıştırmaları."
     },
     "workItems": {
       "title": "Her görev bir iştir",
@@ -28,8 +28,8 @@
       "body": "Spesifikasyonları ve kararları belgelerde tutun. Onları işlere ve girişimlere bağlayın, yorumlarda tartışın ve önceki herhangi bir revizyonu geri yükleyin."
     },
     "notes": {
-      "title": "Fikirleri bir panoya karalayın",
-      "body": "Not panosu, yapışkan notlar için serbest bir çalışma alanıdır. Bir panoyu kendinize saklayın ya da projeyle paylaşın."
+      "title": "Fikirleri bir tuvale karalayın",
+      "body": "Tuval, yapışkan notlar için serbest bir alandır. Bir tuvali kendinize saklayın ya da projeyle paylaşın."
     },
     "agents": {
       "title": "İşi bir yapay zekâ ajanına devredin",

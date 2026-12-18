@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { formatShortDate } from '@/utils/dates';
 import { formatMinutes } from '@/utils/estimate';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { projectPath } from '@/utils/paths';
 import AgentRunsBlock from './AgentRunsBlock';
 import DashboardBars from './DashboardBars';
@@ -13,6 +14,7 @@ import type { WorkspaceDashboard } from './dashboard.service';
 // beside the schedules and the issue flow, then the most active projects and teams.
 export default function DashboardBlocks({ data }: { data: WorkspaceDashboard }) {
   const t = useTranslations('pro.dashboard');
+  const ws = useWorkspaceSlug();
   const tBlocks = useTranslations('sections.previews.dashboard.blocks');
   const tStates = useTranslations('display.stateTypes');
   const number = new Intl.NumberFormat();
@@ -80,7 +82,7 @@ export default function DashboardBlocks({ data }: { data: WorkspaceDashboard }) 
             title: row.name,
             detail: row.team,
             value: t('events', { count: row.events }),
-            href: projectPath(row.ref),
+            href: projectPath(ws, row.ref),
           }))}
         />
       </DashboardBlock>

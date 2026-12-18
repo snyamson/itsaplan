@@ -8,6 +8,7 @@ import {
   team,
   project,
   user,
+  workspace,
 } from '@repo/db';
 import {
   and,
@@ -90,7 +91,9 @@ export type ListedInvite = Omit<InviteRow, 'token'> & { token: string | null };
 export interface InviteView {
   token: string;
   teamName: string;
+  teamImage: string | null;
   teamRef: string;
+  workspaceSlug: string;
   projectKey: string | null;
   projectName: string | null;
   email: string;
@@ -114,6 +117,7 @@ export interface InviteView {
 export interface AcceptedInvite {
   teamName: string;
   teamRef: string;
+  workspaceSlug: string;
   projectKey: string | null;
   projectName: string | null;
   role: MemberRole | null;
@@ -423,7 +427,9 @@ export async function getInviteByToken(token: string): Promise<InviteView | null
       token: teamInvite.token,
       teamId: team.id,
       teamName: team.name,
+      teamImage: team.image,
       teamSlug: team.slug,
+      workspaceSlug: workspace.slug,
       projectKey: project.key,
       projectName: project.name,
       email: teamInvite.email,
@@ -436,6 +442,7 @@ export async function getInviteByToken(token: string): Promise<InviteView | null
     })
     .from(teamInvite)
     .innerJoin(team, eq(team.id, teamInvite.teamId))
+    .innerJoin(workspace, eq(workspace.id, team.workspaceId))
     .leftJoin(project, eq(project.id, teamInvite.projectId))
     .leftJoin(teamRole, eq(teamRole.id, teamInvite.roleId))
     .where(eq(teamInvite.token, token));
@@ -446,7 +453,9 @@ export async function getInviteByToken(token: string): Promise<InviteView | null
   return {
     token: r.token,
     teamName: r.teamName,
+    teamImage: r.teamImage,
     teamRef: teamRef({ id: r.teamId, slug: r.teamSlug }),
+    workspaceSlug: r.workspaceSlug,
     projectKey: r.projectKey,
     projectName: r.projectName,
     email: r.email,
@@ -588,8 +597,9 @@ export async function acceptInvite(
       .where(eq(teamInvite.id, invite.id));
 
     const [joinedTeam] = await tx
-      .select({ id: team.id, name: team.name, slug: team.slug })
+      .select({ id: team.id, name: team.name, slug: team.slug, workspaceSlug: workspace.slug })
       .from(team)
+      .innerJoin(workspace, eq(workspace.id, team.workspaceId))
       .where(eq(team.id, invite.teamId));
     const [joinedProject] = invite.projectId
       ? await tx
@@ -600,6 +610,7 @@ export async function acceptInvite(
     return {
       teamName: joinedTeam.name,
       teamRef: teamRef(joinedTeam),
+      workspaceSlug: joinedTeam.workspaceSlug,
       projectKey: joinedProject?.key ?? null,
       projectName: joinedProject?.name ?? null,
       role: invite.projectRole as MemberRole | null,
@@ -614,12 +625,10 @@ export async function rejectInvite(inviteId: number): Promise<void> {
     .where(eq(teamInvite.id, inviteId));
 }
 
-export async function listReceivedInvites(
-  email: string,
-  window: { limit: number; offset: number },
-) {
+// The invitations an email may still accept: pending, unexpired, into an open workspace.
+async function receivedInvitesWhere(email: string) {
   const [since, locked] = await Promise.all([inviteValidSince(), lockedWorkspaceIds()]);
-  const where = and(
+  return and(
     eq(teamInvite.email, normalizeEmail(email)),
     eq(teamInvite.status, 'pending'),
     since ? gte(teamInvite.createdAt, since) : undefined,
@@ -634,12 +643,56 @@ export async function listReceivedInvites(
         )
       : undefined,
   );
-  const [items, counts] = await Promise.all([
+}
+
+// The workspaces an email holds an invitation to that it may still accept.
+export async function invitedWorkspaceIds(email: string): Promise<number[]> {
+  const rows = await db
+    .selectDistinct({ id: team.workspaceId })
+    .from(teamInvite)
+    .innerJoin(team, eq(team.id, teamInvite.teamId))
+    .where(await receivedInvitesWhere(email));
+  return rows.map((row) => row.id);
+}
+
+export async function countReceivedInvites(email: string): Promise<number> {
+  const [row] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(teamInvite)
+    .where(await receivedInvitesWhere(email));
+  return row?.total ?? 0;
+}
+
+export async function listReceivedInvites(
+  email: string,
+  window: { limit: number; offset: number },
+) {
+  const [where, ttlDays] = await Promise.all([receivedInvitesWhere(email), inviteTtlDays()]);
+  const [rows, counts] = await Promise.all([
     db
-      .select({ token: teamInvite.token, teamName: team.name, projectName: project.name })
+      .select({
+        token: teamInvite.token,
+        workspaceId: team.workspaceId,
+        workspaceName: workspace.name,
+        workspaceColor: workspace.color,
+        workspaceImage: workspace.image,
+        teamName: team.name,
+        teamImage: team.image,
+        projectKey: project.key,
+        projectName: project.name,
+        teamRole: teamInvite.teamRole,
+        role: teamInvite.projectRole,
+        roleName: teamRole.name,
+        invitedByName: user.name,
+        status: teamInvite.status,
+        createdAt: teamInvite.createdAt,
+      })
       .from(teamInvite)
       .innerJoin(team, eq(team.id, teamInvite.teamId))
+      .leftJoin(workspace, eq(workspace.id, team.workspaceId))
       .leftJoin(project, eq(project.id, teamInvite.projectId))
+      .leftJoin(teamRole, eq(teamRole.id, teamInvite.roleId))
+      .leftJoin(user, eq(user.id, teamInvite.invitedByUserId))
       .where(where)
       .orderBy(desc(teamInvite.createdAt), desc(teamInvite.id))
       .limit(window.limit)
@@ -649,5 +702,12 @@ export async function listReceivedInvites(
       .from(teamInvite)
       .where(where),
   ]);
+  const items = rows.map(({ status, createdAt, ...r }) => ({
+    ...r,
+    teamRole: r.teamRole as InviteTeamRole,
+    role: r.role as MemberRole | null,
+    createdAt: iso(createdAt),
+    expiresAt: expiresAt(createdAt, status, ttlDays),
+  }));
   return { items, total: counts[0]?.total ?? 0 };
 }

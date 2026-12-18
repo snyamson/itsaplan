@@ -5,11 +5,11 @@ import { useDocumentApi } from './useDocumentApi';
 
 // The comments of a page and the writes on them. Starting a thread renders its own
 // error, since the usual cause is text that changed under the selection.
-export function useDocumentComments(projectKey: string, documentId: number, version: number) {
+export function useDocumentComments(spaceKey: string, documentId: number, version: number) {
   const qc = useQueryClient();
-  const api = useDocumentApi(projectKey);
+  const api = useDocumentApi(spaceKey);
   const refresh = () => qc.invalidateQueries({ queryKey: api.commentsKey(documentId) });
-  const query = useDocumentCommentsQuery(projectKey, documentId);
+  const query = useDocumentCommentsQuery(spaceKey, documentId);
   const start = useMutation({
     meta: { suppressErrorToast: true },
     mutationFn: (input: DocumentSelection & { body: string }) =>
@@ -18,6 +18,10 @@ export function useDocumentComments(projectKey: string, documentId: number, vers
         quote: input.quote.slice(0, 2000),
         version: input.version ?? version,
       }),
+    onSuccess: refresh,
+  });
+  const commentOnPage = useMutation({
+    mutationFn: (body: string) => api.addComment(documentId, { body, version }),
     onSuccess: refresh,
   });
   const reply = useMutation({
@@ -30,5 +34,5 @@ export function useDocumentComments(projectKey: string, documentId: number, vers
       api.updateComment(documentId, id, input),
     onSuccess: refresh,
   });
-  return { query, start, reply, update };
+  return { query, start, commentOnPage, reply, update };
 }

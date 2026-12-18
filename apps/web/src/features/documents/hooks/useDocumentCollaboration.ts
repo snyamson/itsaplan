@@ -20,28 +20,28 @@ export type DocumentSyncState =
 
 export function useDocumentCollaboration({
   editor,
-  projectKey,
+  spaceKey,
   document,
   userId,
   enabled,
   onSaved,
 }: {
   editor: Editor | null;
-  projectKey: string;
+  spaceKey: string;
   document: ProjectDocument;
   userId: string | null;
   enabled: boolean;
   onSaved: (document: ProjectDocument) => void;
 }) {
   const qc = useQueryClient();
-  const api = useDocumentApi(projectKey);
+  const api = useDocumentApi(spaceKey);
   const [status, setStatus] = useState<DocumentSyncState>('connecting');
   const [ready, setReady] = useState(false);
   const state = useRef<(DocumentSessionState & { recovering: boolean }) | null>(null);
   const saving = useRef<Promise<ProjectDocument | null> | null>(null);
   const latest = useRef({ document, onSaved });
   latest.current = { document, onSaved };
-  const storageKey = `document-steps:${userId}:${projectKey}:${document.id}`;
+  const storageKey = `document-steps:${userId}:${spaceKey}:${document.id}`;
   const [attempt, setAttempt] = useState(0);
   const [recoveryConflict, setRecoveryConflict] = useState(false);
   const confirmedVersion = useRef(document.version);

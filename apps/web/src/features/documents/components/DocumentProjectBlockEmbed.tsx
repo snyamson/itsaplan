@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { qk } from '@/services/queryKeys';
 import { documentPath } from '@/utils/paths';
 import { revScope } from '@/utils/revScopes';
@@ -22,9 +23,10 @@ export default function DocumentProjectBlockEmbed({
   blockId: string;
 }) {
   const t = useTranslations('documents');
+  const ws = useWorkspaceSlug();
   const source = useDocumentQuery(projectKey, documentId);
   useLiveRefresh({
-    scope: source.data ? revScope.documents(source.data.projectId) : null,
+    scope: source.data?.projectId != null ? revScope.documents(source.data.projectId) : null,
     targets: [qk.document(projectKey, documentId)],
   });
 
@@ -35,7 +37,7 @@ export default function DocumentProjectBlockEmbed({
   return (
     <DocumentBlockEmbedContent documentId={documentId} content={content}>
       <Link
-        href={`${documentPath(projectKey, documentId)}#block-${blockId}`}
+        href={`${documentPath(ws, projectKey, documentId)}#block-${blockId}`}
         className="flex items-center gap-1 hover:text-foreground"
       >
         <span className="truncate" dir="auto">

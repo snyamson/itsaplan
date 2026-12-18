@@ -35,7 +35,7 @@ export default function ReportsPage() {
         </TabsContent>
         {features.cycles && (
           <TabsContent value="cycles" className="pt-4">
-            <CyclesVelocity projectKey={projectKey} />
+            <CyclesVelocity source={{ projectKey }} />
           </TabsContent>
         )}
         <TabsContent value="time" className="pt-4">

@@ -6,6 +6,7 @@ import type { ProjectAgent } from '@/lib/api/endpoints/agents';
 import { EmptyState } from '@/components/common/page/EmptyState';
 import ListSkeleton from '@/components/common/skeleton/ListSkeleton';
 import { Button } from '@/components/ui/button';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { aiAgentsPath } from '@/utils/paths';
 import { useWorkflowActions } from './useWorkflowActions';
 import WorkflowDialog from './WorkflowDialog';
@@ -26,6 +27,7 @@ export default function WorkflowList({
 }) {
   const t = useTranslations('pro.workflows');
   const schedules = useTranslations('settings.schedules');
+  const ws = useWorkspaceSlug();
   const workflows = useWorkflowsQuery(projectKey);
   const actions = useWorkflowActions(projectKey);
 
@@ -43,7 +45,7 @@ export default function WorkflowList({
     return (
       <EmptyState title={schedules('noAgents')} description={t('noAgentsHint')}>
         <Button size="sm" asChild>
-          <Link href={aiAgentsPath(projectKey)}>{schedules('createAgent')}</Link>
+          <Link href={aiAgentsPath(ws, projectKey)}>{schedules('createAgent')}</Link>
         </Button>
       </EmptyState>
     );

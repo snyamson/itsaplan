@@ -58,8 +58,11 @@ describe('workspaces', () => {
         {
           id: workspaceId,
           name: 'Root',
+          slug: expect.any(String),
+          previousSlug: null,
           role: 'owner',
           color: null,
+          image: null,
           canCreateTeam: true,
           locked: false,
         },
@@ -68,8 +71,11 @@ describe('workspaces', () => {
         {
           id: workspaceId,
           name: 'Root',
+          slug: expect.any(String),
+          previousSlug: null,
           role: null,
           color: null,
+          image: null,
           canCreateTeam: false,
           locked: false,
         },
@@ -117,6 +123,49 @@ describe('workspaces', () => {
       expect(
         (await ownerApi.workspaces({ workspaceId }).patch({ name: 'a'.repeat(60) })).status,
       ).toBe(200);
+    });
+
+    it('leaves the slug to the owner, and refuses an invalid, reserved or taken one', async () => {
+      const { ownerApi, workspaceId, teamId } = await setup();
+      const admin = await addPerson(ownerApi, teamId);
+      await makeAdmin(ownerApi, workspaceId, admin);
+      await ownerApi.teams.post({ name: 'Ops', slug: 'ops', workspaceId });
+      const patch = (api: typeof ownerApi, slug: string) =>
+        api.workspaces({ workspaceId }).patch({ slug });
+
+      expect((await patch(authedApi(admin.cookie), 'acme')).status).toBe(403);
+      expect((await patch(ownerApi, 'Acme')).status).toBe(400);
+      expect((await patch(ownerApi, 'settings')).status).toBe(400);
+      expect((await patch(ownerApi, 'ops')).status).toBe(409);
+      const res = await patch(ownerApi, 'acme');
+      expect(res.status).toBe(200);
+      expect(res.data).toMatchObject({ slug: 'acme' });
+      expect((await ownerApi.teams.post({ name: 'Acme', slug: 'acme', workspaceId })).status).toBe(
+        409,
+      );
+    });
+
+    it('keeps the slug before the last change until a team takes it', async () => {
+      const { ownerApi, workspaceId } = await setup();
+      const first = (await ownerApi.workspaces({ workspaceId }).get()).data!.slug;
+      const ws = ownerApi.workspaces({ workspaceId });
+
+      expect((await ws.patch({ slug: 'acme' })).data).toMatchObject({ previousSlug: first });
+      expect((await ws.patch({ slug: 'acme-labs' })).data).toMatchObject({
+        slug: 'acme-labs',
+        previousSlug: 'acme',
+      });
+      // A save that sends the slug it has keeps the previous one.
+      expect((await ws.patch({ name: 'Labs', slug: 'acme-labs' })).data).toMatchObject({
+        previousSlug: 'acme',
+      });
+      const listed = (await ownerApi.workspaces.get()).data!.find((one) => one.id === workspaceId);
+      expect(listed).toMatchObject({ slug: 'acme-labs', previousSlug: 'acme' });
+
+      expect((await ownerApi.teams.post({ name: 'Acme', slug: 'acme', workspaceId })).status).toBe(
+        201,
+      );
+      expect((await ws.get()).data).toMatchObject({ slug: 'acme-labs', previousSlug: null });
     });
   });
 
@@ -376,8 +425,11 @@ describe('workspaces', () => {
         {
           id: workspaceId,
           name: 'Root',
+          slug: expect.any(String),
+          previousSlug: null,
           role: 'owner',
           color: null,
+          image: null,
           canCreateTeam: true,
           locked: false,
         },
@@ -388,11 +440,13 @@ describe('workspaces', () => {
       await setup();
       const person = await signUpTestUser({ email: 'jane.doe@example.com' });
 
+      // Teams and workspaces share one namespace of slugs, so the team takes a suffix.
       expect((await authedApi(person.cookie).teams.get()).data).toEqual([
         expect.objectContaining({
           workspaceId: person.workspaceId,
+          workspaceSlug: 'jane-doe',
           name: 'jane.doe',
-          slug: 'jane-doe',
+          slug: expect.stringMatching(/^jane-doe-\d{3}$/),
           role: 'owner',
         }),
       ]);
@@ -410,6 +464,24 @@ describe('workspaces', () => {
       expect(await slugOf(twin)).toMatch(/^jane-doe-\d{3}$/);
       expect(await slugOf(reserved)).toMatch(/^settings-\d{3}$/);
       expect(await slugOf(short)).toMatch(/^x-\d{3}$/);
+    });
+
+    it('makes no slug for a new account that a team or workspace redirects from', async () => {
+      await setup();
+      const first = await signUpTestUser({ email: 'mia@example.com' });
+      const firstApi = authedApi(first.cookie);
+      const [team] = (await firstApi.teams.get()).data!;
+      const space = firstApi.workspaces({ workspaceId: first.workspaceId! });
+      const spaceSlug = (await space.get()).data!.slug;
+      await firstApi.teams({ teamId: team!.id }).patch({ slug: 'mia-team' });
+      await space.patch({ slug: 'mia-space' });
+
+      const twin = authedApi((await signUpTestUser({ email: 'mia@other.example' })).cookie);
+      const twinTeam = (await twin.teams.get()).data![0]!;
+      const twinSpace = (await twin.workspaces.get()).data!.find((one) => one.role === 'owner')!;
+      expect([team!.slug, spaceSlug]).not.toContain(twinTeam.slug);
+      expect([team!.slug, spaceSlug]).not.toContain(twinSpace.slug);
+      expect((await firstApi.teams.get()).data![0]).toMatchObject({ previousSlug: team!.slug });
     });
 
     it('makes no first team for an invited address', async () => {

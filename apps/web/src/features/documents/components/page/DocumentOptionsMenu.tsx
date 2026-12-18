@@ -1,31 +1,34 @@
 'use client';
 
 import { useState } from 'react';
+import type { Editor } from '@tiptap/react';
 import { Copy, Ellipsis } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ProjectDocument, ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
+import { useDocumentActions } from '@/cloud';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { documentCover, documentIsTemplate } from '../../utils/documentMetadata';
+import { documentIsTemplate } from '../../utils/documentMetadata';
 import type { DocumentPlacement } from '../../utils/documentMove';
 import DocumentExportDialog from './DocumentExportDialog';
 import DocumentIconButton from '../DocumentIconButton';
 import DocumentMoveDialog from '../DocumentMoveDialog';
 import DocumentOptionsActiveItems from './DocumentOptionsActiveItems';
-import DocumentPinItem from './DocumentPinItem';
 import DocumentOptionsArchivedItems from './DocumentOptionsArchivedItems';
 import DocumentReadMenuItems from './DocumentReadMenuItems';
+import { useDocumentActionDialog } from '../../hooks/useDocumentActionDialog';
 
 export default function DocumentOptionsMenu({
-  projectKey,
+  spaceKey,
   document,
   title,
   content,
   richHtml,
+  editor,
   stickyToolbar,
   canEdit,
   canCreate,
@@ -33,8 +36,6 @@ export default function DocumentOptionsMenu({
   canManageLifecycle,
   busy,
   onStickyToolbarChange,
-  onCoverPick,
-  onCoverRemove,
   onTemplateChange,
   onCreateChild,
   onDuplicate,
@@ -45,11 +46,13 @@ export default function DocumentOptionsMenu({
   onDelete,
   onOpenHistory,
 }: {
-  projectKey: string;
+  spaceKey: string;
   document: ProjectDocument;
   title: string;
   content: () => string;
   richHtml: () => string;
+  // The page's editor, which an action's dialog reads the page from as it is, unsaved edits too.
+  editor: Editor | null;
   stickyToolbar: boolean;
   // The role may edit Docs; the page itself may still be locked or archived.
   canEdit: boolean;
@@ -58,8 +61,6 @@ export default function DocumentOptionsMenu({
   canManageLifecycle: boolean;
   busy: boolean;
   onStickyToolbarChange: (value: boolean) => void;
-  onCoverPick: () => void;
-  onCoverRemove: () => void;
   onTemplateChange: (template: boolean) => void;
   onCreateChild: () => void;
   onDuplicate: () => void;
@@ -74,13 +75,25 @@ export default function DocumentOptionsMenu({
   const [exportOpen, setExportOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   const archived = document.archivedAt !== null;
+  const actions = useDocumentActions({ spaceKey, documentId: document.id }).filter((action) =>
+    action.places.includes('page'),
+  );
+  const actionDialog = useDocumentActionDialog();
 
   const readItems = (
-    <DocumentReadMenuItems
-      content={content}
-      onExport={() => setExportOpen(true)}
-      onOpenHistory={onOpenHistory}
-    />
+    <>
+      <DocumentReadMenuItems
+        content={content}
+        onExport={() => setExportOpen(true)}
+        onOpenHistory={onOpenHistory}
+      />
+      {actions.map((action) => (
+        <DropdownMenuItem key={action.key} onSelect={() => actionDialog.run(action, editor)}>
+          <action.icon />
+          {action.label}
+        </DropdownMenuItem>
+      ))}
+    </>
   );
   const copyItem = canCreate && (
     <DropdownMenuItem disabled={busy} onSelect={onDuplicate}>
@@ -118,12 +131,8 @@ export default function DocumentOptionsMenu({
               canManageLifecycle={canManageLifecycle}
               busy={busy}
               copyItem={copyItem}
-              pinItem={canEdit && <DocumentPinItem projectKey={projectKey} document={document} />}
               readItems={readItems}
               onStickyToolbarChange={onStickyToolbarChange}
-              hasCover={documentCover(document.metadata) !== null}
-              onCoverPick={onCoverPick}
-              onCoverRemove={onCoverRemove}
               isTemplate={documentIsTemplate(document.metadata)}
               onTemplateChange={onTemplateChange}
               onCreateChild={onCreateChild}
@@ -136,7 +145,7 @@ export default function DocumentOptionsMenu({
       </DropdownMenu>
 
       <DocumentExportDialog
-        projectKey={projectKey}
+        projectKey={spaceKey}
         open={exportOpen}
         documentId={document.id}
         title={title}
@@ -147,7 +156,7 @@ export default function DocumentOptionsMenu({
       />
       {moveOpen && (
         <DocumentMoveDialog
-          projectKey={projectKey}
+          spaceKey={spaceKey}
           documentId={document.id}
           onPick={(move, parent) => {
             setMoveOpen(false);
@@ -156,6 +165,7 @@ export default function DocumentOptionsMenu({
           onClose={() => setMoveOpen(false)}
         />
       )}
+      {actionDialog.dialog}
     </>
   );
 }

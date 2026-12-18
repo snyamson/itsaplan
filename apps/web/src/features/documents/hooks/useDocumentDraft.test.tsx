@@ -35,12 +35,16 @@ function stubSave(update: Promise<ProjectDocument>): void {
 function projectDocument(version: number, content: string): ProjectDocument {
   return {
     id: 42,
+    workspaceId: 1,
+    teamId: null,
     projectId: 7,
     parentId: null,
     title: 'Runbook',
     content,
     contentJson: null,
     icon: null,
+    cover: null,
+    coverPosition: 50,
     metadata: {},
     fullWidth: false,
     isPrivate: false,
@@ -62,6 +66,8 @@ function projectDocument(version: number, content: string): ProjectDocument {
     shareExpiresAt: null,
     shareIncludeChildren: false,
     shareIncludeIssues: false,
+    hasSubpages: false,
+    accessFromParent: false,
   };
 }
 
@@ -79,7 +85,7 @@ function Probe({
   onController?: (value: DocumentDraftController) => void;
 }) {
   const value = useDocumentDraft({
-    projectKey: 'SEKTA',
+    spaceKey: 'SEKTA',
     document,
     editable,
     userId: 'user-1',

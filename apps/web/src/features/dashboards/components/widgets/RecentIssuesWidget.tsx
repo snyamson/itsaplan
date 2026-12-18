@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useShell } from '@/context/shellContext';
 import { issuePath } from '@/utils/paths';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { formatShortDate } from '@/utils/dates';
 import { usePriorityLabel } from '@/hooks/usePriorityLabel';
 import { EMPTY_FILTER_SET, applyFilters, isActiveFilterSet, type FilterSet } from '@/utils/filters';
 import type { WidgetConfig } from '@/utils/dashboardWidgets';
+import { projectOfIssue } from '@/utils/mergedProjects';
 import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
 import { Skeleton } from '@/components/ui/skeleton';
 import WidgetEmpty from './WidgetEmpty';
@@ -17,14 +19,9 @@ import WidgetEmpty from './WidgetEmpty';
 // popover, see RecentIssuesWidgetSettings) — the view is static. Filtering runs
 // client-side over the project's already-loaded issues, so it stays in sync with
 // the board.
-export default function RecentIssuesWidget({
-  projectKey,
-  config,
-}: {
-  projectKey: string;
-  config: WidgetConfig;
-}) {
+export default function RecentIssuesWidget({ config }: { config: WidgetConfig }) {
   const t = useTranslations('dashboards.recentIssues');
+  const ws = useWorkspaceSlug();
   const priorityLabel = usePriorityLabel();
   const { project } = useShell();
   const sort = config.sort ?? 'created';
@@ -69,7 +66,11 @@ export default function RecentIssuesWidget({
             return (
               <li key={issue.id}>
                 <Link
-                  href={issuePath(projectKey, issue.sequenceNumber)}
+                  href={issuePath(
+                    ws,
+                    projectOfIssue(project, issue.projectId).project.ref,
+                    issue.sequenceNumber,
+                  )}
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
                 >
                   <span

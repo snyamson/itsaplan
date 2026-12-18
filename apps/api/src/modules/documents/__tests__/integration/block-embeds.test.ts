@@ -9,7 +9,7 @@ async function savedWith(attrs: Record<string, unknown>) {
   await createProject(api, { key: 'MKT', name: 'Marketing' });
   const project = api.projects({ projectKey: 'MKT' });
   const documentId = (await project.documents.post({})).data!.id;
-  const page = project.documents({ documentId });
+  const page = api.documents({ documentId });
   const { version } = (await page.get()).data!;
   return page.patch({
     version,

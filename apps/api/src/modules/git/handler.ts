@@ -19,9 +19,9 @@ import {
   upsertPullRequestLinks,
 } from './development';
 import { hostActor, type DeliveryOrigin, type GitEvent, type PullRequestEvent } from './providers';
-import { columnStateTypes, firstColumnId, type GitSettings } from './service';
+import { columnStateTypes, columnsInBoardOrder, firstColumnId, type GitSettings } from './service';
 import { postPullRequestLinkback } from './connections-service';
-import { issueWebPath } from '#modules/teams/ref';
+import { issueUrl } from '#modules/teams/ref';
 import type { ProjectRow } from '#modules/projects/service';
 import { handleIssueComment, handleIssueEvent } from './issue-sync';
 
@@ -29,8 +29,8 @@ import { handleIssueComment, handleIssueEvent } from './issue-sync';
 // - a pull request merged into the repository's default branch moves the issues
 //   named by a closing magic word to the configured (or first completed) column;
 // - a pull request opened, or a draft marked ready, links every issue it names,
-//   and moves the ones still in a backlog or unstarted column to the configured
-//   column, when one is set.
+//   and moves the open ones that sit left of the configured column on the board
+//   to it, when one is set.
 // Every move goes through updateIssue, so the status activity entry, outgoing
 // webhooks, subtask automation, and notifications fire as for a user's move.
 
@@ -132,14 +132,12 @@ export async function handleGitEvent(
   );
   const newIssueIds = [...new Set([...promotedIssueIds, ...insertedIssueIds])];
   if (settings.linkbackComments && newIssueIds.length > 0) {
-    const appUrl = process.env.APP_URL?.replace(/\/$/, '');
     const items = uniqueIssues
       .filter((item) => newIssueIds.includes(item.id))
       .map((item) => {
         const identifier = `${projectKey}-${item.sequenceNumber}`;
-        return appUrl
-          ? `- [${identifier}](${appUrl}${issueWebPath(project.teamRef, project.key, item.sequenceNumber)})`
-          : `- ${identifier}`;
+        const teamPath = `${project.workspaceSlug}/${project.teamRef}`;
+        return `- [${identifier}](${issueUrl(teamPath, project.key, item.sequenceNumber)})`;
       });
     try {
       await postPullRequestLinkback(
@@ -207,11 +205,11 @@ export async function handlePullRequestEvent(
     if (!issue || issue.archivedAt) continue;
     await recordActivity(issue.id, [prEntry('opened')], actor);
     if (targetId == null || issue.columnId === targetId || issue.projectId !== project.id) continue;
-    const stateType = (await columnStateTypes([issue.columnId])).get(issue.columnId);
-    // Only pull work forward: an issue already started or closed stays put.
+    const [leftmost] = await columnsInBoardOrder([issue.columnId, targetId]);
+    // Only pull open work forward: a closed issue, or one right of the target, stays put.
     // The guard makes that atomic — a user moving the issue between this read
     // and the write wins over the automation.
-    if (stateType === 'backlog' || stateType === 'unstarted')
+    if (leftmost?.id === issue.columnId && !CLOSED_STATE_TYPES.includes(leftmost.stateType))
       await updateIssue(issue.id, { columnId: targetId }, actor, {
         onlyIfColumnId: issue.columnId,
         skipIfMoveRefused: true,

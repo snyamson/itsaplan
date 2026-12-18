@@ -40,7 +40,23 @@ describe('received invitations', () => {
     const result = await client.me.invites.get();
     expect(result.status).toBe(200);
     expect(result.data?.items).toEqual([
-      { token: invite.token, teamName: expect.any(String), projectName: 'Marketing' },
+      {
+        token: invite.token,
+        workspaceId: expect.any(Number),
+        workspaceName: expect.any(String),
+        workspaceColor: null,
+        workspaceImage: null,
+        teamName: expect.any(String),
+        teamImage: null,
+        projectKey: 'MKT',
+        projectName: 'Marketing',
+        teamRole: 'member',
+        role: 'member',
+        roleName: null,
+        invitedByName: expect.any(String),
+        createdAt: expect.any(Date),
+        expiresAt: expect.any(Date),
+      },
     ]);
     expect(result.data?.total).toBe(1);
     expect(result.response.headers.get('cache-control')).toBe('private, no-store');

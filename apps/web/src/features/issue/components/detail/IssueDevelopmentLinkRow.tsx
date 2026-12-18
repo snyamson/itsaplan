@@ -1,7 +1,7 @@
 import { Unlink } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { DevelopmentLink } from '@/lib/api/endpoints/git';
-import { calendarSystem } from '@/utils/dates';
+import { formatDateTime } from '@/utils/dates';
 import { developmentLinkState } from '../../utils/development';
 import IssueDevelopmentChecks from './IssueDevelopmentChecks';
 import IssueDevelopmentCiStatus from './IssueDevelopmentCiStatus';
@@ -23,7 +23,6 @@ export default function IssueDevelopmentLinkRow({
   canEdit: boolean;
 }) {
   const t = useTranslations('issue.development');
-  const format = useFormatter();
   const removeLink = useRemoveIssueDevelopmentLink(issueId);
   const state = developmentLinkState(link);
   const ciStatus = link.checkStatus ?? link.pipelineStatus;
@@ -32,13 +31,7 @@ export default function IssueDevelopmentLinkRow({
     link.kind === 'pull_request' && (link.sourceBranch || link.targetBranch)
       ? `${link.sourceBranch ?? '?'} → ${link.targetBranch}`
       : null;
-  const updated = t('updated', {
-    date: format.dateTime(new Date(link.updatedAt), {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      calendar: calendarSystem(),
-    }),
-  });
+  const updated = t('updated', { date: formatDateTime(link.updatedAt) });
   const hint = [branches, updated].filter(Boolean).join('\n');
 
   return (
@@ -61,7 +54,7 @@ export default function IssueDevelopmentLinkRow({
             {link.title}
           </p>
         )}
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground/70">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-subtle-foreground">
           <span dir="ltr" className="truncate">
             {link.repository}
             {link.number == null ? '' : `#${link.number}`}
@@ -83,7 +76,7 @@ export default function IssueDevelopmentLinkRow({
             <Button
               variant="ghost"
               size="icon-xs"
-              className="shrink-0 text-muted-foreground/70 opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100 max-sm:opacity-100"
+              className="shrink-0 text-subtle-foreground opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100 max-sm:opacity-100"
               aria-label={t('unlink')}
               disabled={removeLink.isPending}
               onClick={() => removeLink.mutate(link.id)}

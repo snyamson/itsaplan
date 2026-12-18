@@ -173,7 +173,8 @@ export interface CycleRef {
 
 // An issue as a board carries it: with its relations to the project's other active
 // issues. The board payload and the public share bundle have them; a write response
-// returns a plain Issue.
+// returns a plain Issue. The board payload leaves the description out: read it with
+// getIssue.
 export interface BoardIssue extends Issue {
   links: IssueLinkRef[];
   // How many subtasks the issue has, archived ones included. The board carries
@@ -478,6 +479,53 @@ export const searchAllIssues = (params: {
   return request<CrossProjectIssueHit[]>(`/issues/search?${qs.toString()}`);
 };
 
+// Issues across every project the caller can read, by field filters. `projectIds`
+// narrows them to those projects.
+export interface AllIssuesQuery {
+  assigneeUserId?: string;
+  stateTypes?: StateType[];
+  dueTo?: string;
+  // In a running cycle that ends between these days.
+  cycleEndFrom?: string;
+  cycleEndTo?: string;
+  projectIds?: number[];
+  sort?: 'updated' | 'dueDate' | 'priority';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+}
+
+export const listAllIssues = (params: AllIssuesQuery) => {
+  const qs = new URLSearchParams();
+  if (params.assigneeUserId) qs.set('assigneeUserId', params.assigneeUserId);
+  if (params.stateTypes?.length) qs.set('stateTypes', params.stateTypes.join(','));
+  if (params.dueTo) qs.set('dueTo', params.dueTo);
+  if (params.cycleEndFrom) qs.set('cycleEndFrom', params.cycleEndFrom);
+  if (params.cycleEndTo) qs.set('cycleEndTo', params.cycleEndTo);
+  if (params.projectIds?.length) qs.set('projectIds', params.projectIds.join(','));
+  if (params.sort) qs.set('sort', params.sort);
+  if (params.dir) qs.set('dir', params.dir);
+  if (params.limit != null) qs.set('limit', String(params.limit));
+  return request<CrossProjectIssueHit[]>(`/issues?${qs.toString()}`);
+};
+
+// What the tabs of the home page count: "For you" covers the open issues due by `dueTo` and
+// those in a running cycle that ends between the days of `cycleEnd`.
+export interface HomeCounts {
+  forYou: number;
+  myIssues: number;
+  invites: number;
+}
+
+export const getHomeCounts = (
+  projectIds: number[] | null,
+  dueTo: string,
+  cycleEnd: { from: string; to: string },
+) => {
+  const qs = new URLSearchParams({ dueTo, cycleEndFrom: cycleEnd.from, cycleEndTo: cycleEnd.to });
+  if (projectIds) qs.set('projectIds', projectIds.join(','));
+  return request<HomeCounts>(`/me/home/counts?${qs.toString()}`);
+};
+
 // Relations between issues. The relation reads from the issue in the path: it
 // blocks / relates to / duplicates targetIssueId. Both ends show it.
 export const linkIssues = (issueId: number, targetIssueId: number, kind: IssueLinkInputKind) =>
@@ -488,6 +536,9 @@ export const linkIssues = (issueId: number, targetIssueId: number, kind: IssueLi
 
 export const unlinkIssues = (issueId: number, linkId: number) =>
   request<void>(`/issues/${issueId}/links/${linkId}`, { method: 'DELETE' });
+
+export const setIssueFavorite = (issueId: number, favorite: boolean) =>
+  request<void>(`/issues/${issueId}/favorite`, { method: favorite ? 'PUT' : 'DELETE' });
 
 // Following an issue. The singular routes act on the signed-in user; the
 // watcher routes let an editor curate other project members. Every route

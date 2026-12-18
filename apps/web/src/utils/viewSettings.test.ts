@@ -11,6 +11,7 @@ import {
   offeredDisplayProperties,
   restoreHiddenSections,
   withoutHiddenSections,
+  withoutSourceGrouping,
   type PropertyKey,
   type ViewSettings,
 } from './viewSettings';
@@ -27,6 +28,7 @@ const features = (overrides: Partial<ProjectFeatureSet> = {}): ProjectFeatureSet
   pointsEstimate: true,
   timeEstimate: true,
   timeLogging: false,
+  projects: false,
   ...overrides,
 });
 
@@ -50,6 +52,15 @@ describe('normalizeSavedDisplay', () => {
     assert.equal(display.showEmptyGroups, false);
   });
 
+  it('keeps a grouping by source', () => {
+    const display = normalizeSavedDisplay({
+      layout: 'kanban',
+      group: 'source',
+      subgroup: 'assignee',
+    });
+    assert.equal(display.group, 'source');
+  });
+
   it('forces a non-boolean flag to its default', () => {
     assert.equal(
       normalizeSavedDisplay({ layout: 'kanban', showEmptyGroups: 'yes' }).showEmptyGroups,
@@ -62,6 +73,10 @@ describe('normalizeSavedDisplay', () => {
       assert.equal(normalizeSavedDisplay({ layout }).subtaskFilter, 'open');
       assert.equal(normalizeSavedDisplay({ layout, subtaskFilter: 'done' }).subtaskFilter, 'open');
       assert.equal(normalizeSavedDisplay({ layout, subtaskFilter: 'all' }).subtaskFilter, 'all');
+      assert.equal(
+        normalizeSavedDisplay({ layout, subtaskFilter: 'parentStatus' }).subtaskFilter,
+        'parentStatus',
+      );
     }
   });
 });
@@ -136,5 +151,23 @@ describe('loggedTime feature gating', () => {
       'dueDate',
       'assignee',
     ]);
+  });
+});
+
+describe('withoutSourceGrouping', () => {
+  it('groups by state and drops a source sub-grouping', () => {
+    const table = defaultViewSettings('table');
+    assert.deepEqual(withoutSourceGrouping({ ...table, group: 'source', subgroup: 'status' }), {
+      ...table,
+      group: 'status',
+      subgroup: 'none',
+    });
+    assert.deepEqual(withoutSourceGrouping({ ...table, group: 'assignee', subgroup: 'source' }), {
+      ...table,
+      group: 'assignee',
+      subgroup: 'none',
+    });
+    const byPriority = { ...table, group: 'assignee' as const, subgroup: 'priority' as const };
+    assert.deepEqual(withoutSourceGrouping(byPriority), byPriority);
   });
 });

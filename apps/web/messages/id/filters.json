@@ -42,6 +42,7 @@
     "assignee": "Penerima tugas",
     "delegate": "Delegasi",
     "creator": "Pembuat",
+    "source": "Sumber",
     "priority": "Prioritas",
     "type": "Tipe",
     "initiative": "Inisiatif",
@@ -50,12 +51,14 @@
     "dueDate": "Tenggat waktu",
     "startDate": "Tanggal mulai",
     "created": "Dibuat",
-    "updated": "Diperbarui"
+    "updated": "Diperbarui",
+    "project": "Proyek"
   },
   "unset": {
     "assignee": "Tanpa penerima tugas",
     "delegate": "Tanpa delegasi",
     "creator": "Tanpa pembuat",
+    "source": "Tanpa sumber",
     "type": "Tanpa tipe",
     "initiative": "Tanpa inisiatif",
     "cycle": "Tanpa cycle",

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ProjectAgent } from '@/lib/api/endpoints/agents';
 import type { Column } from '@/lib/api/endpoints/columns';
@@ -18,6 +19,8 @@ import { useScheduleForm } from './scheduleForm';
 
 export default function ScheduleDialog({
   projectKey,
+  scope,
+  notice,
   agents,
   columns,
   initial,
@@ -26,6 +29,8 @@ export default function ScheduleDialog({
   onClose,
 }: {
   projectKey: string;
+  scope?: ReactNode;
+  notice?: ReactNode;
   agents: ProjectAgent[];
   columns: Column[];
   initial?: AgentSchedule;
@@ -48,7 +53,7 @@ export default function ScheduleDialog({
     <Modal
       title={initial ? t('editTitle') : t('newTitle')}
       description={t('dialogDescription')}
-      scope={projectKey}
+      scope={scope ?? projectKey}
       onClose={onClose}
       wide
     >
@@ -59,6 +64,7 @@ export default function ScheduleDialog({
           if (valid) void onSave(value());
         }}
       >
+        {notice}
         <ScheduleAgentFields
           agents={agents}
           name={form.name}

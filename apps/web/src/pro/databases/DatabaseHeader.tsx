@@ -36,7 +36,7 @@ export default function DatabaseHeader({
   useEffect(() => setName(database.name), [database.name]);
   const page = useQuery({
     queryKey: qk.document(projectKey, documentId),
-    queryFn: () => getDocument(projectKey, documentId),
+    queryFn: () => getDocument(documentId),
   });
 
   const rename = () => {

@@ -42,6 +42,7 @@
     "assignee": "Assegnatario",
     "delegate": "Delegato",
     "creator": "Creatore",
+    "source": "Origine",
     "priority": "Priorità",
     "type": "Tipo",
     "initiative": "Iniziativa",
@@ -50,12 +51,14 @@
     "dueDate": "Data di scadenza",
     "startDate": "Data di inizio",
     "created": "Creato",
-    "updated": "Aggiornato"
+    "updated": "Aggiornato",
+    "project": "Progetto"
   },
   "unset": {
     "assignee": "Nessun assegnatario",
     "delegate": "Nessun delegato",
     "creator": "Nessun creatore",
+    "source": "Nessuna origine",
     "type": "Nessun tipo",
     "initiative": "Nessuna iniziativa",
     "cycle": "Nessun ciclo",

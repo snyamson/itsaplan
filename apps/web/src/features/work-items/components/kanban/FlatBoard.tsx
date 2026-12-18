@@ -21,6 +21,7 @@ import { wipStateFor } from '../../utils/wipLimit';
 import { useGroupLabels } from '@/hooks/useGroupLabels';
 import { useStableCallback } from '@/hooks/useStableCallback';
 import { usePermissions } from '@/hooks/usePermissions';
+import { usePublishIssueOrder } from '@/hooks/usePublishIssueOrder';
 import { useSelection } from '../../context/useSelection';
 import { boardCollision } from '../../utils/kanban';
 import { GroupDot } from '../shared/GroupDot';
@@ -44,6 +45,7 @@ export default function FlatBoard({
   onOpenIssue,
   onAddIssue,
   readOnly,
+  scoped,
 }: WorkItemsViewProps) {
   const t = useTranslations('workItems');
   const hiddenHeaderHover = useIconHover();
@@ -118,6 +120,11 @@ export default function FlatBoard({
   const orderedGroups = pinnedGroup
     ? [pinnedGroup, ...visibleGroups.filter((g) => g !== pinnedGroup)]
     : visibleGroups;
+  usePublishIssueOrder(
+    orderedGroups
+      .filter((g) => !collapsedSet.has(g.key))
+      .flatMap((g) => (issuesByGroup.get(g.key) ?? []).map((i) => i.id)),
+  );
 
   // A drop between two cards only holds when the view is ordered manually; with any
   // other sort the column alone takes the drop (useMoveIssues).
@@ -143,7 +150,6 @@ export default function FlatBoard({
       sensors={dnd.sensors}
       collisionDetection={boardCollision}
       onDragStart={dnd.onDragStart}
-      onDragCancel={dnd.onDragCancel}
       onDragEnd={dnd.onDragEnd}
     >
       <div
@@ -157,6 +163,7 @@ export default function FlatBoard({
               group={group}
               count={issuesByGroup.get(group.key)?.length ?? 0}
               wip={wipOf(group)}
+              showLimit={!scoped}
               pinned={group === pinnedGroup}
               onExpand={() => setCollapsed(group.key, false)}
               onTogglePin={() => togglePin(group.key)}
@@ -173,7 +180,9 @@ export default function FlatBoard({
               properties={settings.properties}
               manualOrder={manualOrder}
               wip={wipOf(group)}
+              showLimit={!scoped}
               filtered={filtered}
+              columnCounts={columnCounts}
               boardIssues={sorted}
               onMoveIssue={moveIssue}
               onOpenIssue={onOpenIssue}
@@ -209,7 +218,7 @@ export default function FlatBoard({
                     {group.name}
                     <WipCount
                       filteredCount={issuesByGroup.get(group.key)?.length ?? 0}
-                      wip={wipOf(group)}
+                      wip={scoped ? null : wipOf(group)}
                       filtered={filtered}
                     />
                   </div>
@@ -227,13 +236,7 @@ export default function FlatBoard({
         )}
       </div>
 
-      <CardOverlay
-        activeId={dnd.activeId}
-        count={dnd.activeCount}
-        issues={project.issues}
-        maps={maps}
-        properties={settings.properties}
-      />
+      <CardOverlay issues={project.issues} maps={maps} properties={settings.properties} />
     </DndContext>
   );
 }

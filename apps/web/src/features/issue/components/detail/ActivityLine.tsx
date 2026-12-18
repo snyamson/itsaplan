@@ -5,8 +5,8 @@ import type { FeedItem } from '@/lib/api/endpoints/activity';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatDateTime } from '@/utils/dates';
-import { ACTION_ICON } from '../../utils/activityIcons';
-import { useActivityText } from '../../hooks/useActivityText';
+import { ACTION_ICON } from '@/utils/activityIcons';
+import { useActivityText } from '@/hooks/useActivityText';
 import MarkdownEditor from '@/components/common/editor/MarkdownEditor';
 import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
 import { activityActionIcons } from '@/cloud';
@@ -67,7 +67,7 @@ export default function ActivityLine({
         {trailing}
       </span>
       <span
-        className="shrink-0 pt-0.5 text-xs text-muted-foreground/80 tabular-nums"
+        className="shrink-0 pt-0.5 text-xs text-subtle-foreground tabular-nums"
         title={formatDateTime(item.createdAt)}
       >
         {relativeTime(item.createdAt)}

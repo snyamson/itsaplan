@@ -37,12 +37,19 @@ async function setup(access: 'view' | 'comment' | 'edit' = 'comment', guests = t
     expect(set.status).toBe(200);
   }
   const page = api.share.document({ token: share.token }).documents({ documentId: id });
-  return { owner, client, docs, id, token: share.token, page, doc: docs({ documentId: id }) };
+  return {
+    owner,
+    client,
+    docs,
+    id,
+    token: share.token,
+    page,
+    doc: client.documents({ documentId: id }),
+  };
 }
 
 const version = async (t: Awaited<ReturnType<typeof setup>>) =>
-  (await t.client.projects({ projectKey: 'GST' }).documents({ documentId: t.id }).get()).data!
-    .version;
+  (await t.client.documents({ documentId: t.id }).get()).data!.version;
 
 describe('what a page link allows', () => {
   beforeEach(async () => {
@@ -431,7 +438,7 @@ describe('editing through a page link', () => {
     await t.client
       .projects({ projectKey: 'GST' })
       .issues.post({ title: 'Secret plan', columnId: await columnId(t.client) });
-    await t.docs({ documentId: t.id }).patch({ content: 'See GST-1.', version: await version(t) });
+    await t.doc.patch({ content: 'See GST-1.', version: await version(t) });
     await t.client.documents({ documentId: t.id }).share.post({ includeIssues: true });
     const read = () => api.share.document({ token: t.token }).get();
     expect((await read()).data?.issues).toHaveLength(1);

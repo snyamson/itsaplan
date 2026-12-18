@@ -6,7 +6,11 @@ import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { getProjectByRef } from '#modules/projects/service';
 import { getAgentById, getInternalAgentApiKey } from '../../service';
-import { actionCatalog, buildRouteTools } from '../../runtime/tools/route-tools';
+import {
+  actionCatalog,
+  buildNamedRouteTools,
+  buildRouteTools,
+} from '../../runtime/tools/route-tools';
 import {
   AGENT_ACTIONS,
   ALWAYS_ON_ACTIONS,
@@ -70,7 +74,7 @@ async function builtTools(agentId: number) {
   const agent = await getAgentById(agentId, project.teamId);
   if (!agent) throw new Error('Test agent was not found');
   const apiKey = await getInternalAgentApiKey(agent);
-  return buildRouteTools(project, apiKey, agent.tools, { initiator: null, runId: null });
+  return buildRouteTools([project], apiKey, agent.tools, { initiator: null, runId: null });
 }
 
 type ToolMap = Awaited<ReturnType<typeof toolsFor>>;
@@ -491,7 +495,7 @@ describe('internal agent route tools', () => {
       })
     ).data!;
     const documentId = page.id;
-    const root = await documents({ documentId }).comments.post({
+    const root = await asOwner.documents({ documentId }).comments.post({
       body: 'Is this right?',
       quote: 'Hello',
       from: 1,
@@ -541,7 +545,7 @@ describe('internal agent route tools', () => {
       contentBase64: Buffer.from('hello').toString('base64'),
       contentType: 'text/plain',
     })) as { id: string; embedUrl: string };
-    expect(added.embedUrl).toStartWith('/protected-media/projects/');
+    expect(added.embedUrl).toStartWith('/protected-media/documents/');
     expect(await run(tools, 'list_document_assets', { documentId })).toMatchObject([
       { id: added.id },
     ]);
@@ -615,7 +619,7 @@ describe('internal agent route tools', () => {
     // The listing still shows the agent once, and the key works against a real route.
     const listed = await agents(asOwner, teamId).get();
     expect(listed.data?.filter((a) => a.id === agentId)).toHaveLength(1);
-    const tools = buildRouteTools(project, first, agent.tools, { initiator: null, runId: null });
+    const tools = buildRouteTools([project], first, agent.tools, { initiator: null, runId: null });
     expect(await run(tools, 'get_project')).toMatchObject({ columns: expect.any(Array) });
   });
 
@@ -749,7 +753,7 @@ describe('internal agent route tools are bound to the run project', () => {
   // An agent that works in MKT and OPS, its tools built for a run in MKT, and an issue
   // of each project.
   async function crossProject(tools: string[]) {
-    const { asOwner, teamId } = await setup();
+    const { owner, asOwner, teamId } = await setup();
     await createProject(asOwner, { key: 'OPS', name: 'Operations' });
     const issueIn = async (projectKey: string, title: string) => {
       const view = await asOwner.projects({ projectKey }).get();
@@ -771,14 +775,14 @@ describe('internal agent route tools are bound to the run project', () => {
     if (!project) throw new Error('Test project was not created');
     const agent = await getAgentById(created.data!.agent.id, teamId);
     if (!agent) throw new Error('Test agent was not found');
-    const built = buildRouteTools(project, await getInternalAgentApiKey(agent), agent.tools, {
+    const built = buildRouteTools([project], await getInternalAgentApiKey(agent), agent.tools, {
       initiator: null,
       runId: null,
     });
-    return { asOwner, tools: built, mktIssue, opsIssue };
+    return { owner, asOwner, tools: built, mktIssue, opsIssue };
   }
 
-  const outside = { error: { error: 'Outside the project this run works in' } };
+  const outside = { error: { error: 'Outside the projects this run works in' } };
 
   it('refuses reading an issue of another project', async () => {
     const { tools, mktIssue, opsIssue } = await crossProject([]);
@@ -832,26 +836,40 @@ describe('internal agent route tools are bound to the run project', () => {
     expect(read.data!.checklists[0].items).toEqual([]);
   });
 
-  it('refuses a cycle and an initiative of another project', async () => {
-    const { asOwner, tools } = await crossProject(['update_cycle', 'update_initiative']);
+  it('refuses a cycle of another project', async () => {
+    const { asOwner, tools } = await crossProject(['update_cycle']);
     const today = new Date().toISOString().slice(0, 10);
     const cycle = await asOwner
       .projects({ projectKey: 'OPS' })
       .cycles.post({ name: 'Sprint 1', startDate: today, endDate: today });
-    const initiative = await asOwner
-      .projects({ projectKey: 'OPS' })
-      .initiatives.post({ title: 'Uptime' });
 
     expect(await run(tools, 'get_cycle', { cycleId: cycle.data!.id })).toEqual(outside);
     expect(await run(tools, 'update_cycle', { cycleId: cycle.data!.id, name: 'x' })).toEqual(
       outside,
     );
-    expect(await run(tools, 'get_initiative', { initiativeId: initiative.data!.id })).toEqual(
-      outside,
-    );
+  });
+
+  // An initiative led by the team of the run's project is one of that project's; one led
+  // by another team is not.
+  it("reaches its team's initiatives and refuses another team's", async () => {
+    const { asOwner, owner, tools } = await crossProject(['update_initiative']);
+    const own = await asOwner.projects({ projectKey: 'OPS' }).initiatives.post({ title: 'Uptime' });
+    const design = (
+      await asOwner.teams.post({ name: 'Design', slug: 'design', workspaceId: owner.workspaceId! })
+    ).data!;
+    await asOwner.teams({ teamId: design.id }).projects.post({ key: 'DES', name: 'Design' });
+    const other = await asOwner
+      .projects({ projectKey: 'DES' })
+      .initiatives.post({ title: 'Brand' });
+    const notFound = { error: { error: 'Initiative not found' } };
+
+    expect(await run(tools, 'get_initiative', { initiativeId: own.data!.id })).toMatchObject({
+      title: 'Uptime',
+    });
+    expect(await run(tools, 'get_initiative', { initiativeId: other.data!.id })).toEqual(notFound);
     expect(
-      await run(tools, 'update_initiative', { initiativeId: initiative.data!.id, title: 'x' }),
-    ).toEqual(outside);
+      await run(tools, 'update_initiative', { initiativeId: other.data!.id, title: 'x' }),
+    ).toEqual(notFound);
   });
 
   it('refuses any request bound to another project, and ignores a malformed bound', async () => {
@@ -869,9 +887,50 @@ describe('internal agent route tools are bound to the run project', () => {
 
     const refused = await read(mkt);
     expect(refused.status).toBe(403);
-    expect(refused.error!.value).toMatchObject({ error: 'Outside the project this run works in' });
+    expect(refused.error!.value).toMatchObject({ error: 'Outside the projects this run works in' });
     expect((await read(ops)).status).toBe(200);
+    expect((await read(`${mkt},${ops}`)).status).toBe(200);
     expect((await read('MKT')).status).toBe(200);
+  });
+
+  it('lets a run in several projects name each of them, and no other project of the agent', async () => {
+    const { asOwner, teamId } = await setup();
+    await createProject(asOwner, { key: 'OPS', name: 'Operations' });
+    await createProject(asOwner, { key: 'SEC', name: 'Security' });
+    const created = await createAgent(asOwner, 'MKT', {
+      name: 'Scout',
+      username: `scout-${++agentSeq}`,
+      kind: 'internal',
+      projectIds: await Promise.all(['MKT', 'OPS', 'SEC'].map((k) => projectIdOf(asOwner, k))),
+    });
+    const agent = await getAgentById(created.data!.agent.id, teamId);
+    if (!agent) throw new Error('Test agent was not found');
+    const projects = await Promise.all(['MKT', 'OPS'].map((k) => getProjectByRef(k, '')));
+    const tools = buildRouteTools(
+      projects.map((project) => project!),
+      await getInternalAgentApiKey(agent),
+      agent.tools,
+      { initiator: null, runId: null },
+    );
+
+    expect(await run(tools, 'get_project', { projectKey: 'OPS' })).toMatchObject({
+      project: { key: 'OPS' },
+    });
+    expect(await run(tools, 'get_project', { projectKey: 'SEC' })).toEqual(outside);
+    const listed = buildNamedRouteTools(
+      projects.map((project) => project!),
+      await getInternalAgentApiKey(agent),
+      new Set(['list_projects']),
+      { initiator: null, runId: null },
+    );
+    const keys = ((await run(listed, 'list_projects')) as { key: string }[]).map((p) => p.key);
+    expect(keys.sort()).toEqual(['MKT', 'OPS']);
+    // A dot segment would move the call to a route outside the projects path.
+    for (const projectKey of ['..', '.']) {
+      expect(await run(tools, 'list_cycles', { projectKey })).toEqual({
+        error: { error: 'Invalid projectKey' },
+      });
+    }
   });
 
   it('leaves a person reading the same issue alone', async () => {

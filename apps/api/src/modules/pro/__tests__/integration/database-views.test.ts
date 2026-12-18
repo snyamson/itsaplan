@@ -93,8 +93,8 @@ describe('docs database views', () => {
   });
 
   it('keeps a view id on the page block', async () => {
-    const { project, documentId } = await setup();
-    const page = project.documents({ documentId });
+    const { api, documentId } = await setup();
+    const page = api.documents({ documentId });
     const { version } = (await page.get()).data!;
 
     const saved = await page.patch({

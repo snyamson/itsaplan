@@ -1,18 +1,21 @@
 import { type MouseEvent, useCallback, useMemo } from 'react';
 import type { Editor } from '@tiptap/core';
 import { useTranslations } from 'next-intl';
-import { DatabaseContext } from '@/cloud';
 import type { SharedDocumentBundle } from '@/lib/api/endpoints/share';
 import { useRelativeTime } from '@/context/relativeTimeContext';
+import { cn } from '@/lib/utils';
+import { DatabaseContext } from '@/cloud';
 import { rewriteSharedLinks, sharedLinkTarget, sharedPageOf } from '../../utils/sharedLinks';
 import { DocumentEmbedContext } from '../../context/documentEmbedContext';
+import DocumentCover from '../DocumentCover';
 import DocumentMarkdownEditor from '../DocumentMarkdownEditor';
 import DocumentShareIssues from './DocumentShareIssues';
 
 const noop = () => {};
 
-// One page of a shared document, read only: its title, its content and the work items
-// it names. A link to another page of the share opens it in place.
+// One page of a shared document, read only: its cover, title, content and the work items
+// it names. A link to another page of the share opens it in place. The text keeps to a
+// 720px column unless the page is set to full width.
 export default function DocumentShareArticle({
   token,
   shared,
@@ -70,48 +73,62 @@ export default function DocumentShareArticle({
   };
 
   return (
-    <article onClick={onClick} className="min-w-0 px-[clamp(1rem,4vw,3.5rem)] pt-12 pb-40">
-      <h1
-        className="flex items-center gap-3 text-[clamp(1.875rem,4vw,2.5rem)] leading-[1.12] font-semibold tracking-[-0.035em] text-balance"
-        dir="auto"
-      >
-        {document.icon && (
-          <span className="shrink-0" aria-hidden>
-            {document.icon}
-          </span>
-        )}
-        <span className="min-w-0 break-words">{document.title || t('untitled')}</span>
-      </h1>
-      <p className="mt-2.5 mb-8 text-[13px] text-muted-foreground">
-        {t('updated', { time: relativeTime(document.updatedAt) })}
-      </p>
-      {!document.content.trim() && (
-        <p className="text-base text-muted-foreground/70">{t('sharedPageEmpty')}</p>
+    <article onClick={onClick} className="min-w-0 pb-40">
+      {document.cover && (
+        <DocumentCover
+          cover={document.cover}
+          position={document.coverPosition}
+          className="h-[clamp(120px,30vh,280px)]"
+        />
       )}
-      <DocumentEmbedContext.Provider
-        value={{ projectKey: null, share: { token, pageIds }, depth: 0 }}
+      <div
+        className={cn(
+          'mx-auto box-content px-[clamp(1rem,4vw,3.5rem)] pt-12',
+          !document.fullWidth && 'max-w-180',
+        )}
       >
-        <DatabaseContext.Provider
-          value={{ projectKey: null, documentId: document.id, shareToken: token }}
+        <h1
+          className="flex items-center gap-3 text-[clamp(1.875rem,4vw,2.5rem)] leading-[1.12] font-semibold tracking-[-0.035em] text-balance"
+          dir="auto"
         >
-          <DocumentMarkdownEditor
-            key={document.id}
-            defaultValue={document.content}
-            defaultJson={document.contentJson}
-            editable={editable}
-            collaborative={editable}
-            placeholder=""
-            onReady={onReady}
-            onChange={noop}
-            onBlur={noop}
-          />
-        </DatabaseContext.Provider>
-      </DocumentEmbedContext.Provider>
-      <DocumentShareIssues
-        projectKey={shared.project.key}
-        issues={shared.issues}
-        onOpen={onOpenIssue}
-      />
+          {document.icon && (
+            <span className="shrink-0" aria-hidden>
+              {document.icon}
+            </span>
+          )}
+          <span className="min-w-0 break-words">{document.title || t('untitled')}</span>
+        </h1>
+        <p className="mt-2.5 mb-8 text-[13px] text-muted-foreground">
+          {t('updated', { time: relativeTime(document.updatedAt) })}
+        </p>
+        {!document.content.trim() && (
+          <p className="text-base text-subtle-foreground">{t('sharedPageEmpty')}</p>
+        )}
+        <DocumentEmbedContext.Provider
+          value={{ projectKey: null, share: { token, pageIds }, depth: 0 }}
+        >
+          <DatabaseContext.Provider
+            value={{ projectKey: null, documentId: document.id, shareToken: token }}
+          >
+            <DocumentMarkdownEditor
+              key={document.id}
+              defaultValue={document.content}
+              defaultJson={document.contentJson}
+              editable={editable}
+              collaborative={editable}
+              placeholder=""
+              onReady={onReady}
+              onChange={noop}
+              onBlur={noop}
+            />
+          </DatabaseContext.Provider>
+        </DocumentEmbedContext.Provider>
+        <DocumentShareIssues
+          projectKey={shared.space.key ?? ''}
+          issues={shared.issues}
+          onOpen={onOpenIssue}
+        />
+      </div>
     </article>
   );
 }

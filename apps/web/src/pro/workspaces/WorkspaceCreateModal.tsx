@@ -24,7 +24,7 @@ export default function WorkspaceCreateModal({ onClose }: { onClose: () => void 
     createWorkspace.mutate(name.trim(), {
       onSuccess: (workspace) => {
         onClose();
-        router.push(workspacePath(workspace.id));
+        router.push(workspacePath(workspace.slug));
       },
     });
   }

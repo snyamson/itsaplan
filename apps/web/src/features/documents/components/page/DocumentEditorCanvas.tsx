@@ -6,19 +6,23 @@ import type { ProjectDocument } from '@/lib/api/endpoints/documents';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useDocumentOutline } from '../../hooks/useDocumentOutline';
-import type { DocumentCover as DocumentCoverValue } from '../../utils/documentMetadata';
+import { randomCoverGradient, type DocumentCoverPatch } from '../../utils/documentCover';
 import DocumentCover from '../DocumentCover';
-import DocumentMarkdownEditor from '../DocumentMarkdownEditor';
-import DocumentPageActions from '../DocumentPageActions';
+import DocumentMarkdownEditor, { type UploadDocumentImage } from '../DocumentMarkdownEditor';
 import DocumentTags from '../DocumentTags';
+import DocumentEmptyPageActions from './DocumentEmptyPageActions';
 import DocumentOutline from './DocumentOutline';
+import DocumentPageCover from './DocumentPageCover';
 import DocumentPageTitle from './DocumentPageTitle';
 import { type DocumentSelection } from '../DocumentSelectionActions';
 import DocumentToolbar from './DocumentToolbar';
 
+const COVER_HEIGHT = 'h-[clamp(120px,30vh,280px)]';
+
 // A sticky toolbar sits above the scroll container; otherwise it scrolls away with the page.
+// The cover spans the whole scroll container, outline column included.
 export default function DocumentEditorCanvas({
-  projectKey,
+  spaceKey,
   document,
   title,
   content,
@@ -38,16 +42,14 @@ export default function DocumentEditorCanvas({
   onTitleChange,
   onTitleSave,
   onIconChange,
-  cover,
-  tags,
   onCoverChange,
-  onCoverPick,
+  tags,
   onTagsChange,
   onContentChange,
   onContentBlur,
-  onUpload,
+  onUploadImage,
 }: {
-  projectKey: string;
+  spaceKey: string;
   document: ProjectDocument;
   title: string;
   content: string;
@@ -69,17 +71,15 @@ export default function DocumentEditorCanvas({
   onTitleChange: (title: string) => void;
   onTitleSave: () => void;
   onIconChange: (icon: string | null) => void;
-  cover: DocumentCoverValue | null;
+  onCoverChange: (cover: DocumentCoverPatch) => Promise<unknown>;
   tags: string[];
-  onCoverChange: (cover: DocumentCoverValue | null) => void;
-  onCoverPick: () => void;
   onTagsChange: (update: (tags: string[]) => string[]) => void;
   onContentChange: (value: {
     markdown: string;
     json: NonNullable<ProjectDocument['contentJson']>;
   }) => void;
   onContentBlur: () => void;
-  onUpload: (file: File) => Promise<{ url: string; filename: string }>;
+  onUploadImage: UploadDocumentImage;
 }) {
   const t = useTranslations('documents');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -87,6 +87,7 @@ export default function DocumentEditorCanvas({
   const [addingTag, setAddingTag] = useState(false);
   const { outline, activeIndex, jumpTo } = useDocumentOutline(editor, scrollRef);
   const showOutline = outline.length > 0 && !sidePanelOpen;
+  const page = { spaceKey, documentId: document.id };
 
   // Until the session is ready the toolbar shows its placeholder, so no command reaches
   // an editor that does not take input yet.
@@ -99,9 +100,8 @@ export default function DocumentEditorCanvas({
     >
       <DocumentToolbar
         editor={editable ? editor : null}
-        projectKey={projectKey}
-        documentId={document.id}
-        canUpload={editable}
+        page={page}
+        onUploadImage={editable ? onUploadImage : undefined}
         onComment={onComment}
       />
     </div>
@@ -117,6 +117,23 @@ export default function DocumentEditorCanvas({
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
       >
         {!stickyToolbar && toolbar}
+        {document.cover &&
+          (editing ? (
+            <DocumentPageCover
+              page={page}
+              cover={document.cover}
+              position={document.coverPosition}
+              className={COVER_HEIGHT}
+              onChange={onCoverChange}
+              onUploadImage={editable ? onUploadImage : undefined}
+            />
+          ) : (
+            <DocumentCover
+              cover={document.cover}
+              position={document.coverPosition}
+              className={COVER_HEIGHT}
+            />
+          ))}
         <div
           className={cn(
             'grid grid-cols-1 gap-x-12 px-[clamp(16px,3vw,40px)] pt-10',
@@ -124,16 +141,6 @@ export default function DocumentEditorCanvas({
           )}
         >
           <article className="relative min-w-0 animate-in pb-40 duration-300 fade-in motion-reduce:animate-none">
-            {cover && (
-              <DocumentCover
-                key={cover.url}
-                cover={cover}
-                editable={editable}
-                onChange={onCoverChange}
-                onRemove={() => onCoverChange(null)}
-                onReplace={onCoverPick}
-              />
-            )}
             <DocumentPageTitle
               ref={titleRef}
               title={title}
@@ -144,29 +151,27 @@ export default function DocumentEditorCanvas({
               onSave={onTitleSave}
               onSubmit={() => editor?.commands.focus('start')}
               onIconChange={onIconChange}
-              actions={
-                editable && (
-                  <DocumentPageActions
-                    hasCover={cover !== null}
-                    hasTags={tags.length > 0 || addingTag}
-                    onAddCover={onCoverPick}
-                    onAddTag={() => setAddingTag(true)}
-                  />
-                )
+              onAddTag={
+                editing && tags.length === 0 && !addingTag ? () => setAddingTag(true) : undefined
+              }
+              onAddCover={
+                editing && !document.cover
+                  ? () => void onCoverChange({ cover: randomCoverGradient(), coverPosition: 50 })
+                  : undefined
               }
             >
-              <DocumentTags
-                tags={tags}
-                editable={editable}
-                adding={addingTag}
-                onAddingChange={setAddingTag}
-                onChange={onTagsChange}
-              />
               {properties}
             </DocumentPageTitle>
+            <DocumentTags
+              tags={tags}
+              editable={editing}
+              adding={addingTag}
+              onAddingChange={setAddingTag}
+              onChange={onTagsChange}
+            />
             <DocumentMarkdownEditor
               key={`${document.id}:${editorRevision}`}
-              projectKey={projectKey}
+              spaceKey={spaceKey}
               documentId={document.id}
               onComment={onComment}
               defaultValue={content}
@@ -177,8 +182,15 @@ export default function DocumentEditorCanvas({
               onReady={onEditorReady}
               onChange={onContentChange}
               onBlur={onContentBlur}
-              onUpload={editable ? onUpload : undefined}
+              onUpload={editable ? onUploadImage : undefined}
             />
+            {editable && editor && (
+              <DocumentEmptyPageActions
+                editor={editor}
+                spaceKey={spaceKey}
+                documentId={document.id}
+              />
+            )}
             {subpages}
           </article>
           {showOutline && (

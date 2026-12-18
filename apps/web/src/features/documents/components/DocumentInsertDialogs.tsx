@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { getDocument, type ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 import { DatabasePickerDialog, useCreateDatabaseView, type ViewType } from '@/cloud';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { documentPath } from '@/utils/paths';
 import { documentIsTemplate } from '../utils/documentMetadata';
 import type { DocumentInsertDialog } from '../utils/documentSlashItems';
@@ -25,10 +26,11 @@ export default function DocumentInsertDialogs({
   onClose: () => void;
 }) {
   const t = useTranslations('documents');
+  const ws = useWorkspaceSlug();
   const createView = useCreateDatabaseView(projectKey ?? '');
   // A live block takes two steps: the page, then the block in it.
   const [liveSource, setLiveSource] = useState<number | null>(null);
-  if (!dialog) return null;
+  if (!dialog || !projectKey) return null;
 
   if (dialog === 'emoji')
     return (
@@ -99,7 +101,7 @@ export default function DocumentInsertDialogs({
   const linkPage = (page: ProjectDocumentSummary) => {
     if (!editor.isEditable) return;
     const text = page.title.trim() || t('untitled');
-    const link = { type: 'link', attrs: { href: documentPath(projectKey, page.id) } };
+    const link = { type: 'link', attrs: { href: documentPath(ws, projectKey, page.id) } };
     editor
       .chain()
       .focus()
@@ -113,7 +115,7 @@ export default function DocumentInsertDialogs({
   // A copy of the page's content, so a page can serve as a template.
   const insertPage = async (page: ProjectDocumentSummary) => {
     try {
-      const source = await getDocument(projectKey, page.id);
+      const source = await getDocument(page.id);
       if (!editor.isEditable || editor.isDestroyed) return;
       const blocks = (source.contentJson as { content?: object[] } | null)?.content;
       editor
@@ -128,7 +130,7 @@ export default function DocumentInsertDialogs({
 
   return (
     <DocumentPickerDialog
-      projectKey={projectKey}
+      source={{ kind: 'space', key: projectKey }}
       excludeIds={new Set(documentId ? [documentId] : [])}
       title={t(`toolbar.${dialog as 'linkPage' | 'insertPage' | 'template' | 'liveBlock'}`)}
       emptyText={dialog === 'template' ? t('noTemplates') : undefined}

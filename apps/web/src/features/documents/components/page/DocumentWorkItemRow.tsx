@@ -5,16 +5,17 @@ import type { DocumentIssueLink } from '@/lib/api/endpoints/documents';
 import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
 import { Button } from '@/components/ui/button';
 import { issuePath } from '@/utils/paths';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 
 // A work item linked to the page, with the unlink button where the user may change links.
 export default function DocumentWorkItemRow({
-  projectKey,
+  projectRef,
   item,
   removing,
   disabled,
   onRemove,
 }: {
-  projectKey: string;
+  projectRef: string;
   item: DocumentIssueLink;
   removing: boolean;
   disabled: boolean;
@@ -22,11 +23,12 @@ export default function DocumentWorkItemRow({
 }) {
   const t = useTranslations('documents');
   const tCommon = useTranslations('common');
+  const ws = useWorkspaceSlug();
 
   return (
     <li className="group -mx-2 flex min-h-9 items-center gap-2.5 rounded-md ps-2 pe-1 text-[13px] transition-colors hover:bg-accent">
       <Link
-        href={issuePath(projectKey, item.sequenceNumber)}
+        href={issuePath(ws, projectRef, item.sequenceNumber)}
         className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {item.source && <ActorSourceIcon source={item.source} />}

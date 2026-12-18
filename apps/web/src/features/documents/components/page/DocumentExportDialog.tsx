@@ -56,7 +56,7 @@ export default function DocumentExportDialog({
 }) {
   const t = useTranslations('documents');
   const inlineDatabases = useInlineDatabases(projectKey);
-  const inlineBlockEmbeds = useInlineBlockEmbeds(projectKey);
+  const inlineBlockEmbeds = useInlineBlockEmbeds();
   const [format, setFormat] = useState<ExportChoice>('markdown');
   const [printOptions, setPrintOptions] = useState<DocumentPrintOptions>(
     defaultDocumentPrintOptions,

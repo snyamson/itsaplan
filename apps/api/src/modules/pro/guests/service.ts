@@ -57,7 +57,7 @@ async function guestPage(token: string, documentId: number, need: Need) {
   const rootId = shared.pages[0]!.id;
   if (!allows(await linkLevel(rootId, token), need))
     throw new HttpError(403, 'This link does not allow that');
-  return { project: shared.project, pageIds: shared.pages.map((page) => page.id) };
+  return { space: shared.space, pageIds: shared.pages.map((page) => page.id) };
 }
 
 // The level of a link, for the page that shows what a visitor may do.
@@ -71,7 +71,7 @@ export async function guestLevel(token: string): Promise<LinkLevel> {
 // and its comments. It moves when any of them does, so a visitor asks for the marker often
 // and reads the rest only when it has moved. The values are not meant to be read.
 export async function guestRevision(token: string, documentId: number): Promise<string> {
-  const { project } = await guestPage(token, documentId, 'view');
+  await guestPage(token, documentId, 'view');
   const level = await guestLevel(token);
   const [row] = await db.execute<{ marker: string }>(sql`
     select concat_ws('.',
@@ -82,7 +82,7 @@ export async function guestRevision(token: string, documentId: number): Promise<
     ) as marker
     from project_document d
     left join document_collaboration s on s.document_id = d.id
-    where d.id = ${documentId} and d.project_id = ${project.id}
+    where d.id = ${documentId}
   `);
   if (!row) throw new HttpError(404, 'Not found');
   // Hashed, so a reader of a link that only reads learns that something changed, not how many
@@ -91,10 +91,10 @@ export async function guestRevision(token: string, documentId: number): Promise<
 }
 
 export async function guestComments(token: string, documentId: number, headers: Headers) {
-  const { project } = await guestPage(token, documentId, 'comment');
+  const { space } = await guestPage(token, documentId, 'comment');
   const key = headers.get('x-guest-key');
   return listDocumentComments(
-    project.id,
+    space,
     documentId,
     null,
     key ? { guestKeyHash: guestKeyHash(headers) } : undefined,
@@ -107,9 +107,9 @@ export async function guestAddComment(
   headers: Headers,
   input: Parameters<typeof addDocumentComment>[3] & { guestName: string },
 ) {
-  const { project } = await guestPage(token, documentId, 'comment');
+  const { space } = await guestPage(token, documentId, 'comment');
   const { guestName, ...comment } = input;
-  return addDocumentComment(project.id, documentId, null, comment, {
+  return addDocumentComment(space, documentId, null, comment, {
     keyHash: guestKeyHash(headers),
     name: cleanGuestName(guestName),
   });
@@ -122,20 +122,13 @@ export async function guestUpdateComment(
   headers: Headers,
   input: Parameters<typeof updateDocumentComment>[4],
 ) {
-  const { project } = await guestPage(token, documentId, 'comment');
-  return updateDocumentComment(
-    project.id,
-    documentId,
-    null,
-    commentId,
-    input,
-    guestKeyHash(headers),
-  );
+  const { space } = await guestPage(token, documentId, 'comment');
+  return updateDocumentComment(space, documentId, null, commentId, input, guestKeyHash(headers));
 }
 
 export async function guestSession(token: string, documentId: number) {
-  const { project } = await guestPage(token, documentId, 'edit');
-  const session = await openDocumentSession(project.id, documentId, null);
+  const { space } = await guestPage(token, documentId, 'edit');
+  const session = await openDocumentSession(space, documentId, null);
   return { ...session, contentJson: toShared(session.contentJson, token) };
 }
 
@@ -145,8 +138,8 @@ export async function guestSteps(
   epoch: string,
   version: number,
 ) {
-  const { project } = await guestPage(token, documentId, 'edit');
-  const result = await getDocumentSteps(project.id, documentId, null, epoch, version);
+  const { space } = await guestPage(token, documentId, 'edit');
+  const result = await getDocumentSteps(space, documentId, null, epoch, version);
   return { ...result, steps: toShared(result.steps, token) };
 }
 
@@ -155,12 +148,12 @@ export async function guestSave(
   documentId: number,
   input: Parameters<typeof saveDocumentSteps>[3],
 ) {
-  const { project } = await guestPage(token, documentId, 'edit');
+  const { space } = await guestPage(token, documentId, 'edit');
   const stored = {
     ...input,
-    steps: await fromShared(input.steps, token, project),
+    steps: await fromShared(input.steps, token, space),
     // The visitor's `content` is not stored: the page's Markdown is written from the steps.
     content: null,
   };
-  return saveDocumentSteps(project.id, documentId, null, stored);
+  return saveDocumentSteps(space, documentId, null, stored);
 }

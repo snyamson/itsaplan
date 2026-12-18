@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { RunnerQueueRun } from '@/lib/api/endpoints/runnerQueue';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { documentPath, issuePath, splitProjectRef } from '@/utils/paths';
-import Avatar from '@/components/common/Avatar';
 import { runIssueKey } from '../utils/runIssueKey';
 import { waitsForRunner } from '../utils/waitsForRunner';
 import RunnerQueueKindBadge from '../components/RunnerQueueKindBadge';
-import RunnerQueueRunActor from '../components/RunnerQueueRunActor';
+import RunnerQueueRunPerson from '../components/RunnerQueueRunPerson';
 import type { RunFact } from '../types/runFact';
 import RunnerQueueStateIcon from '../components/RunnerQueueStateIcon';
 
@@ -15,6 +15,7 @@ import RunnerQueueStateIcon from '../components/RunnerQueueStateIcon';
 export function useRunFacts(run: RunnerQueueRun): RunFact[] {
   const t = useTranslations('issue.agentRuns');
   const tDocuments = useTranslations('documents');
+  const ws = useWorkspaceSlug();
   const issueKey = runIssueKey(run);
   const facts: RunFact[] = [
     [
@@ -26,16 +27,17 @@ export function useRunFacts(run: RunnerQueueRun): RunFact[] {
     ],
   ];
   if (run.canceledBy) {
-    facts.push(['canceledBy', <RunnerQueueRunActor key="canceledBy" actor={run.canceledBy} />]);
+    facts.push(['canceledBy', <RunnerQueueRunPerson key="canceledBy" {...run.canceledBy} />]);
   }
   facts.push(
     [
       'agent',
       <>
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Avatar name={run.username} />
-          <span className="min-w-0 break-all">@{run.username}</span>
-        </span>
+        <RunnerQueueRunPerson
+          name={run.agentName}
+          image={run.agentImage}
+          agentUsername={run.username}
+        />
         <RunnerQueueKindBadge kind={run.kind} />
       </>,
     ],
@@ -46,7 +48,7 @@ export function useRunFacts(run: RunnerQueueRun): RunFact[] {
       'workItem',
       <Link
         key="issue"
-        href={issuePath(run.projectRef, run.sequenceNumber)}
+        href={issuePath(ws, run.projectRef, run.sequenceNumber)}
         target="_blank"
         rel="noopener noreferrer"
         className="underline-offset-2 hover:underline"
@@ -59,7 +61,7 @@ export function useRunFacts(run: RunnerQueueRun): RunFact[] {
       'document',
       <Link
         key="document"
-        href={documentPath(run.projectRef, run.document.id)}
+        href={documentPath(ws, run.projectRef, run.document.id)}
         target="_blank"
         rel="noopener noreferrer"
         className="underline-offset-2 hover:underline"

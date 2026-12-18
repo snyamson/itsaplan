@@ -3,11 +3,12 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUp, Bot, Paperclip, RotateCw, Square, X } from 'lucide-react';
 import { uploadChatAttachment, type ChatAttachment } from '@/lib/api/endpoints/agentChat';
-import type { AiAgent } from '@/lib/api/endpoints/agents';
+import type { ChatAgent } from '@/lib/api/endpoints/agents';
 import type { ChatMessage, ChatStatus, PendingMessage } from '@/hooks/useAgentChat';
 import { AgentChatTranscript } from './AgentChatTranscript';
 import { AgentRunnerStatus } from './AgentRunnerStatus';
 import { isRunnerOnline } from './runnerOnline';
+import MarkImage from '@/components/common/MarkImage';
 import {
   Empty,
   EmptyDescription,
@@ -53,7 +54,7 @@ export function AgentChatPanel({
   onLoadEarlier,
   projectKey,
 }: {
-  agent: AiAgent;
+  agent: ChatAgent;
   messages: ChatMessage[];
   status: ChatStatus;
   activeTool: string | null;
@@ -150,8 +151,9 @@ export function AgentChatPanel({
             (empty ?? (
               <Empty className="h-full">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon">
+                  <EmptyMedia variant="icon" className="relative overflow-hidden">
                     <Bot />
+                    {agent.image && <MarkImage image={agent.image} />}
                   </EmptyMedia>
                   <EmptyTitle>{t('title', { agent: agent.name })}</EmptyTitle>
                   <EmptyDescription>{t('emptyHint')}</EmptyDescription>
@@ -161,6 +163,7 @@ export function AgentChatPanel({
           ) : (
             <AgentChatTranscript
               agentName={agent.name}
+              agentImage={agent.image}
               messages={messages}
               status={status}
               activeTool={activeTool}

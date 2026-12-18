@@ -8,19 +8,21 @@ import {
   guards,
   entityGuard,
   assertMcpAllowed,
-  assertProjectReachable,
+  assertReachable,
   requiresPermission,
 } from '#shared/guards';
 import { authContext } from '#shared/auth-context';
 import {
   assertPermission,
   assertProjectOwner,
-  assertWritable,
   readableProjectIds,
   requireUser,
 } from '#shared/access';
-import { boundProjectId, isMcpRequest } from '#shared/mcp-request';
+import { boundProjectIds, isMcpRequest, noteWorkedProjects } from '#shared/mcp-request';
 import { getProjectById } from '#modules/projects/service';
+import { unreadMentionIssueIds } from '#modules/notifications/service';
+import { countReceivedInvites } from '#modules/invites/service';
+import { idList } from '#shared/schemas';
 import { HttpError, instantParam, PG_INT_MAX } from '#shared/lib';
 import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { deleteObject } from '@repo/storage';
@@ -32,7 +34,6 @@ import {
   listIssuesInProjects,
   ISSUE_STATE_TYPES,
   type IssueStateType,
-  listIssues,
   listArchivedIssues,
   getIssue,
   getIssueBySequence,
@@ -52,6 +53,7 @@ import {
   setIssueLabels,
   setIssueFieldValue,
   getIssueFieldValues,
+  issueIdsInProjects,
 } from './service';
 import {
   listFeed,
@@ -68,9 +70,8 @@ import {
 } from './activity';
 import { addReaction, removeReaction } from './reactions';
 import { listStatusTimeline } from './status-history';
-import { addIssueLink, attachBoardLinks, listIssueLinks, removeIssueLink } from './links';
+import { addIssueLink, listIssueLinks, removeIssueLink } from './links';
 import {
-  attachSubtaskCounts,
   disposeSubtasksOf,
   getParentRef,
   listAncestors,
@@ -91,6 +92,7 @@ import {
 } from './worklogs';
 import { listIssueCycles } from './cycle-history';
 import { moveIssue } from './move';
+import { boardIssues } from './board';
 import type { AutomationMove } from './automation';
 import { attachIssueSources } from './sources';
 import {
@@ -100,11 +102,11 @@ import {
   listIssueDevelopmentLinks,
   removeIssueDevelopmentLink,
 } from '#modules/git/development';
+import { addFavorite, removeFavorite } from '#modules/favorites/service';
 import { listDevelopmentRepositories, listManagedBranches } from '#modules/git/connections-service';
 import { getLinkedRepositoryIssue } from '#modules/git/issue-sync';
 import { DevelopmentLinkResponse, DevelopmentRepositoryResponse } from '#modules/git/model';
 import {
-  attachChecklists,
   createChecklist,
   createChecklistItem,
   createChecklistItems,
@@ -200,6 +202,8 @@ import {
   SubtreeIssueResponse,
   subtreeQuery,
   WatchStateResponse,
+  homeCountsQuery,
+  HomeCountsResponse,
 } from './model';
 
 // The subtask choice a delete or archive request carries, or undefined when it
@@ -238,14 +242,16 @@ function feedCursor(raw?: string): FeedCursor | null {
 }
 
 // The projects a read across projects covers: those the caller may read work items in,
-// over MCP only the MCP-enabled ones, in an agent run only the run's project.
+// over MCP only the MCP-enabled ones, in an agent run only the run's projects.
 async function crossProjectScope(userId: string, request: Request): Promise<number[]> {
   const ids = await readableProjectIds(userId, [['work_items', 'read']], {
     mcpOnly: isMcpRequest(request.headers),
   });
-  const bound = boundProjectId(request.headers);
-  return bound == null ? ids : ids.filter((id) => id === bound);
+  const bound = boundProjectIds(request.headers);
+  return bound == null ? ids : ids.filter((id) => bound.includes(id));
 }
+
+const OPEN_STATE_TYPES: IssueStateType[] = ['backlog', 'unstarted', 'started'];
 
 const BULK_ISSUES =
   'Name the issues by ids or by keys, not both. Issues of another project are skipped.';
@@ -337,10 +343,10 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         async resolve({ params, user, request }) {
           const entry = await getWorklogRef(Number((params as { worklogId: string }).worklogId));
           if (!entry) throw new HttpError(404, 'Time entry not found');
-          await assertPermission(entry.projectId, user, 'work_items', 'edit');
+          const project = await assertPermission(entry.projectId, user, 'work_items', 'edit');
           if (entry.userId !== requireUser(user).id)
             await assertProjectOwner(entry.projectId, user);
-          await assertProjectReachable(entry.projectId, request);
+          assertReachable(project, request);
           return { projectId: entry.projectId };
         },
       };
@@ -350,11 +356,10 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
     moveTarget(_enabled: boolean) {
       return {
         async resolve({ body, user, request }) {
-          const target = await getProjectById((body as { projectId: number }).projectId);
-          if (!target) throw new HttpError(404, 'Project not found');
-          await assertPermission(target.id, user, 'work_items', 'create');
-          await assertMcpAllowed(target.id, request.headers);
-          assertWritable(target, request.method);
+          const targetId = (body as { projectId: number }).projectId;
+          if (!(await getProjectById(targetId))) throw new HttpError(404, 'Project not found');
+          const target = await assertPermission(targetId, user, 'work_items', 'create');
+          assertReachable(target, request);
           return { target };
         },
       };
@@ -367,10 +372,10 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         async resolve({ params, user, request }) {
           const entry = await getCommentRef(Number((params as { commentId: string }).commentId));
           if (!entry) throw new HttpError(404, 'Comment not found');
-          await assertPermission(entry.projectId, user, 'work_items', 'edit');
+          const project = await assertPermission(entry.projectId, user, 'work_items', 'edit');
           if (entry.actorUserId !== requireUser(user).id)
             await assertProjectOwner(entry.projectId, user);
-          await assertProjectReachable(entry.projectId, request);
+          assertReachable(project, request);
           return { projectId: entry.projectId };
         },
       };
@@ -383,9 +388,9 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   })
   .post(
     '/projects/:projectKey/issues',
-    async ({ project, body, user, set }) => {
+    async ({ project, body, user, set, request }) => {
       set.status = 201;
-      return createIssue(project, body, requireUser(user).id);
+      return createIssue(project, body, requireUser(user).id, { headers: request.headers });
     },
     {
       body: createIssueBody,
@@ -409,12 +414,13 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   // Applies one patch to every listed issue.
   .patch(
     '/projects/:projectKey/issues/bulk',
-    async ({ project, body, user }) => {
+    async ({ project, body, user, request }) => {
       const updated = await bulkUpdateIssues(
         project.id,
         issueSelection(project.key, body),
         body.patch,
         requireUser(user).id,
+        request.headers,
       );
       return { updated };
     },
@@ -572,6 +578,7 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
       if (!query.q?.trim()) return filterIssues(project, { limit }, { includeArchived: true });
       const scope =
         query.allProjects === 'true' ? await crossProjectScope(requireUser(user).id, request) : [];
+      noteWorkedProjects(request.headers, scope);
       return searchIssues(project, query.q, { limit, scope });
     },
     {
@@ -652,23 +659,12 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   // (GET /projects/:projectKey) and refetches it when the board scope of
   // GET /sync/rev moves. Web-only (not an MCP tool): agents use list_issues /
   // search_issues, and read an issue's relations with the issue itself.
-  .get(
-    '/projects/:projectKey/issues/board',
-    async ({ project }) => ({
-      issues: await attachChecklists(
-        await attachSubtaskCounts(
-          await attachBoardLinks(await listIssues(project), project.id),
-          project.id,
-        ),
-      ),
-    }),
-    {
-      params: projectKeyParams,
-      permission: ['work_items', 'read'],
-      response: { 200: BoardResponse, ...accessErrors },
-      detail: { summary: 'Get board issues' },
-    },
-  )
+  .get('/projects/:projectKey/issues/board', async ({ project }) => boardIssues(project), {
+    params: projectKeyParams,
+    permission: ['work_items', 'read'],
+    response: { 200: BoardResponse, ...accessErrors },
+    detail: { summary: 'Get board issues' },
+  })
 
   // Every issue under the listed ones, archived ones included, so the delete, archive
   // and move confirmations can show what the action takes along. Web-only.
@@ -764,15 +760,13 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
     '/issues/search',
     async ({ user, query, request }) => {
       const scope = await crossProjectScope(requireUser(user).id, request);
-      return searchIssuesInProjects(
-        scope.filter((id) => id !== query.excludeProjectId),
-        query.q,
-        {
-          limit: pageLimit(query.limit, 20, 50),
-          perProjectLimit: pageLimit(query.perProjectLimit, 5, 50),
-          scope,
-        },
-      );
+      const searched = scope.filter((id) => id !== query.excludeProjectId);
+      noteWorkedProjects(request.headers, searched);
+      return searchIssuesInProjects(searched, query.q, {
+        limit: pageLimit(query.limit, 20, 50),
+        perProjectLimit: pageLimit(query.perProjectLimit, 5, 50),
+        scope,
+      });
     },
     {
       query: searchAllIssuesQuery,
@@ -782,7 +776,7 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         description:
           'Search by text the issues of all projects you can read, archived issues included. ' +
           'Each hit names its project. For one project, use search_issues. In an agent run, ' +
-          "searches only the run's project.",
+          'searches only the projects the run works in.',
         ...requiresPermission(['work_items', 'read']),
         ...mcpCompactTool('search_issues_all_projects', crossProjectIssueHitCompact),
       },
@@ -803,8 +797,12 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         (s) => !(ISSUE_STATE_TYPES as readonly string[]).includes(s),
       );
       if (unknown) throw new HttpError(400, `Unknown state type: ${unknown}`);
+      const scope = await crossProjectScope(requireUser(user).id, request);
+      const picked = idList(query.projectIds);
+      const listed = picked ? scope.filter((id) => picked.includes(id)) : scope;
+      noteWorkedProjects(request.headers, listed);
       return listIssuesInProjects(
-        await crossProjectScope(requireUser(user).id, request),
+        listed,
         {
           assigneeUserId: str(query.assigneeUserId),
           delegateUserId: str(query.delegateUserId),
@@ -816,6 +814,8 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
           updatedFrom: instantParam('updatedFrom', query.updatedFrom),
           updatedTo: instantParam('updatedTo', query.updatedTo),
           cycleIds: csvIds(query.cycleIds),
+          cycleEndFrom: str(query.cycleEndFrom),
+          cycleEndTo: str(query.cycleEndTo),
           parentIds: csvIds(query.parentIds),
           stateTypes: stateTypes?.length ? (stateTypes as IssueStateType[]) : undefined,
           sort: query.sort,
@@ -833,9 +833,55 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         description:
           'List the issues of all projects you can read by field filters. Each issue names its ' +
           'project. For one project and its project filters, use list_issues. In an agent run, ' +
-          "lists only the run's project.",
+          'lists only the projects the run works in.',
         ...requiresPermission(['work_items', 'read']),
         ...mcpCompactTool('list_issues_all_projects', crossProjectIssueHitCompact),
+      },
+    },
+  )
+
+  // The counters of the home page's tabs in one request, so each tab reads its list only when
+  // it opens. "For you" is the open issues due by dueTo, those in a cycle that ends between
+  // cycleEndFrom and cycleEndTo, and the unread mentions, an issue once.
+  .get(
+    '/me/home/counts',
+    async ({ user, query, request }) => {
+      const account = requireUser(user);
+      const scope = await crossProjectScope(account.id, request);
+      const picked = idList(query.projectIds);
+      const projectIds = picked ? scope.filter((id) => picked.includes(id)) : scope;
+      const mine = { assigneeUserId: account.id, stateTypes: OPEN_STATE_TYPES };
+      const ending = query.cycleEndFrom && query.cycleEndTo;
+      const [open, due, inEndingCycle, mentioned, invites] = await Promise.all([
+        issueIdsInProjects(projectIds, mine),
+        issueIdsInProjects(projectIds, { ...mine, dueTo: query.dueTo }),
+        ending
+          ? issueIdsInProjects(projectIds, {
+              ...mine,
+              cycleEndFrom: query.cycleEndFrom,
+              cycleEndTo: query.cycleEndTo,
+            })
+          : [],
+        unreadMentionIssueIds(account.id, projectIds),
+        user?.emailVerified && user.email ? countReceivedInvites(user.email) : 0,
+      ]);
+      return {
+        forYou: new Set([...due, ...inEndingCycle, ...mentioned]).size,
+        myIssues: open.length,
+        invites,
+      };
+    },
+    {
+      query: homeCountsQuery,
+      response: { 200: HomeCountsResponse, ...errors(400, 401) },
+      detail: {
+        ...requiresPermission(['work_items', 'read']),
+        summary: 'Count the home page tabs',
+        description:
+          'Count what the tabs of your home page list: your open issues due by dueTo or in a ' +
+          'cycle that ends between cycleEndFrom and cycleEndTo, and the issues you are ' +
+          'mentioned in and have not read; your open issues; and the invitations waiting for ' +
+          'you.',
       },
     },
   )
@@ -896,13 +942,14 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   // a column (position).
   .patch(
     '/issues/:issueId',
-    async ({ params, body, user, projectId }) => {
+    async ({ params, body, user, projectId, request }) => {
       const actorUserId = requireUser(user).id;
       const issueId = params.issueId;
       const { labelIds, ...patch } = body;
       const movedByAutomation: AutomationMove[] = [];
       const issue = await updateIssue(issueId, patch, actorUserId, {
         automationMoves: movedByAutomation,
+        headers: request.headers,
       });
       if (!issue) throw new HttpError(404, 'Issue not found');
       if (labelIds) {
@@ -945,8 +992,8 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   // the next number there; the old identifier keeps resolving to it.
   .post(
     '/issues/:issueId/move',
-    async ({ params, body, target, user }) =>
-      moveIssue(params.issueId, target, body.columnId, requireUser(user).id),
+    async ({ params, body, target, user, request }) =>
+      moveIssue(params.issueId, target, body.columnId, requireUser(user).id, request.headers),
     {
       params: issueParams,
       body: moveIssueBody,
@@ -958,8 +1005,8 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         description:
           'Move an issue and its subtasks to another project in the same team. Each moved issue ' +
           'gets a new number. Its old identifier still resolves. Column, type, labels and custom ' +
-          'fields are matched by name. Cycle, initiative ' +
-          'and links to issues that stay behind are dropped.',
+          'fields are matched by name. The initiative stays. Cycle and links to issues that ' +
+          'stay behind are dropped.',
         ...mcpCompactTool('move_issue', issueWriteCompact),
       },
     },
@@ -1577,6 +1624,40 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
           'Delete a time entry. Your own entry needs work_items edit. Only a project owner can ' +
           "delete another member's entry.",
         ...mcpTool('delete_worklog'),
+      },
+    },
+  )
+
+  .put(
+    '/issues/:issueId/favorite',
+    async ({ params, user }) => {
+      await addFavorite(requireUser(user).id, 'issue', params.issueId);
+      return noContent();
+    },
+    {
+      params: issueParams,
+      workItem: 'read',
+      response: { 204: t.Void(), ...commonErrors },
+      detail: {
+        summary: 'Add an issue to favorites',
+        description: 'Add an issue to your favorites. A new favorite goes last.',
+      },
+    },
+  )
+
+  .delete(
+    '/issues/:issueId/favorite',
+    async ({ params, user }) => {
+      await removeFavorite(requireUser(user).id, 'issue', params.issueId);
+      return noContent();
+    },
+    {
+      params: issueParams,
+      workItem: 'read',
+      response: { 204: t.Void(), ...commonErrors },
+      detail: {
+        summary: 'Remove an issue from favorites',
+        description: 'Remove an issue from your favorites.',
       },
     },
   )

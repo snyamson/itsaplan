@@ -42,6 +42,7 @@
     "assignee": "Responsável",
     "delegate": "Delegado",
     "creator": "Criador",
+    "source": "Origem",
     "priority": "Prioridade",
     "type": "Tipo",
     "initiative": "Iniciativa",
@@ -50,12 +51,14 @@
     "dueDate": "Data de vencimento",
     "startDate": "Data de início",
     "created": "Criado",
-    "updated": "Atualizado"
+    "updated": "Atualizado",
+    "project": "Projeto"
   },
   "unset": {
     "assignee": "Sem responsável",
     "delegate": "Sem delegado",
     "creator": "Sem criador",
+    "source": "Sem origem",
     "type": "Sem tipo",
     "initiative": "Sem iniciativa",
     "cycle": "Sem ciclo",

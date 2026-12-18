@@ -49,3 +49,7 @@ setCredentialChecker(async () => 'unknown');
 // test uses the instance, as the server does.
 const { installSso } = await import('#modules/pro/sso/install');
 installSso();
+// Nearly every test signs up the first account of an empty instance, which would give it the
+// guide project. getting-started.test.ts turns it on.
+const { setGuide } = await import('#modules/getting-started/service');
+setGuide(null);

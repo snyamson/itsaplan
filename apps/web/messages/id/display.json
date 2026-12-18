@@ -22,12 +22,15 @@
   "groupFields": {
     "none": "Tanpa pengelompokan",
     "status": "Status",
+    "statusType": "Tipe status",
     "assignee": "Penerima tugas",
     "delegate": "Delegasi",
+    "source": "Sumber",
     "priority": "Prioritas",
     "type": "Tipe",
     "initiative": "Inisiatif",
-    "cycle": "Cycle"
+    "cycle": "Cycle",
+    "project": "Proyek"
   },
   "properties": {
     "source": "Sumber",
@@ -47,7 +50,8 @@
     "dueDate": "Tenggat waktu",
     "created": "Dibuat",
     "updated": "Diperbarui",
-    "statusAge": "Waktu dalam status"
+    "statusAge": "Waktu dalam status",
+    "project": "Proyek"
   },
   "stateTypes": {
     "backlog": "Backlog",
@@ -68,7 +72,8 @@
   },
   "subtaskFilters": {
     "all": "Semua",
-    "open": "Hanya yang terbuka"
+    "open": "Hanya yang terbuka",
+    "parentStatus": "Status sama dengan induk"
   },
   "weekStart": {
     "6": "Sabtu",
@@ -115,7 +120,8 @@
     "subtasks": "Subtugas",
     "cardProperties": "Properti kartu",
     "columns": "Kolom",
-    "dates": "Tanggal"
+    "dates": "Tanggal",
+    "properties": "Properti"
   },
   "layoutCommand": "Tata letak {layout}"
 }

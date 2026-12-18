@@ -42,6 +42,7 @@
     "assignee": "負責人",
     "delegate": "執行代理",
     "creator": "建立者",
+    "source": "來源",
     "priority": "優先順序",
     "type": "類型",
     "initiative": "計畫",
@@ -50,12 +51,14 @@
     "dueDate": "截止日期",
     "startDate": "開始日期",
     "created": "建立時間",
-    "updated": "更新時間"
+    "updated": "更新時間",
+    "project": "專案"
   },
   "unset": {
     "assignee": "無負責人",
     "delegate": "無執行代理",
     "creator": "無建立者",
+    "source": "無來源",
     "type": "無類型",
     "initiative": "無計畫",
     "cycle": "無週期",

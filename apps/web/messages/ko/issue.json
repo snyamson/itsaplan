@@ -50,6 +50,7 @@
     "assignee": "담당자",
     "delegate": "위임 대상",
     "initiative": "이니셔티브",
+    "changeInitiative": "이니셔티브 변경",
     "cycle": "사이클",
     "dueDate": "마감일",
     "clearDueDate": "마감일 지우기",
@@ -114,7 +115,8 @@
     "archive": "이슈 보관",
     "delete": "이슈 삭제",
     "shareIssue": "이슈 공유",
-    "move": "다른 프로젝트로 이동"
+    "move": "다른 프로젝트로 이동",
+    "more": "추가 작업"
   },
   "actions": {
     "deleteTitle": "이슈 삭제",
@@ -132,7 +134,7 @@
     "moveChooseProject": "프로젝트 선택",
     "moveColumn": "상태",
     "moveColumnMatching": "일치하는 상태",
-    "moveCarriedOver": "대상 프로젝트에 같은 이름의 유형, 라벨 또는 사용자 지정 필드가 있으면 해당 값이 유지됩니다. 사이클, 이니셔티브 및 현재 프로젝트의 이슈와 연결된 링크는 제거됩니다.",
+    "moveCarriedOver": "대상 프로젝트에 같은 이름의 유형, 라벨 또는 사용자 지정 필드가 있으면 해당 값이 유지됩니다. 사이클 및 현재 프로젝트의 이슈와 연결된 링크는 제거됩니다. 이니셔티브는 유지됩니다.",
     "deleteQuestion": "{issue} 이슈를 삭제하시겠습니까?",
     "archiveQuestion": "{issue} 이슈를 보관하시겠습니까?"
   },
@@ -146,7 +148,9 @@
     "submit": "이슈 생성",
     "template": "템플릿",
     "applyTemplate": "템플릿 적용…",
-    "noTemplates": "템플릿이 없습니다."
+    "noTemplates": "템플릿이 없습니다.",
+    "pickProject": "프로젝트 선택",
+    "noProject": "프로젝트를 찾을 수 없습니다"
   },
   "addBar": {
     "subtask": "하위 이슈",
@@ -356,6 +360,9 @@
     "cycleRemoved": "님이 <v>{cycle}</v> 사이클에서 제거하였습니다",
     "cycleMoved": "님이 <v>{from}</v> 사이클에서 <v>{to}</v> 사이클로 이동하였습니다",
     "cycleSet": "님이 <v>{cycle}</v> 사이클에 계획하였습니다",
+    "initiativeRemoved": "님이 <v>{initiative}</v> 이니셔티브에서 제거하였습니다",
+    "initiativeMoved": "님이 <v>{from}</v> 이니셔티브에서 <v>{to}</v> 이니셔티브로 이동하였습니다",
+    "initiativeSet": "님이 <v>{initiative}</v> 이니셔티브에 추가하였습니다",
     "startDateSet": "님이 시작일을 <v>{date}</v>(으)로 설정하였습니다",
     "startDateRemoved": "님이 시작일을 제거하였습니다",
     "dueDateSet": "님이 마감일을 <v>{date}</v>(으)로 설정하였습니다",
@@ -505,6 +512,10 @@
     "remove": "{name}을(를) 구독자에서 제거",
     "watchingCount": "{count, plural, =0 {구독자 없음} one {구독자 #명} other {구독자 #명}}"
   },
+  "favorite": {
+    "add": "즐겨찾기에 추가",
+    "remove": "즐겨찾기에서 제거"
+  },
   "effects": {
     "cleared": "지워짐",
     "noAssignee": "담당자 없음",
@@ -572,6 +583,7 @@
     "toolTime": "도구 {duration}",
     "stepErrors": "{count, plural, other {오류 #개}}",
     "modelCall": "모델 호출",
+    "thinking": "사고 과정",
     "runsCount": "{count, plural, other {#회 실행}}",
     "noResultYet": "에이전트가 응답하면 결과가 표시됩니다.",
     "noResult": "응답 없이 실행이 종료되었습니다.",
@@ -646,5 +658,6 @@
     "attemptNotRecorded": "이 시도에는 기록된 단계가 없습니다.",
     "contextTokens": "{size} 토큰",
     "tokensSplit": "입력 {input} · 출력 {output}"
-  }
+  },
+  "hiddenParents": "다른 상위 이슈"
 }

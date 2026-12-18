@@ -77,7 +77,9 @@ export const InviteRowListResponse = t.Array(InviteRowResponse);
 export const InviteViewResponse = t.Object({
   token: t.String(),
   teamName: t.String(),
+  teamImage: t.Nullable(t.String()),
   teamRef: t.String(),
+  workspaceSlug: t.String({ description: 'The slug of the workspace the team is in' }),
   projectKey: t.Nullable(t.String()),
   projectName: t.Nullable(t.String()),
   email: t.String(),
@@ -95,6 +97,7 @@ export const InviteViewResponse = t.Object({
 export const AcceptInviteResponse = t.Object({
   teamName: t.String(),
   teamRef: t.String(),
+  workspaceSlug: t.String({ description: 'The slug of the workspace the team is in' }),
   projectKey: t.Nullable(t.String()),
   projectName: t.Nullable(t.String()),
   role: t.Nullable(projectRole),
@@ -104,7 +107,19 @@ export const receivedInvitesQuery = t.Object(pageQueryFields);
 export const ReceivedInvitePageResponse = pageResponse(
   t.Object({
     token: t.String(),
+    workspaceId: t.Number(),
+    workspaceName: t.Nullable(t.String()),
+    workspaceColor: t.Nullable(t.String()),
+    workspaceImage: t.Nullable(t.String()),
     teamName: t.String(),
+    teamImage: t.Nullable(t.String()),
+    projectKey: t.Nullable(t.String()),
     projectName: t.Nullable(t.String()),
+    teamRole,
+    role: t.Nullable(projectRole),
+    roleName: t.Nullable(t.String()),
+    invitedByName: t.Nullable(t.String()),
+    createdAt: t.String(),
+    expiresAt: t.Nullable(t.String()),
   }),
 );

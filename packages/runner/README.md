@@ -237,6 +237,10 @@ the instance. That host must also use HTTPS. When `NODE_ENV` on the instance is 
 `production` or `test`, the instance also accepts `http://` and private addresses, for
 example `http://localhost:4000`.
 
+On Windows, the first start with `listen` opens a Windows Firewall prompt for Node.js. A
+tunnel or a proxy on the same machine reaches the port whatever you answer. A proxy on
+another machine reaches the port only after you click **Allow**.
+
 ## Settings
 
 The runner reads `./itsaplan-runner.json`. For a different file, give the path as an
@@ -343,11 +347,16 @@ answer limit.
 
 ### Run transcripts
 
-While a queued run works, the runner sends the agent's messages and tool calls to the
-instance. The issue shows them as the run's transcript.
+While a queued run works, the runner sends the agent's reasoning, its messages and its
+tool calls to the instance. The issue shows them as the run's transcript.
 
-- The tool calls need an event stream format. With `text`, the transcript holds only the
-  output.
+- The reasoning and the tool calls need an event stream format that carries them; `pi-json`
+  and `claude-stream-json` do. With `text`, the transcript holds only the output.
+- Reasoning is reported as a step of its own, folded away until a reader opens it. It is
+  never the run's result: that is the text the agent wrote after its last tool call. An
+  instance too old to show reasoning gets none of it. A chat answer does not show it.
+- Claude Code can send its reasoning as empty text. Add `--thinking-display summarized` to
+  `args` to get the text of it.
 - With `codex-jsonl`, the run shows an **Open in Codex** link. The link opens the session
   only where that session is: in the Codex app of the viewer, or on a connected host. The
   link does not copy the session.
@@ -355,9 +364,10 @@ instance. The issue shows them as the run's transcript.
   that it cut. The cut does not change the result of the run.
 - The arguments and the result of a tool call are each kept up to 32,000 characters. A
   longer one keeps its start and its end.
-- If the last upload fails with a network or server error, the runner tries it one more
-  time. Then it reports the result of the command, even with an incomplete transcript.
-  Any other refusal fails the run.
+- If the last upload fails with a network or server error, or the instance cannot read the
+  batch, the runner tries it one more time. Then it reports the result of the command, even
+  with an incomplete transcript. An older instance cannot read a batch during an upgrade
+  that is still rolling out. Any other refusal fails the run.
 
 ### Stopping a run
 
@@ -392,13 +402,19 @@ Without a session the server sends the last 20 messages of the conversation as p
 macOS and Linux need nothing else. The runner starts a preset directly, so its arguments
 need no quotes. Your own `command` goes to `sh -c`, so write it as POSIX shell.
 
-Windows needs WSL2, because `cmd.exe` and PowerShell have no `sh`:
+On Windows, the runner also starts a preset directly, including a CLI that npm installed.
+The timeout and a stopped chat answer end the command and the processes that it started. A
+process that still runs after its parent process stopped is not ended.
+
+Your own `command` on Windows needs WSL2. The timeout cannot stop a command that an `sh` on
+Windows starts.
 
 ```powershell
 wsl --install     # installs Ubuntu, then reboot
 ```
 
-Do everything else in WSL: Node, the coding agent, the config file, and the runner.
+If you use WSL, keep all the other parts in WSL: Node, the coding agent, the config file,
+and the runner.
 
 - Keep the working directory in the WSL file system (`~/work/repo`), not under
   `/mnt/c/...`. Access between the two file systems is slow.

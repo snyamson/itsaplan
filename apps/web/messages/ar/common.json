@@ -35,7 +35,9 @@
   "fullscreen": "ملء الشاشة",
   "exitFullscreen": "إنهاء ملء الشاشة",
   "resizePropertiesPanel": "تغيير عرض لوحة الخصائص",
+  "resizeIssuePanel": "تغيير عرض لوحة المهمة",
   "resizeTitleColumn": "تغيير عرض عمود العنوان",
+  "today": "اليوم",
   "openGeneralSettings": "فتح الإعدادات العامة",
   "noSectionAccess": "مالكش صلاحية تدخل القسم ده.",
   "brandSubtitle": "خطّط مهامك على لوحة. سجّل الدخول عشان تفتح مشاريعك.",
@@ -67,7 +69,9 @@
         "toggle": "إظهار تشغيلات الوكلاء أو إخفاؤها"
       },
       "issue": {
-        "new": "مهمة جديدة"
+        "new": "مهمة جديدة",
+        "next": "فتح المهمة التالية في اللوحة الجانبية",
+        "prev": "فتح المهمة السابقة في اللوحة الجانبية"
       },
       "initiative": {
         "new": "مبادرة جديدة"
@@ -182,6 +186,7 @@
   "removeFilter": "إزالة عامل التصفية {filter}",
   "search": "بحث",
   "nothingFound": "لا توجد نتائج",
+  "findProject": "ابحث عن مشروع",
   "shownFilters": "المعروض:",
   "copy": "نسخ",
   "copied": "تم النسخ",
@@ -222,6 +227,10 @@
   "editor": {
     "linkUrl": "عنوان الرابط",
     "codeBlock": "كتلة برمجية",
+    "diagram": "المخطط",
+    "diagramCode": "الشيفرة",
+    "diagramView": "المخطط",
+    "diagramError": "تعذّر رسم المخطط:",
     "table": "جدول",
     "tableAddRow": "إضافة صف",
     "tableDeleteRow": "حذف صف",
@@ -232,18 +241,18 @@
     "insertNamed": "إدراج {name}",
     "noImages": "مفيش صور مرفقة لسه. ارفع صورة من لوحة المرفقات، أو ارميها على المحرر على طول.",
     "image": "صورة",
-    "linkPreview": "Link preview",
+    "linkPreview": "معاينة الرابط",
     "personCard": "بطاقة الشخص",
     "openIssues": "{count, plural, zero {لا توجد مهام مفتوحة} one {مهمة مفتوحة واحدة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}",
-    "loadingPreview": "Loading preview…",
-    "previewUnavailable": "A preview is not available. Open the link to view this page.",
-    "internalPage": "Snyamson Workspace page",
-    "internalPreviewUnavailable": "This page is unavailable or you do not have access.",
-    "previewNoteCount": "{count, plural, one {# note} other {# notes}}",
-    "previewCustomField": "Custom field",
-    "previewAllWorkItems": "All work items",
-    "previewUpdated": "Updated {date}",
-    "previewOtherValues": "({count} more)",
+    "loadingPreview": "جارٍ تحميل المعاينة…",
+    "previewUnavailable": "المعاينة غير متاحة. افتح الرابط لعرض هذه الصفحة.",
+    "internalPage": "صفحة ItsAPlan",
+    "internalPreviewUnavailable": "هذه الصفحة غير متاحة أو ليس لديك إذن بالوصول إليها.",
+    "previewNoteCount": "{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}",
+    "previewCustomField": "حقل مخصص",
+    "previewAllWorkItems": "كل عناصر العمل",
+    "previewUpdated": "آخر تحديث {date}",
+    "previewOtherValues": "(+{count})",
     "previewLink": "معاينة الرابط",
     "previewLinks": "معاينة الروابط ({count})",
     "previewNamedLink": "معاينة {name}",
@@ -371,6 +380,24 @@
     "applicationHint": "التطبيق الذي يتبع له رمز الروبوت. يرى الأعضاء اسمه عند الربط."
   },
   "fromHost": "من {host}",
+  "findTeam": "ابحث عن فريق",
+  "avatar": {
+    "title": "الصورة الرمزية",
+    "upload": "رفع",
+    "change": "تغيير",
+    "uploading": "جارٍ الرفع…",
+    "updated": "تم تحديث الصورة الرمزية",
+    "removed": "تمت إزالة الصورة الرمزية",
+    "tooLarge": "تتجاوز الصورة الحد الأقصى {mb} م.ب",
+    "formats": "PNG أو JPEG أو GIF أو WebP أو AVIF.",
+    "maxSize": "حتى {mb} م.ب."
+  },
+  "projectSources": {
+    "title": "الفرق والمشاريع",
+    "wholeTeam": "كل المشاريع، والجديدة أيضًا",
+    "onlyMe": "أنا فقط",
+    "workspace": "مساحة العمل"
+  },
   "emojiGroups": {
     "smileysEmotion": "الوجوه والمشاعر",
     "peopleBody": "الأشخاص والجسم",

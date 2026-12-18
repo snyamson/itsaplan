@@ -350,7 +350,7 @@ describe('notifications', () => {
       .select({ payload: notificationDelivery.payload })
       .from(notificationDelivery)
       .orderBy(asc(notificationDelivery.id));
-    const issueLink = `${process.env.APP_URL}/${project.teamRef}/issue/${issue.identifier}`;
+    const issueLink = `${process.env.APP_URL}/${project.workspaceSlug}/${project.teamRef}/issue/${issue.identifier}`;
     expect(queued.map((row) => row.payload.url)).toEqual([
       `${issueLink}#comment-${comment.id}`,
       issueLink,
@@ -444,6 +444,73 @@ describe('notifications', () => {
     // includeRead=false hides the now-read notification.
     const unreadOnly = await member.api.notifications.get({ query: { includeRead: 'false' } });
     expect(unreadOnly.data!.items).toHaveLength(0);
+  });
+
+  it('lists only the notifications of the given projects', async () => {
+    const { owner, project, columnId } = await setup();
+    const member = await addMember(owner);
+    await createIssue(owner.api, columnId, { assigneeUserId: member.userId });
+    await createProject(owner.api, { key: 'OPS', name: 'Operations' });
+    const ops = (await owner.api.projects({ projectKey: 'OPS' }).get()).data!;
+    await owner.api
+      .projects({ projectKey: 'OPS' })
+      .members.post({ userId: member.userId, role: 'member' });
+    await owner.api.projects({ projectKey: 'OPS' }).issues.post({
+      columnId: ops.columns[0].id,
+      title: 'Ops task',
+      assigneeUserId: member.userId,
+    });
+
+    const keys = async (projectIds: string) =>
+      (await member.api.notifications.get({ query: { projectIds } })).data!.items.map(
+        (n) => n.projectKey,
+      );
+    expect(await keys(`${project.id}`)).toEqual(['MKT']);
+    expect(await keys(`${ops.project.id}`)).toEqual(['OPS']);
+    expect((await keys(`${project.id},${ops.project.id}`)).sort()).toEqual(['MKT', 'OPS']);
+
+    const onlyMkt = { projectIds: `${project.id}` };
+    expect((await member.api.notifications.unread.get({ query: onlyMkt })).data!.unread).toBe(1);
+    const read = await member.api.notifications['read-all'].post({ projectIds: [ops.project.id] });
+    expect(read.data!.count).toBe(1);
+    expect((await member.api.notifications.unread.get({ query: {} })).data!.unread).toBe(1);
+    const deleted = await member.api.notifications.delete(undefined, {
+      query: { scope: 'all', ...onlyMkt },
+    });
+    expect(deleted.data!.count).toBe(1);
+    expect(await keys(`${project.id},${ops.project.id}`)).toEqual(['OPS']);
+  });
+
+  it('leaves out the notifications of an archived project', async () => {
+    const { owner, project, columnId } = await setup();
+    const member = await addMember(owner);
+    await createIssue(owner.api, columnId, { assigneeUserId: member.userId });
+    expect((await member.api.notifications.unread.get({ query: {} })).data!.unread).toBe(1);
+
+    const archived = await owner.api
+      .teams({ teamId: project.teamId })
+      .projects({ projectId: project.id })
+      .archive.post();
+    expect(archived.status).toBe(200);
+
+    expect((await member.api.notifications.get({ query: {} })).data!.items).toEqual([]);
+    expect((await member.api.notifications.unread.get({ query: {} })).data!.unread).toBe(0);
+  });
+
+  it('rejects a malformed project id list', async () => {
+    const { owner } = await setup();
+    const list = (projectIds: string) => owner.api.notifications.get({ query: { projectIds } });
+    expect((await list('123456789')).status).toBe(200);
+    expect((await list('')).data!.items).toEqual([]);
+    for (const projectIds of ['0', '1,,2', 'a', '1234567890', ',']) {
+      expect((await list(projectIds)).status).toBe(400);
+      expect((await owner.api.notifications.unread.get({ query: { projectIds } })).status).toBe(
+        400,
+      );
+    }
+    for (const projectIds of [[], [0], [1.5]]) {
+      expect((await owner.api.notifications['read-all'].post({ projectIds })).status).toBe(400);
+    }
   });
 
   it('drops the notifications of a project the user was removed from', async () => {
@@ -546,10 +613,32 @@ describe('push notifications', () => {
       expect(row.payload).toEqual({
         title: `${issue.identifier} Task`,
         text: `Assigned by ${assigned!.actorName}`,
-        url: `${process.env.APP_URL}/${project.teamRef}/issue/${issue.identifier}`,
+        url: `${process.env.APP_URL}/${project.workspaceSlug}/${project.teamRef}/issue/${issue.identifier}`,
         tag: `inbox-${assigned!.id}`,
       });
     }
+  });
+
+  it('writes the push in the language of its reader', async () => {
+    const { owner, columnId, doneColumnId } = await setup();
+    const member = await addMember(owner);
+    await subscribeBrowser(member);
+    await member.api.account.preferences.patch({ locale: 'fr' });
+    await member.api.projects({ projectKey: 'MKT' })['notification-preferences'].put({
+      emailEvents: none,
+      telegramEvents: none,
+      pushEvents: { ...none, assigned: true, state_changed: true },
+    });
+
+    const issue = (await createIssue(owner.api, columnId, { assigneeUserId: member.userId })).data!;
+    await owner.api.issues({ issueId: issue.id }).patch({ columnId: doneColumnId });
+
+    const inbox = (await member.api.notifications.get({ query: {} })).data!.items;
+    const { actorName, fromState, toState } = inbox.find((n) => n.type === 'state_changed')!;
+    expect((await queuedPushes()).map((row) => row.payload.text)).toEqual([
+      `${actorName} vous a assigné le ticket`,
+      `${actorName} a fait passer l'état de ${fromState} à ${toState}`,
+    ]);
   });
 
   it('queues no push for a browser that subscribed with keys the instance no longer has', async () => {
@@ -699,7 +788,7 @@ describe('slack notifications', () => {
 
     const inbox = (await member.api.notifications.get({ query: {} })).data!.items;
     const actor = inbox.find((n) => n.type === 'assigned')!.actorName;
-    const url = `${process.env.APP_URL}/${project.teamRef}/issue/${issue.identifier}`;
+    const url = `${process.env.APP_URL}/${project.workspaceSlug}/${project.teamRef}/issue/${issue.identifier}`;
     expect(await queuedSlack()).toEqual([
       {
         recipient: 'U-MEMBER',
@@ -710,6 +799,24 @@ describe('slack notifications', () => {
         },
       },
     ]);
+  });
+
+  it('writes the message in the language of its reader', async () => {
+    const { owner, columnId } = await setup();
+    const member = await addMember(owner);
+    await connect(owner, member, 'U-MEMBER');
+    await member.api.account.preferences.patch({ locale: 'fr' });
+    await member.api.projects({ projectKey: 'MKT' })['notification-preferences'].put({
+      emailEvents: none,
+      telegramEvents: none,
+      slackEvents: { ...none, assigned: true },
+    });
+
+    await createIssue(owner.api, columnId, { assigneeUserId: member.userId });
+
+    const [sent] = await queuedSlack();
+    expect(sent!.payload.text).toEndWith(' vous a assigné le ticket');
+    expect(sent!.payload.mrkdwn).toEndWith(' vous a assigné le ticket');
   });
 
   it('quotes the comment of a comment event, escaped and cut at 300 characters', async () => {
@@ -837,7 +944,7 @@ describe('discord notifications', () => {
 
     const inbox = (await member.api.notifications.get({ query: {} })).data!.items;
     const actor = inbox.find((n) => n.type === 'assigned')!.actorName;
-    const url = `${process.env.APP_URL}/${project.teamRef}/issue/${issue.identifier}`;
+    const url = `${process.env.APP_URL}/${project.workspaceSlug}/${project.teamRef}/issue/${issue.identifier}`;
     const ref = issue.identifier.replace('-', '\\-');
     expect(await queuedDiscord()).toEqual([
       {
@@ -849,6 +956,24 @@ describe('discord notifications', () => {
         },
       },
     ]);
+  });
+
+  it('writes the message in the language of its reader', async () => {
+    const { owner, columnId } = await setup();
+    const member = await addMember(owner);
+    await connect(owner, member, '42');
+    await member.api.account.preferences.patch({ locale: 'fr' });
+    await member.api.projects({ projectKey: 'MKT' })['notification-preferences'].put({
+      emailEvents: none,
+      telegramEvents: none,
+      discordEvents: { ...none, assigned: true },
+    });
+
+    await createIssue(owner.api, columnId, { assigneeUserId: member.userId });
+
+    const [sent] = await queuedDiscord();
+    expect(sent!.payload.text).toEndWith(' vous a assigné le ticket');
+    expect(sent!.payload.markdown).toEndWith(' vous a assigné le ticket');
   });
 
   it('quotes the comment of a comment event, escaped and cut at 300 characters', async () => {

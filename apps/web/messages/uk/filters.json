@@ -42,6 +42,7 @@
     "assignee": "Виконавець",
     "delegate": "Делегат",
     "creator": "Автор",
+    "source": "Джерело",
     "priority": "Пріоритет",
     "type": "Тип",
     "initiative": "Ініціатива",
@@ -50,12 +51,14 @@
     "dueDate": "Дедлайн",
     "startDate": "Дата початку",
     "created": "Створено",
-    "updated": "Оновлено"
+    "updated": "Оновлено",
+    "project": "Проєкт"
   },
   "unset": {
     "assignee": "Без виконавця",
     "delegate": "Без делегата",
     "creator": "Без автора",
+    "source": "Без джерела",
     "type": "Без типу",
     "initiative": "Без ініціативи",
     "cycle": "Без циклу",

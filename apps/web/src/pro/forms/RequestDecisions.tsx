@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import IssuePickerDialog from '@/components/common/overlay/IssuePickerDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { issuePath } from '@/utils/paths';
 import RequestSnooze from './RequestSnooze';
 import { useDecide, type Decision, type RequestDetail } from './forms.service';
@@ -20,6 +21,7 @@ export default function RequestDecisions({
 }) {
   const t = useTranslations('pro.forms');
   const dock = useTranslations('sections.previews.forms.dock');
+  const ws = useWorkspaceSlug();
   const decide = useDecide(projectKey, request.id);
   const [merging, setMerging] = useState(false);
   const run = (decision: Decision) =>
@@ -30,7 +32,7 @@ export default function RequestDecisions({
       <div className="flex items-center gap-3 text-sm">
         <Badge variant="secondary">{t(`status.${request.status}`)}</Badge>
         {request.issueNumber !== null && (
-          <Link href={issuePath(projectKey, request.issueNumber)} className="hover:underline">
+          <Link href={issuePath(ws, projectKey, request.issueNumber)} className="hover:underline">
             {t('openIssue')}
           </Link>
         )}

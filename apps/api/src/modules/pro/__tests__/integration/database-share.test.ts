@@ -127,14 +127,14 @@ describe('docs database public sharing', () => {
   });
 
   it('stops showing rows as soon as the home page is made private', async () => {
-    const { project, link, shares, databaseId, publicRead } = await setup();
+    const { api, project, link, shares, databaseId, publicRead } = await setup();
     const home = (await project.documents.post({})).data!.id;
     await project.databases({ databaseId }).patch({ homeDocumentId: home });
     const token = await link();
     await shares({ databaseId }).put({ shared: true });
     expect((await publicRead(token)).data!.rows).toHaveLength(1);
 
-    const page = project.documents({ documentId: home });
+    const page = api.documents({ documentId: home });
     const { version } = (await page.get()).data!;
     await page.access.post({ version, isPrivate: true });
 

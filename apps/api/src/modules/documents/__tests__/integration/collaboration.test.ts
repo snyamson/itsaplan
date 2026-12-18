@@ -15,7 +15,7 @@ async function setup() {
   await createProject(client, { key: 'DOC', name: 'Documents' });
   const routes = client.projects({ projectKey: 'DOC' }).documents;
   const created = await routes.post({ title: 'Shared', content: 'Hello world', contentJson });
-  const doc = routes({ documentId: created.data!.id });
+  const doc = client.documents({ documentId: created.data!.id });
   const opened = await doc.session.post();
   expect(opened.status).toBe(200);
   return { client, doc, id: created.data!.id, session: opened.data!, userId: owner.userId };
@@ -190,6 +190,7 @@ describe('collaborative documents', () => {
             title: null,
             width: null,
             style: null,
+            href: 'https://example.com/guide',
           },
         },
         {
@@ -233,6 +234,8 @@ describe('collaborative documents', () => {
         })
       ).status,
     ).toBe(200);
+    const saved = (await doc.get()).data!.contentJson as { content: { attrs?: object }[] };
+    expect(saved.content[3]!.attrs).toMatchObject({ href: 'https://example.com/guide' });
   });
   it('invalidates active sessions on Markdown-only replacement', async () => {
     const { doc, session } = await setup();
@@ -263,9 +266,7 @@ describe('collaborative documents', () => {
     const created = await client
       .projects({ projectKey: 'DOC' })
       .documents.post({ title: 'Plan', content: '# Plan\n\n- [x] Ship it @everyone' });
-    const doc = readerApi
-      .projects({ projectKey: 'DOC' })
-      .documents({ documentId: created.data!.id });
+    const doc = readerApi.documents({ documentId: created.data!.id });
     const before = (await doc.get()).data!;
 
     const opened = await doc.session.post();
@@ -307,7 +308,6 @@ describe('collaborative documents', () => {
     ).toEqual([{ version: before.version, createdByUserId: owner.userId }]);
 
     const rewritten = await client
-      .projects({ projectKey: 'DOC' })
       .documents({ documentId: created.data!.id })
       .patch({ version: after.version, content: '# Plan\n\nShipped' });
     expect(rewritten.status).toBe(200);
@@ -335,7 +335,7 @@ describe('collaborative documents', () => {
     const created = await client
       .projects({ projectKey: 'DOC' })
       .documents.post({ title: 'Raw', content });
-    const doc = client.projects({ projectKey: 'DOC' }).documents({ documentId: created.data!.id });
+    const doc = client.documents({ documentId: created.data!.id });
 
     const opened = await doc.session.post();
     expect(opened.status).toBe(200);
@@ -435,6 +435,42 @@ describe('collaborative documents', () => {
     ).toBe(200);
     expect((await doc.comments.get()).data![0].resolvedAt).not.toBeNull();
   });
+  it('keeps a thread on the whole document through edits and replaced content', async () => {
+    const { doc, session } = await setup();
+    const version = (await doc.get()).data!.version;
+    const page = await doc.comments.post({ body: 'Looks good overall' });
+    expect(page.status).toBe(201);
+    const anchored = await doc.comments.post({
+      body: 'Please clarify',
+      quote: 'Hello',
+      from: 1,
+      to: 6,
+      version,
+    });
+    expect((await doc.comments.post({ body: 'Half', quote: 'Hello', version })).status).toBe(400);
+    await doc.steps.post({
+      epoch: session.epoch,
+      version: 0,
+      clientId: 'alice',
+      steps: [insert(1, 'A')],
+      content: 'AHello world',
+    });
+    const current = (await doc.get()).data!;
+    expect((await doc.patch({ version: current.version, content: 'Replacement' })).status).toBe(
+      200,
+    );
+
+    const threads = (await doc.comments.get()).data!;
+    expect(threads.find((thread) => thread.id === page.data!.id)).toMatchObject({
+      quote: '',
+      from: null,
+      to: null,
+      orphaned: false,
+    });
+    expect(threads.find((thread) => thread.id === anchored.data!.id)).toMatchObject({
+      orphaned: true,
+    });
+  });
   it('ends the session when the text is written outside the editor', async () => {
     const { doc, id, session } = await setup();
     await db
@@ -533,7 +569,7 @@ describe('collaborative documents', () => {
     const { client, doc, id, session } = await setup();
     const stranger = await signUpTestUser();
     const outsider = authedApi(stranger.cookie);
-    const other = outsider.projects({ projectKey: 'DOC' }).documents({ documentId: id });
+    const other = outsider.documents({ documentId: id });
     expect((await other.steps.get({ query: { epoch: session.epoch, version: 0 } })).status).toBe(
       403,
     );

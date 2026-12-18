@@ -1,14 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  Archive,
-  FilePlus2,
-  FolderInput,
-  ImageIcon,
-  ImageOff,
-  LayoutTemplate,
-  Lock,
-  LockOpen,
-} from 'lucide-react';
+import { Archive, FilePlus2, FolderInput, LayoutTemplate, Lock, LockOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import DocumentStickyToolbarItem from './DocumentStickyToolbarItem';
@@ -23,12 +14,8 @@ export default function DocumentOptionsActiveItems({
   canManageLifecycle,
   busy,
   copyItem,
-  pinItem,
   readItems,
   onStickyToolbarChange,
-  hasCover,
-  onCoverPick,
-  onCoverRemove,
   isTemplate,
   onTemplateChange,
   onCreateChild,
@@ -44,12 +31,8 @@ export default function DocumentOptionsActiveItems({
   canManageLifecycle: boolean;
   busy: boolean;
   copyItem: ReactNode;
-  pinItem: ReactNode;
   readItems: ReactNode;
   onStickyToolbarChange: (value: boolean) => void;
-  hasCover: boolean;
-  onCoverPick: () => void;
-  onCoverRemove: () => void;
   isTemplate: boolean;
   onTemplateChange: (template: boolean) => void;
   onCreateChild: () => void;
@@ -85,24 +68,11 @@ export default function DocumentOptionsActiveItems({
         </DropdownMenuItem>
       )}
       {canEdit && !locked && (
-        <DropdownMenuItem disabled={busy} onSelect={onCoverPick}>
-          <ImageIcon />
-          {t(hasCover ? 'coverChange' : 'coverAdd')}
-        </DropdownMenuItem>
-      )}
-      {canEdit && !locked && hasCover && (
-        <DropdownMenuItem disabled={busy} onSelect={onCoverRemove}>
-          <ImageOff />
-          {t('coverRemove')}
-        </DropdownMenuItem>
-      )}
-      {canEdit && !locked && (
         <DropdownMenuItem disabled={busy} onSelect={() => onTemplateChange(!isTemplate)}>
           <LayoutTemplate />
           {t(isTemplate ? 'templateRemove' : 'templateAdd')}
         </DropdownMenuItem>
       )}
-      {pinItem}
       {(canCreate || canEdit) && <DropdownMenuSeparator />}
       {readItems}
       {canManage && (

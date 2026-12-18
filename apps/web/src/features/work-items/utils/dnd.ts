@@ -1,5 +1,6 @@
 import { pointerWithin, type Active, type CollisionDetection } from '@dnd-kit/core';
 import type { Issue } from '@/lib/api/endpoints/issues';
+import type { GroupAssign } from '@/utils/project';
 
 // What a drop target does with the dropped issues. Dragging a selected card or row
 // carries the whole selection, so a target always receives a list. Container
@@ -31,6 +32,12 @@ export function issuesToMove(
   return [...ids].sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0));
 }
 
+// Whether a drop into `target` holds. A group that takes no drop, such as a source, keeps its
+// own issues in order and takes none from another group, which could not move there.
+export function takesDrop(issueIds: number[], assign: GroupAssign | null, target: Issue[]) {
+  return assign != null || issueIds.every((id) => target.some((issue) => issue.id === id));
+}
+
 // dnd-kit makes every draggable focusable, so a card or row reached with Tab shows
 // this ring.
 export const DRAGGABLE_FOCUS =
@@ -38,11 +45,15 @@ export const DRAGGABLE_FOCUS =
 
 // Item drop targets sit inside their container target, so the pointer is always
 // over both. Prefer the item so hovering one inserts at it, while hovering the
-// empty container area falls through to the container (append).
-export function preferPrefix(prefix: string): CollisionDetection {
+// empty container area falls through to the container (append). Of several
+// prefixes the first one hit wins.
+export function preferPrefix(...prefixes: string[]): CollisionDetection {
   return (args) => {
     const hits = pointerWithin(args);
-    const item = hits.find((h) => String(h.id).startsWith(prefix));
-    return item ? [item] : hits;
+    for (const prefix of prefixes) {
+      const item = hits.find((h) => String(h.id).startsWith(prefix));
+      if (item) return [item];
+    }
+    return hits;
   };
 }

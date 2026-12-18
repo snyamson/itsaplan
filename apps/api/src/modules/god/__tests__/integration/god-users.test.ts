@@ -337,34 +337,43 @@ describe('god users', () => {
       expect(remaining.data?.projects[0]).toMatchObject({ projectKey: 'MKT', ownerCount: 1 });
     });
 
-    it('removes private documents while public documents remain recoverable', async () => {
+    it("removes private documents while public pages and other people's subpages remain", async () => {
       const { god } = await setup();
       const alice = await addUser({ email: 'alice@example.com' });
       await createProject(alice.api, { key: 'MKT', name: 'Marketing' });
       await joinProject(alice, god, 'MKT', 'owner');
       const pages = alice.api.projects({ projectKey: 'MKT' }).documents;
+      const documents = god.api.projects({ projectKey: 'MKT' }).documents;
       const shared = (await pages.post({ title: 'Shared handbook' })).data!;
       const privatePage = (await pages.post({ title: 'Private draft', isPrivate: true })).data!;
-      const publicChild = (await pages.post({ title: 'Published child', parentId: privatePage.id }))
+      await alice.api.documents({ documentId: privatePage.id }).access.post({
+        version: 1,
+        isPrivate: true,
+        memberIds: [god.id],
+      });
+      const ownChild = (await pages.post({ title: 'Own child', parentId: privatePage.id })).data!;
+      const otherChild = (await documents.post({ title: 'Other child', parentId: privatePage.id }))
         .data!;
 
       expect((await god.api.god.users({ userId: alice.id }).delete()).status).toBe(204);
 
-      const documents = god.api.projects({ projectKey: 'MKT' }).documents;
-      const surviving = await documents({ documentId: shared.id }).get();
+      const surviving = await god.api.documents({ documentId: shared.id }).get();
       expect(surviving.data).toMatchObject({ ownerUserId: null, isPrivate: false, version: 2 });
-      expect((await documents({ documentId: privatePage.id }).get()).status).toBe(404);
-      expect((await documents({ documentId: publicChild.id }).get()).data).toMatchObject({
-        ownerUserId: null,
+      expect((await god.api.documents({ documentId: privatePage.id }).get()).status).toBe(404);
+      expect((await god.api.documents({ documentId: ownChild.id }).get()).status).toBe(404);
+      expect((await god.api.documents({ documentId: otherChild.id }).get()).data).toMatchObject({
+        ownerUserId: god.id,
         parentId: null,
+        isPrivate: true,
+        memberIds: [],
         version: 2,
       });
       expect(
-        (await documents({ documentId: publicChild.id }).revisions.get()).data?.map(
+        (await god.api.documents({ documentId: otherChild.id }).revisions.get()).data?.map(
           (revision) => revision.version,
         ),
       ).toEqual([2, 1]);
-      const claimed = await documents({ documentId: shared.id }).ownership.post({
+      const claimed = await god.api.documents({ documentId: shared.id }).ownership.post({
         version: surviving.data!.version,
         ownerUserId: god.id,
       });
@@ -381,7 +390,7 @@ describe('god users', () => {
         .data!;
 
       const concurrent = Promise.all([
-        pages({ documentId: privatePage.id }).assets.post({
+        alice.api.documents({ documentId: privatePage.id }).assets.post({
           file: new File(['concurrent bytes'], 'race.txt', { type: 'text/plain' }),
         }),
         god.api.god.users({ userId: alice.id }).delete(),
@@ -390,14 +399,7 @@ describe('god users', () => {
 
       expect(deletion.status).toBe(204);
       expect([201, 401, 403, 404]).toContain(upload.status);
-      expect(
-        (
-          await god.api
-            .projects({ projectKey: 'MKT' })
-            .documents({ documentId: privatePage.id })
-            .get()
-        ).status,
-      ).toBe(404);
+      expect((await god.api.documents({ documentId: privatePage.id }).get()).status).toBe(404);
     });
 
     it('does not leave an ownerless private page during access change and account deletion', async () => {
@@ -410,7 +412,7 @@ describe('god users', () => {
 
       const [privacy, deletion] = await withoutDeadlock(
         Promise.all([
-          pages({ documentId: page.id }).access.post({
+          alice.api.documents({ documentId: page.id }).access.post({
             version: page.version,
             isPrivate: true,
           }),
@@ -420,10 +422,7 @@ describe('god users', () => {
 
       expect(deletion.status).toBe(204);
       expect([200, 401, 403, 404]).toContain(privacy.status);
-      const surviving = await god.api
-        .projects({ projectKey: 'MKT' })
-        .documents({ documentId: page.id })
-        .get();
+      const surviving = await god.api.documents({ documentId: page.id }).get();
       if (surviving.status === 200) {
         expect(surviving.data).toMatchObject({ isPrivate: false, ownerUserId: null });
       } else {
@@ -440,20 +439,22 @@ describe('god users', () => {
       const privatePage = (
         await pages.post({ title: 'Private history', content: 'Secret', isPrivate: true })
       ).data!;
-      const privateRevision = (await pages({ documentId: privatePage.id }).revisions.get())
-        .data![0]!;
-      const sanitized = await pages({ documentId: privatePage.id }).patch({
+      const privateRevision = (
+        await alice.api.documents({ documentId: privatePage.id }).revisions.get()
+      ).data![0]!;
+      const sanitized = await alice.api.documents({ documentId: privatePage.id }).patch({
         version: privatePage.version,
         content: 'Public body',
       });
-      const published = await pages({ documentId: privatePage.id }).access.post({
+      const published = await alice.api.documents({ documentId: privatePage.id }).access.post({
         version: sanitized.data!.version,
         isPrivate: false,
       });
 
       const [restore, deletion] = await withoutDeadlock(
         Promise.all([
-          pages({ documentId: privatePage.id })
+          alice.api
+            .documents({ documentId: privatePage.id })
             .revisions({ revisionId: privateRevision.id })
             .restore.post({ version: published.data!.version }),
           god.api.god.users({ userId: alice.id }).delete(),
@@ -462,10 +463,7 @@ describe('god users', () => {
 
       expect(deletion.status).toBe(204);
       expect([200, 401, 403, 404]).toContain(restore.status);
-      const surviving = await god.api
-        .projects({ projectKey: 'MKT' })
-        .documents({ documentId: privatePage.id })
-        .get();
+      const surviving = await god.api.documents({ documentId: privatePage.id }).get();
       if (surviving.status === 200) {
         expect(surviving.data).toMatchObject({ isPrivate: false, ownerUserId: null });
         expect(surviving.data?.content).not.toBe('Secret');

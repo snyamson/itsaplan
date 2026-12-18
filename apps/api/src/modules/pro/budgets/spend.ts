@@ -41,11 +41,12 @@ async function refresh(workspaceId: number, days: number): Promise<void> {
     longInputSizes().map((size) => sql`${size}`),
     sql`, `,
   );
+  // A run of several projects is charged to the first, so a trace is one row of the ledger.
   // The person is who the work is for, as runRefusal is told. The trace says so itself, and
   // one recorded before it did is read from the chat's caller or the queued run.
   const rows = (await db.execute(sql`
     WITH runs AS (
-      SELECT t.trace_id, t.team_id, t.project_id,
+      SELECT t.trace_id, t.team_id, t.project_ids[1] AS project_id,
              (t.started_at AT TIME ZONE 'UTC')::date::text AS day,
              coalesce(t.metadata->>'initiatorUserId', t.metadata->>'userId',
                       r.requested_by_user_id) AS person_id
@@ -53,7 +54,7 @@ async function refresh(workspaceId: number, days: number): Promise<void> {
         LEFT JOIN ${agentRun} r
           ON r.id = CASE WHEN t.metadata->>'runId' ~ '^[0-9]{1,9}$'
                          THEN (t.metadata->>'runId')::int END
-       WHERE t.project_id IS NOT NULL
+       WHERE cardinality(t.project_ids) > 0
     )
     SELECT runs.trace_id, runs.day, runs.team_id, runs.project_id, runs.person_id,
            s.attributes->>'provider' AS provider,

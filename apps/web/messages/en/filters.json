@@ -42,6 +42,7 @@
     "assignee": "Assignee",
     "delegate": "Delegate",
     "creator": "Creator",
+    "source": "Source",
     "priority": "Priority",
     "type": "Type",
     "initiative": "Initiative",
@@ -50,12 +51,14 @@
     "dueDate": "Due date",
     "startDate": "Start date",
     "created": "Created",
-    "updated": "Updated"
+    "updated": "Updated",
+    "project": "Project"
   },
   "unset": {
     "assignee": "No assignee",
     "delegate": "No delegate",
     "creator": "No creator",
+    "source": "No source",
     "type": "No type",
     "initiative": "No initiative",
     "cycle": "No cycle",

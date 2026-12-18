@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from 'react';
+import { ImagePlus, Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import DocumentIconPicker from './DocumentIconPicker';
 
@@ -7,7 +9,8 @@ const TITLE =
   'min-w-0 flex-1 text-[clamp(30px,4cqi,40px)] leading-[1.12] font-semibold tracking-[-0.035em] text-balance';
 
 // `canEdit` picks the editing controls; `editable` is false while the editing session is
-// not ready yet.
+// not ready yet. Without `onIconChange` the title has no icon. "Add icon" and "Add cover"
+// show above the title while the pointer is over it.
 export default function DocumentPageTitle({
   ref,
   title,
@@ -18,7 +21,8 @@ export default function DocumentPageTitle({
   onSave,
   onSubmit,
   onIconChange,
-  actions,
+  onAddCover,
+  onAddTag,
   children,
 }: {
   ref: Ref<HTMLTextAreaElement>;
@@ -29,23 +33,49 @@ export default function DocumentPageTitle({
   onChange: (title: string) => void;
   onSave: () => void;
   onSubmit: () => void;
-  onIconChange: (icon: string | null) => void;
-  // More buttons for the row above the title, after "Add icon".
-  actions?: ReactNode;
+  onIconChange?: (icon: string | null) => void;
+  onAddCover?: () => void;
+  onAddTag?: () => void;
   children: ReactNode;
 }) {
   const t = useTranslations('documents');
-  const picker = <DocumentIconPicker icon={icon} editable={canEdit} onChange={onIconChange} />;
-  const pickerInRow = canEdit && !icon;
+  const addIcon = canEdit && onIconChange && !icon;
 
   return (
     <header className="group/title relative mb-8 flex flex-col gap-3">
-      <div className="absolute -start-2.5 -top-9 flex items-center gap-1">
-        {pickerInRow && picker}
-        {actions}
-      </div>
+      {(addIcon || onAddCover || onAddTag) && (
+        <div className="absolute -start-2.5 -top-9 flex gap-0.5 opacity-0 transition-opacity group-hover/title:opacity-100 focus-within:opacity-100 has-aria-expanded:opacity-100">
+          {addIcon && <DocumentIconPicker icon={null} editable onChange={onIconChange} />}
+          {onAddCover && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2.5 text-[13px] text-muted-foreground has-[>svg]:px-2.5"
+              onClick={onAddCover}
+            >
+              <ImagePlus />
+              {t('addCover')}
+            </Button>
+          )}
+          {onAddTag && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2.5 text-[13px] text-muted-foreground has-[>svg]:px-2.5"
+              onClick={onAddTag}
+            >
+              <Tag />
+              {t('tagAdd')}
+            </Button>
+          )}
+        </div>
+      )}
       <div className="flex items-center gap-2.5">
-        {!pickerInRow && picker}
+        {onIconChange && icon && (
+          <DocumentIconPicker icon={icon} editable={canEdit} onChange={onIconChange} />
+        )}
         {canEdit ? (
           <textarea
             ref={ref}
@@ -59,7 +89,7 @@ export default function DocumentPageTitle({
             spellCheck={false}
             className={cn(
               TITLE,
-              '[field-sizing:content] resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground/60',
+              '[field-sizing:content] resize-none overflow-hidden bg-transparent outline-none placeholder:text-subtle-foreground',
             )}
             onChange={(event) => onChange(event.target.value.replace(/[\r\n]+/g, ''))}
             onBlur={onSave}

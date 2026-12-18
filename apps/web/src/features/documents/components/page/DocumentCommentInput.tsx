@@ -2,14 +2,14 @@ import type { ComponentProps } from 'react';
 import MentionMenu from '@/components/common/inputs/MentionMenu';
 import { Textarea } from '@/components/ui/textarea';
 import { useMentionCandidates } from '@/hooks/useMentionCandidates';
-import { useMentionMenu } from '@/hooks/useMentionMenu';
 import { useDocumentGuest } from '../../context/documentGuestContext';
+import { useMentionMenu } from '@/hooks/useMentionMenu';
 import { cn } from '@/lib/utils';
 
 // The text box of a document comment, with the "@" menu of who a comment on the
 // document reaches.
 export default function DocumentCommentInput({
-  projectKey,
+  spaceKey,
   documentId,
   value,
   onValueChange,
@@ -17,7 +17,7 @@ export default function DocumentCommentInput({
   className,
   ...props
 }: Omit<ComponentProps<typeof Textarea>, 'value' | 'onChange' | 'ref'> & {
-  projectKey: string;
+  spaceKey: string;
   documentId: number;
   value: string;
   onValueChange: (value: string) => void;
@@ -25,7 +25,7 @@ export default function DocumentCommentInput({
   // Someone with a public link has no account, so nobody is offered to them.
   const guest = useDocumentGuest();
   const candidates = useMentionCandidates(
-    guest ? null : { projectKey, on: 'document', documentId, place: 'comment' },
+    guest ? null : { spaceKey, on: 'document', documentId, place: 'comment' },
   );
   const mention = useMentionMenu(value, onValueChange, candidates);
   return (

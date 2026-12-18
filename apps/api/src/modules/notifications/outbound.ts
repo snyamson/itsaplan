@@ -8,6 +8,7 @@ import {
   projectDocument,
   team,
   user,
+  workspace,
   emailSource,
   getProjectEmailConfig,
   getWebPushConfig,
@@ -17,7 +18,13 @@ import {
 } from '@repo/db';
 import { eq, inArray } from 'drizzle-orm';
 import { composeEmail, isAccountDeactivated, savedLocales } from '@repo/auth';
-import { DEFAULT_LOCALE, emailWords, type CoreEmailKey, type Locale } from '@repo/mailer';
+import {
+  DEFAULT_LOCALE,
+  emailWords,
+  eventPhrase,
+  type CoreEmailKey,
+  type Locale,
+} from '@repo/mailer';
 import { readRedactedSettings } from '#modules/notification-settings/service';
 import { getPreferencesForUsers } from '#modules/notification-preferences/service';
 import { getTelegramChatIds, hasUsableInstanceBot } from '#modules/telegram/service';
@@ -25,8 +32,8 @@ import { getSlackUserIds } from '#modules/slack/service';
 import { getDiscordUserIds } from '#modules/discord/service';
 import { getPushSubscriptionIds } from '#modules/push/service';
 import { escapeHtml } from '#shared/lib';
-import { commentUrl, documentUrl, issueUrl, teamRef } from '#modules/teams/ref';
-import type { NotificationType, NewNotificationRow } from './service';
+import { commentUrl, documentUrl, issueUrl, webTeamPath } from '#modules/teams/ref';
+import type { EventType, NewNotificationRow } from './service';
 
 // Outbound notification delivery: turns the inbox notification rows produced by an
 // issue or document event into notification_delivery outbox rows. Delivery is per
@@ -77,7 +84,7 @@ async function readStateChange(activityId: number): Promise<StateChange | null> 
   return { from, to };
 }
 
-const EMAIL_TEMPLATE: Record<NotificationType, CoreEmailKey> = {
+const EMAIL_TEMPLATE: Record<EventType, CoreEmailKey> = {
   assigned: 'assigned',
   mentioned: 'mentioned',
   commented: 'commented',
@@ -86,32 +93,22 @@ const EMAIL_TEMPLATE: Record<NotificationType, CoreEmailKey> = {
 };
 
 // What happened, as the Telegram, Slack and Discord messages and the push notification say
-// it.
-// Issue-centric third person, matching the email copy without repeating the
-// second-person address.
+// it, in the reader's language.
 function eventAction(
-  type: NotificationType,
-  actor: string,
+  type: EventType,
+  locale: Locale,
+  actorName: string | null,
   stateChange: StateChange | null,
   emoji: string,
 ): string {
-  switch (type) {
-    case 'assigned':
-      return `Assigned by ${actor}`;
-    case 'mentioned':
-      return `Mentioned by ${actor}`;
-    case 'commented':
-      return `New comment by ${actor}`;
-    case 'state_changed':
-      return stateChange
-        ? `Status changed from ${stateChange.from} to ${stateChange.to} by ${actor}`
-        : `Status changed by ${actor}`;
-    case 'reacted':
-      return `${actor} reacted to your comment with ${emoji}`;
-  }
+  const actor = actorName ?? emailWords(locale).someone;
+  if (type !== 'state_changed') return eventPhrase(type, locale, { actor, emoji });
+  return stateChange
+    ? eventPhrase('stateChanged', locale, { actor, ...stateChange })
+    : eventPhrase('stateChangedPlain', locale, { actor });
 }
 
-const EVENT_EMOJI: Record<NotificationType, string> = {
+const EVENT_EMOJI: Record<EventType, string> = {
   assigned: '📌',
   mentioned: '💬',
   commented: '💬',
@@ -122,20 +119,18 @@ const EVENT_EMOJI: Record<NotificationType, string> = {
 // Telegram copy. Rendered as HTML (parse_mode HTML) with the issue reference as a
 // clickable link, plus a plain-text fallback.
 function telegramPayload(
-  type: NotificationType,
+  type: EventType,
   ref: string,
   title: string,
   action: string,
-  url: string | undefined,
+  url: string,
 ): DeliveryPayload {
   const emoji = EVENT_EMOJI[type];
 
   // HTML (parse_mode=HTML): the issue reference is the clickable link, so no raw URL
   // is shown. A blank line (\n\n) separates the title line from the action line. The
   // plain-text fallback carries no URL here; the sender appends it once.
-  const refLink = url
-    ? `<a href="${escapeHtml(url)}"><b>${escapeHtml(ref)}</b></a>`
-    : `<b>${escapeHtml(ref)}</b>`;
+  const refLink = `<a href="${escapeHtml(url)}"><b>${escapeHtml(ref)}</b></a>`;
   const html = `${emoji} ${refLink} ${escapeHtml(title)}\n\n<i>${escapeHtml(action)}</i>`;
   const text = `${emoji} ${ref} ${title}\n\n${action}`;
   return { text, html, url };
@@ -143,14 +138,8 @@ function telegramPayload(
 
 // A document sends 'mentioned' and, for a guest's comment, 'commented'. The title is the link in Telegram, as the issue
 // reference is.
-function documentTelegramPayload(
-  title: string,
-  action: string,
-  url: string | undefined,
-): DeliveryPayload {
-  const titleLink = url
-    ? `<a href="${escapeHtml(url)}"><b>${escapeHtml(title)}</b></a>`
-    : `<b>${escapeHtml(title)}</b>`;
+function documentTelegramPayload(title: string, action: string, url: string): DeliveryPayload {
+  const titleLink = `<a href="${escapeHtml(url)}"><b>${escapeHtml(title)}</b></a>`;
   return {
     text: `💬 ${title}\n\n${action}`,
     html: `💬 ${titleLink}\n\n<i>${escapeHtml(action)}</i>`,
@@ -182,11 +171,10 @@ function slackPayload(
   label: string,
   title: string,
   action: string,
-  url: string | undefined,
+  url: string,
   comment: string | null,
 ): DeliveryPayload {
-  const bold = `*${escapeMrkdwn(label)}*`;
-  const head = url ? `<${url}|${bold}>` : bold;
+  const head = `<${url}|*${escapeMrkdwn(label)}*>`;
   const plainHead = title ? `${label} ${title}` : label;
   const markedHead = title ? `${head} ${escapeMrkdwn(title)}` : head;
   const excerpt = excerptOf(comment);
@@ -216,11 +204,10 @@ function discordPayload(
   label: string,
   title: string,
   action: string,
-  url: string | undefined,
+  url: string,
   comment: string | null,
 ): DeliveryPayload {
-  const bold = `**${escapeMarkdown(label)}**`;
-  const head = url ? `[${bold}](${url})` : bold;
+  const head = `[**${escapeMarkdown(label)}**](${url})`;
   const plainHead = title ? `${label} ${title}` : label;
   const message = `${emoji} ${title ? `${head} ${escapeMarkdown(title)}` : head}\n\n${escapeMarkdown(action)}`;
   const excerpt = excerptOf(comment);
@@ -242,31 +229,34 @@ function discordPayload(
 function pushPayload(
   title: string,
   action: string,
-  url: string | undefined,
+  url: string,
   notificationId: number,
 ): DeliveryPayload {
   return { title, text: action, url, tag: `inbox-${notificationId}` };
 }
 
 interface Messages {
-  email: (type: NotificationType, locale: Locale) => Promise<DeliveryPayload>;
-  telegram: (type: NotificationType) => DeliveryPayload;
-  slack: (type: NotificationType) => DeliveryPayload;
-  discord: (type: NotificationType) => DeliveryPayload;
-  push: (type: NotificationType, notificationId: number) => DeliveryPayload;
+  email: (type: EventType, locale: Locale) => Promise<DeliveryPayload>;
+  telegram: (type: EventType, locale: Locale) => DeliveryPayload;
+  slack: (type: EventType, locale: Locale) => DeliveryPayload;
+  discord: (type: EventType, locale: Locale) => DeliveryPayload;
+  push: (type: EventType, locale: Locale, notificationId: number) => DeliveryPayload;
 }
 
 // The copy of one event, about the issue or the document its rows point at. Null when
 // that is gone. A comment's event links to the comment.
 async function composeMessages(
   notifications: InsertedNotification[],
-  projectRow: { key: string; teamId: number; teamSlug: string | null },
+  projectRow: { key: string; teamId: number; teamSlug: string | null; workspaceSlug: string },
   actorName: string | null,
   commentId: number | null,
 ): Promise<Messages | null> {
-  const actor = actorName ?? 'Someone';
   const first = notifications[0];
-  const ref = teamRef({ id: projectRow.teamId, slug: projectRow.teamSlug });
+  const teamPath = webTeamPath({
+    id: projectRow.teamId,
+    slug: projectRow.teamSlug,
+    workspaceSlug: projectRow.workspaceSlug,
+  });
   if (first.documentId != null) {
     const documentId = first.documentId;
     const [documentRow] = await db
@@ -275,7 +265,7 @@ async function composeMessages(
       .where(eq(projectDocument.id, documentId));
     if (!documentRow) return null;
     const title = documentRow.title.trim();
-    const url = documentUrl(ref, projectRow.key, documentId);
+    const url = documentUrl(teamPath, projectRow.key, documentId);
     const [commentRow] =
       first.documentCommentId != null
         ? await db
@@ -290,19 +280,25 @@ async function composeMessages(
       : first.documentCommentId != null
         ? 'documentCommentMentioned'
         : 'documentMentioned';
-    const action = eventAction(first.type, actor, null, '');
-    const quoted = byGuest ? null : (commentRow?.body ?? null);
+    const comment = byGuest ? null : (commentRow?.body ?? null);
+    const titleIn = (locale: Locale) => title || emailWords(locale).untitled;
+    const actionIn = (locale: Locale) =>
+      eventAction(byGuest ? 'commented' : 'mentioned', locale, actorName, null, '');
     return {
       email: async (_type, locale) => {
-        const words = emailWords(locale);
-        const vars = { actor: actorName ?? words.someone, document: title || words.untitled };
+        const vars = {
+          actor: actorName ?? emailWords(locale).someone,
+          document: titleIn(locale),
+        };
         return { ...(await composeEmail(template, locale, vars, url)), url };
       },
-      telegram: () => documentTelegramPayload(title || 'Untitled', action, url),
-      slack: () => slackPayload('💬', title || 'Untitled', '', action, url, quoted),
-      discord: () => discordPayload('💬', title || 'Untitled', '', action, url, quoted),
-      push: (_type, notificationId) =>
-        pushPayload(title || 'Untitled', action, url, notificationId),
+      telegram: (_type, locale) => documentTelegramPayload(titleIn(locale), actionIn(locale), url),
+      slack: (_type, locale) =>
+        slackPayload('💬', titleIn(locale), '', actionIn(locale), url, comment),
+      discord: (_type, locale) =>
+        discordPayload('💬', titleIn(locale), '', actionIn(locale), url, comment),
+      push: (_type, locale, notificationId) =>
+        pushPayload(titleIn(locale), actionIn(locale), url, notificationId),
     };
   }
   if (first.issueId == null) return null;
@@ -314,8 +310,8 @@ async function composeMessages(
   const issueKey = issueRef(projectRow.key, issueRow.seq);
   const url =
     commentId != null
-      ? commentUrl(ref, projectRow.key, issueRow.seq, commentId)
-      : issueUrl(ref, projectRow.key, issueRow.seq);
+      ? commentUrl(teamPath, projectRow.key, issueRow.seq, commentId)
+      : issueUrl(teamPath, projectRow.key, issueRow.seq);
   // One issue event, so every 'state_changed' row points at the same activity row.
   const statusActivityId =
     notifications.find((n) => n.type === 'state_changed')?.sourceActivityId ?? null;
@@ -330,6 +326,8 @@ async function composeMessages(
           .from(issueActivity)
           .where(eq(issueActivity.id, commentId))
       : [];
+  const actionIn = (type: EventType, locale: Locale) =>
+    eventAction(type, locale, actorName, stateChange, emoji);
   return {
     email: async (type, locale) => {
       const vars = {
@@ -342,39 +340,28 @@ async function composeMessages(
       };
       return { ...(await composeEmail(EMAIL_TEMPLATE[type], locale, vars, url)), url };
     },
-    telegram: (type) =>
-      telegramPayload(
-        type,
-        issueKey,
-        issueRow.title,
-        eventAction(type, actor, stateChange, emoji),
-        url,
-      ),
-    slack: (type) =>
+    telegram: (type, locale) =>
+      telegramPayload(type, issueKey, issueRow.title, actionIn(type, locale), url),
+    slack: (type, locale) =>
       slackPayload(
         EVENT_EMOJI[type],
         issueKey,
         issueRow.title,
-        eventAction(type, actor, stateChange, emoji),
+        actionIn(type, locale),
         url,
         commentRow?.body ?? null,
       ),
-    discord: (type) =>
+    discord: (type, locale) =>
       discordPayload(
         EVENT_EMOJI[type],
         issueKey,
         issueRow.title,
-        eventAction(type, actor, stateChange, emoji),
+        actionIn(type, locale),
         url,
         commentRow?.body ?? null,
       ),
-    push: (type, notificationId) =>
-      pushPayload(
-        `${issueKey} ${issueRow.title}`,
-        eventAction(type, actor, stateChange, emoji),
-        url,
-        notificationId,
-      ),
+    push: (type, locale, notificationId) =>
+      pushPayload(`${issueKey} ${issueRow.title}`, actionIn(type, locale), url, notificationId),
   };
 }
 
@@ -389,6 +376,9 @@ export async function enqueueOutbound(
 ): Promise<void> {
   if (notifications.length === 0) return;
   const projectId = notifications[0].projectId;
+  // A page of a team or of the workspace is told in the inbox alone: delivery reads its channels
+  // and preferences through a project.
+  if (projectId === null) return;
 
   const [projectRow] = await db
     .select({
@@ -397,9 +387,11 @@ export async function enqueueOutbound(
       teamId: project.teamId,
       teamSlug: team.slug,
       workspaceId: team.workspaceId,
+      workspaceSlug: workspace.slug,
     })
     .from(project)
     .innerJoin(team, eq(team.id, project.teamId))
+    .innerJoin(workspace, eq(workspace.id, team.workspaceId))
     .where(eq(project.id, projectId));
   if (!projectRow) return;
 
@@ -463,7 +455,7 @@ export async function enqueueOutbound(
 
   // Everyone told the same thing in one language gets the same email, composed once.
   const emails = new Map<string, Promise<DeliveryPayload>>();
-  const emailFor = (type: NotificationType, locale: Locale) => {
+  const emailFor = (type: EventType, locale: Locale) => {
     const key = `${type}:${locale}`;
     const email = emails.get(key) ?? messages.email(type, locale);
     emails.set(key, email);
@@ -475,13 +467,14 @@ export async function enqueueOutbound(
     const prefs = prefsByUser.get(n.userId);
     const email = emailById.get(n.userId);
     if (!prefs || !email) continue; // not opted in, or deactivated
+    const locale = localeByUser.get(n.userId) ?? DEFAULT_LOCALE;
 
     if (emailEnabled && prefs.emailEvents[n.type]) {
       out.push({
         projectId,
         channel: 'email',
         recipient: email,
-        payload: await emailFor(n.type, localeByUser.get(n.userId) ?? DEFAULT_LOCALE),
+        payload: await emailFor(n.type, locale),
       });
     }
     if (telegramEnabled && prefs.telegramEvents[n.type]) {
@@ -493,7 +486,7 @@ export async function enqueueOutbound(
           projectId,
           channel: 'telegram',
           recipient: chatId,
-          payload: messages.telegram(n.type),
+          payload: messages.telegram(n.type, locale),
         });
       }
     }
@@ -506,7 +499,7 @@ export async function enqueueOutbound(
           projectId,
           channel: 'slack',
           recipient: slackUserId,
-          payload: messages.slack(n.type),
+          payload: messages.slack(n.type, locale),
         });
       }
     }
@@ -518,7 +511,7 @@ export async function enqueueOutbound(
           projectId,
           channel: 'discord',
           recipient: discordUserId,
-          payload: messages.discord(n.type),
+          payload: messages.discord(n.type, locale),
         });
       }
     }
@@ -529,7 +522,7 @@ export async function enqueueOutbound(
           projectId,
           channel: 'push',
           recipient: String(subscriptionId),
-          payload: messages.push(n.type, n.id),
+          payload: messages.push(n.type, locale, n.id),
         });
       }
     }

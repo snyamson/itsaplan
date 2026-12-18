@@ -36,12 +36,13 @@ export default function DocumentShareGuest({
   const onEditor = useCallback((next: Editor | null) => setEditor(next), []);
   const panels = useDocumentEditorPanels(null);
   const guest = useDocumentGuest();
-  const { document, project } = shared;
+  const { document, space } = shared;
+  const spaceKey = space.key ?? '';
   const editing = level === 'edit';
   const [saved, setSaved] = useState(document);
   const collaboration = useDocumentCollaboration({
     editor,
-    projectKey: project.key,
+    spaceKey,
     document: saved as unknown as ProjectDocument,
     userId: 'guest',
     enabled: editing,
@@ -57,7 +58,7 @@ export default function DocumentShareGuest({
   }, [editing, editor, document]);
   useDocumentCommentMarks(
     editor,
-    project.key,
+    spaceKey,
     document.id,
     panels.showThread,
     version,
@@ -119,7 +120,7 @@ export default function DocumentShareGuest({
       {panels.commentsOpen && (
         <DocumentCommentsPanel
           editor={editor}
-          projectKey={project.key}
+          spaceKey={spaceKey}
           documentId={document.id}
           version={version}
           selection={panels.commentSelection}

@@ -19,6 +19,13 @@ export const BUDGET_WORDS: Record<Locale, BudgetWords> = {
     eachPerson: 'One person',
     periods: { day: 'day', week: 'week', month: 'month' },
   },
+  de: {
+    subject: 'KI-Budget bei {percent} %: {name}',
+    spent: 'Verbrauch von {name}: {spent} von {limit} (Zeitraum: {period}).',
+    stops: 'Ist das Budget aufgebraucht, starten die betroffenen Agenten keine neuen Läufe.',
+    eachPerson: 'Eine Person',
+    periods: { day: 'Tag', week: 'Woche', month: 'Monat' },
+  },
   uk: {
     subject: 'Бюджет ШІ на {percent}%: {name}',
     spent: '{name}: витрачено {spent} з бюджету {limit} (період: {period}).',

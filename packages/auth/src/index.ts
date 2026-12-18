@@ -1,12 +1,5 @@
 import { createHash, randomInt } from 'node:crypto';
-import {
-  TEAM_SLUG_PATTERN,
-  createWorkspace,
-  db,
-  insertOwnedTeam,
-  isReservedSlug,
-  type DbExecutor,
-} from '@repo/db';
+import { createWorkspace, db, freeSlug, insertOwnedTeam, slugStem } from '@repo/db';
 import { and, eq, gt, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm';
 import { betterAuth, type BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
@@ -539,10 +532,12 @@ export async function ensurePersonalWorkspace(account: {
       .limit(1);
     if (owned || agent) return;
     const local = person.email.split('@')[0]!;
+    const stem = slugStem(local) || 'team';
     const workspaceId = await createWorkspace(
       tx,
       (person.name.trim() || local).slice(0, 60),
       userId,
+      await freeSlug(tx, stem),
     );
     const [inTeam] = await tx
       .select({ n: sql`1` })
@@ -550,35 +545,9 @@ export async function ensurePersonalWorkspace(account: {
       .where(eq(schema.teamMember.userId, userId))
       .limit(1);
     if (inTeam || invited) return;
-    const slug = await freeTeamSlug(tx, local);
-    await insertOwnedTeam(tx, workspaceId, local.slice(0, 60), userId, slug);
+    await insertOwnedTeam(tx, workspaceId, local.slice(0, 60), userId, await freeSlug(tx, stem));
   });
   settled.add(userId);
-}
-
-// The slug of a first team, made from the local part of an address the way the web app
-// suggests one from a name. One that is too short, reserved or taken gets a random
-// suffix, and the check repeats until the slug is free. The stem is cut to 36 characters
-// so a dash and the suffix fit in the 40 a slug may have.
-async function freeTeamSlug(executor: DbExecutor, local: string): Promise<string> {
-  const stem =
-    local
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^[^a-z]+/, '')
-      .slice(0, 36)
-      .replace(/-+$/, '') || 'team';
-  const valid = new RegExp(TEAM_SLUG_PATTERN);
-  let candidate = stem;
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const free =
-      valid.test(candidate) &&
-      !isReservedSlug(candidate) &&
-      (await executor.$count(schema.team, eq(schema.team.slug, candidate))) === 0;
-    if (free) break;
-    candidate = `${stem}-${randomSuffix()}`;
-  }
-  return candidate;
 }
 
 // A new account has already seen the release it signed up on, so the "what's new" screen
@@ -593,6 +562,36 @@ async function startOnRunningRelease(userId: string, headers?: Headers): Promise
       seenVersion: rootPackage.version,
     })
     .onConflictDoNothing();
+}
+
+// What happens to an account once its address may be used: at sign-up, or when it is confirmed
+// where the instance requires confirmation, by the link, a magic link, a provider or god.
+// apps/api sets it (autoJoin in the auth settings): the seat and lock checks it needs are the
+// api's. It runs once per account, marked by readyAt. A failure is logged and never fails the
+// sign-up.
+type AccountReadyHandler = (account: { id: string; email: string }) => Promise<void>;
+let onAccountReady: AccountReadyHandler = async () => {};
+
+export function setAccountReadyHandler(next: AccountReadyHandler): void {
+  onAccountReady = next;
+}
+
+export async function accountReady(account: { id: string; email: string }): Promise<void> {
+  const [first] = await db
+    .update(schema.user)
+    .set({ readyAt: new Date() })
+    .where(and(eq(schema.user.id, account.id), isNull(schema.user.readyAt)))
+    .returning({ id: schema.user.id });
+  if (!first) return;
+  try {
+    await onAccountReady(account);
+  } catch (err) {
+    console.error('[auth] account ready handler failed:', err);
+  }
+}
+
+async function addressUsable(account: { emailVerified: boolean }): Promise<boolean> {
+  return account.emailVerified || !(await getAuthSettings()).requireEmailVerification;
 }
 
 // After an account stops owning a workspace (it deleted or handed over its own), so the
@@ -796,6 +795,13 @@ function createAuth() {
           input: false,
           returned: false,
         },
+        // When the account was set up once its address could be used (accountReady).
+        readyAt: {
+          type: 'date',
+          required: false,
+          input: false,
+          returned: false,
+        },
       },
     },
 
@@ -966,6 +972,14 @@ function createAuth() {
           after: async (user, ctx) => {
             await ensurePersonalWorkspace(user);
             await startOnRunningRelease(user.id, ctx?.headers);
+            if (await addressUsable(user)) await accountReady(user);
+          },
+        },
+        // Every confirmation of an address updates the account through here: the link, a magic
+        // link and a provider that vouches for it.
+        update: {
+          after: async (user) => {
+            if (await addressUsable(user)) await accountReady(user);
           },
         },
       },
@@ -1140,9 +1154,17 @@ function createAuth() {
 let instance: ReturnType<typeof createAuth> | undefined;
 const instanceOf = () => (instance ??= createAuth());
 
+// The instance is built on first use. A copy of its keys, as the better-auth CLI makes of the
+// config it loads (auth:generate), reads the built instance too.
 export const auth = new Proxy({} as ReturnType<typeof createAuth>, {
   get: (_target, key) => Reflect.get(instanceOf(), key),
   has: (_target, key) => Reflect.has(instanceOf(), key),
+  ownKeys: () => Reflect.ownKeys(instanceOf()),
+  getOwnPropertyDescriptor: (_target, key) => {
+    const descriptor = Reflect.getOwnPropertyDescriptor(instanceOf(), key);
+    // A proxy may not report a property its empty target lacks as non-configurable.
+    return descriptor && { ...descriptor, configurable: true };
+  },
 });
 
 export type Auth = typeof auth;
@@ -1208,6 +1230,7 @@ export {
 export type {
   RegistrationMode,
   AuthSettings,
+  AutoJoin,
   InstanceEmailDto,
   InstanceEmailPatch,
   EmailTemplateSettings,

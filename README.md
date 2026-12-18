@@ -7,7 +7,7 @@
 Use it as a regular issue tracker from day one. When you are ready, give an agent an issue the
 way you give it to a colleague, and review the result yourself or let another agent check it.
 Put agents on a schedule, or build a workflow that passes an issue from agent to agent.
-Self-hosted, on your own server.
+Self-hosted on your own server, or hosted for you in It's a Plan Cloud.
 
 <a href="https://trendshift.io/repositories/95056?utm_source=repository-badge&utm_medium=badge&utm_campaign=badge-repository-95056" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/95056" alt="#8 Repository of the Day on GitHub Trending" width="250" height="55"/></a>
 <a href="https://trendshift.io/repositories/95056?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-95056" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/95056/daily?language=TypeScript" alt="#13 TypeScript Repository of the Day on Trendshift" width="250" height="55"/></a>
@@ -15,15 +15,16 @@ Self-hosted, on your own server.
 [Leave a review on Product Hunt](https://www.producthunt.com/products/it-s-a-plan/reviews) ·
 [Follow updates on Threads](https://www.threads.com/@itsaplandev)
 
+<a href="https://itsaplan.dev/cloud"><img src="assets/cloud-button.svg" alt="Try Cloud for $0" height="40" /></a>
 <a href="https://railway.com/deploy/its-a-plan?referralCode=lQ5O6i&utm_medium=integration&utm_source=button&utm_campaign=itsaplan"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="40" /></a>
 <a href="docs/coolify.md"><img src="assets/coolify-button.svg" alt="Deploy on Coolify" height="40" /></a>
-<a href="docs/self-hosting.md"><img src="assets/docker-button.svg" alt="Self-host with Docker" height="40" /></a>
 <a href="https://itsaplan.dev/pro"><img src="assets/pro-button.svg" alt="Deploy Pro version" height="40" /></a>
 
 <img src="assets/screenshots/tour.gif" alt="Board, timeline, initiatives, cycles, docs, notes, dashboards, AI agents, schedules, and workflows" width="100%" />
 
 **Trusted by**
 
+<a href="https://www.naaslabs.com/"><img src="assets/teams/naas-labs.svg" alt="NaaS Labs" height="40" /></a>
 <a href="https://originmeals.sa/"><img src="assets/teams/origin-meals.png" alt="ORIGIN MEALS" height="40" /></a>
 <a href="https://locomotive.agency/"><img src="assets/teams/locomotive.svg" alt="LOCOMOTIVE Agency" height="40" /></a>
 <a href="https://www.lawaken.com/"><img src="assets/teams/lawaken.png" alt="Lawaken" height="40" /></a>
@@ -37,7 +38,7 @@ Self-hosted, on your own server.
 
 ## Why It's a Plan
 
-An open source, self-hosted issue tracker. Use it in one of three ways:
+An open source issue tracker, on your own server or in our cloud. Use it in one of three ways:
 
 - **Tracker.** The boards, timelines and docs your team already uses, on your own server, with
   no price per seat, forever.
@@ -54,7 +55,7 @@ An open source, self-hosted issue tracker. Use it in one of three ways:
 | Product management | Kanban, table, timeline, and calendar views · cycles · custom fields · dashboards · docs · notes boards · project templates · import from Linear, Trello, and Plane |
 | AI agents | Agents as project members · internal on any model, or external on your coding CLI · runs start on an @mention, an assignment, or a schedule |
 | Platform | REST API with OpenAPI · MCP server · webhooks · pull requests from 5 forges · SSO over OIDC and SCIM · passkeys and Google sign-in |
-| 14 languages | English · Українська · Русский · 简体中文 · 繁體中文 · العربية · Français · فارسی · Português (Brasil) · Bahasa Indonesia · Español · 한국어 · Türkçe · Italiano |
+| 15 languages | English · Українська · Русский · 简体中文 · 繁體中文 · العربية · Français · فارسی · Português (Brasil) · Bahasa Indonesia · Español · 한국어 · Türkçe · Italiano · Deutsch |
 
 <details>
 <summary><b>Product management</b>: the full list</summary>
@@ -72,7 +73,8 @@ An open source, self-hosted issue tracker. Use it in one of three ways:
   files, comments, @mentions, and links to issues
 - Notes boards: sticky notes on a canvas, with colors, checklists, and connections
 - Share a view, an issue, or a document by public link, read-only and without sign-in
-- Initiatives that group and track related work inside a project
+- Initiatives that track related work across projects, led by a team or global to the
+  workspace, as a table or a timeline
 - Project templates: save a project as a template for your team, or publish it to the gallery
   at itsaplan.dev
 - Import projects from [Linear](docs/importing-from-linear.md),
@@ -123,11 +125,39 @@ An open source, self-hosted issue tracker. Use it in one of three ways:
 
 </details>
 
-## Team and Pro
+## It's a Plan Cloud
+
+<a href="https://itsaplan.dev/cloud"><img src="assets/cloud-button.svg" alt="Try Cloud for $0" height="40" /></a>
+
+We run it for you, with no server to set up or update. You get a ready address such as
+`acme.itsaplan.cloud` and a separate database, backed up every day. Cloud is in beta.
+
+| | Start | Team | Business |
+| --- | :-: | :-: | :-: |
+| | $20 a month<br>or $200 a year | $49 a month<br>or $490 a year | $199 a month<br>or $1,990 a year |
+| License included | Team | Team | Pro |
+| People | Unlimited | Unlimited | Unlimited |
+| Issues, docs, notes | Unlimited | Unlimited | Unlimited |
+| Teams | 3 | Unlimited | Unlimited |
+| Internal agent runs at once | 3 | 10 | 25 |
+| Each run | Up to 20 min | Up to 30 min | Up to 60 min |
+| Schedules | Every hour | Every 15 min | Every 5 min |
+| Run traces kept | 30 days | 90 days | 1 year |
+| Storage | 100 GB | 250 GB | 1.5 TB |
+| One file | Up to 25 MB | Up to 50 MB | Up to 90 MB |
+| API requests per key | 300 a minute | 1,000 a minute | 2,000 a minute |
+| SSO, audit log, portal | — | — | ✓ |
+
+Every plan starts with a 7-day free trial. Agents run on your own model keys, and your provider
+bills you for the tokens. External agents run on your own machine and have no limit.
+
+[See the Cloud plans →](https://itsaplan.dev/cloud)
+
+## Self-hosted Team and Pro
 
 <a href="https://itsaplan.dev/pro"><img src="assets/pro-banner.svg" alt="It's a Plan Team: run your issue tracker up to 91% cheaper than Linear, Jira, Asana and Plane. $240 a year for the whole instance, any number of people." width="100%" /></a>
 
-Bring the whole team. Team and Pro add full control over workspaces, agents and spend.
+Bring the whole team to your own server. Team and Pro add full control over workspaces, agents and spend.
 
 > [!TIP]
 > **Team is $240 a year, Pro is $500 a year, for the whole instance, 1 person or 500.** Each
@@ -145,6 +175,10 @@ Bring the whole team. Team and Pro add full control over workspaces, agents and 
 | Import from Plane, Linear, Trello | ✓ | ✓ | ✓ |
 | Import from Jira and Asana | — | ✓ | ✓ |
 | Fast Deploy | — | ✓ | ✓ |
+| **Reports** | | | |
+| Progress of a cycle and an initiative | ✓ | ✓ | ✓ |
+| Cumulative flow, cycle time, issue age | — | ✓ | ✓ |
+| Timesheet and pivot table | — | ✓ | ✓ |
 | **AI agents** | | | |
 | Agents, schedules, MCP | ✓ | ✓ | ✓ |
 | Agent workflows and Pro tools | — | ✓ | ✓ |
@@ -177,6 +211,11 @@ Without a valid key, the instance runs as Community. Your data stays when you sw
 
 ## Getting started
 
+### Start on Cloud
+
+[Start a 7-day Cloud trial](https://itsaplan.dev/cloud) and pick an address for your workspace.
+There is nothing to install. See [It's a Plan Cloud](#its-a-plan-cloud).
+
 ### Deploy on Railway — recommended
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/its-a-plan?referralCode=lQ5O6i&utm_medium=integration&utm_source=button&utm_campaign=itsaplan)
@@ -188,7 +227,8 @@ explains why, and what to do after the deploy.
 ### Fast Deploy for Team and Pro
 
 With a Team or Pro license, [Fast Deploy](https://itsaplan.dev/account/hosting) installs it on
-a new server in your Hetzner, Vultr or DigitalOcean account. See [Team and Pro](#team-and-pro).
+a new server in your Hetzner, Vultr or DigitalOcean account. See
+[Self-hosted Team and Pro](#self-hosted-team-and-pro).
 
 ### Try it on your machine
 

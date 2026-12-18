@@ -2,22 +2,19 @@ import { db, documentCollaboration, documentStep, projectDocument } from '@repo/
 import { and, eq, sql } from 'drizzle-orm';
 import { Step, Mapping } from '@tiptap/pm/transform';
 import { DOCUMENT_BLOCK_TYPES } from '@repo/editor';
-import { markdownToDocumentJson } from '@repo/editor/markdown';
-import { JSDOM } from 'jsdom';
 import { HttpError } from '#shared/lib';
 import { assertValidDocumentContentJson } from './service';
 import { collaborationSchema } from './collaboration-schema';
 import { documentVisibleTo } from './access';
+import { documentJsonOf } from './markdown';
 import { documentMentionHandles, fanOutTextMentions } from './mentions';
 import { documentJsonToMarkdown } from './markdown-export';
-
-// jsdom runs no scripts and fetches nothing unless asked to.
-const { window } = new JSDOM('');
+import { inSpace, type DocumentSpace } from './space';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function lockVisibleDocument(
   tx: Transaction,
-  projectId: number,
+  space: DocumentSpace,
   documentId: number,
   userId: string | null,
   editing = false,
@@ -25,7 +22,7 @@ export async function lockVisibleDocument(
   const [document] = await tx
     .select()
     .from(projectDocument)
-    .where(visibleDocument(projectId, documentId, userId))
+    .where(visibleDocument(space, documentId, userId))
     .for('update');
   if (!document) throw new HttpError(404, 'Document not found');
   if (editing && (document.isLocked || document.archivedAt))
@@ -34,19 +31,19 @@ export async function lockVisibleDocument(
 }
 
 export async function openDocumentSession(
-  projectId: number,
+  space: DocumentSpace,
   documentId: number,
   userId: string | null,
 ) {
   return db.transaction(async (tx) => {
-    const document = await lockVisibleDocument(tx, projectId, documentId, userId, true);
+    const document = await lockVisibleDocument(tx, space, documentId, userId, true);
     const [existing] = await tx
       .select()
       .from(documentCollaboration)
       .where(eq(documentCollaboration.documentId, documentId));
     if (existing && document.contentJson) return { ...existing, contentJson: document.contentJson };
     // A page written as Markdown has no editor JSON until its first session.
-    const json = document.contentJson ?? markdownToDocumentJson(document.content, window);
+    const json = document.contentJson ?? documentJsonOf(document.content);
     assertValidDocumentContentJson(json);
     let normalized: Record<string, unknown>;
     try {
@@ -82,7 +79,7 @@ export async function openDocumentSession(
 }
 
 export async function getDocumentSteps(
-  projectId: number,
+  space: DocumentSpace,
   documentId: number,
   userId: string | null,
   epoch: string,
@@ -114,7 +111,7 @@ export async function getDocumentSteps(
       ), '[]') as steps
     from project_document
     left join document_collaboration s on s.document_id = project_document.id
-    where ${visibleDocument(projectId, documentId, userId)}
+    where ${visibleDocument(space, documentId, userId)}
   `);
   if (!session) throw new HttpError(404, 'Document not found');
   if (session.version === null || session.epoch !== epoch)
@@ -135,7 +132,7 @@ export async function getDocumentSteps(
 // A save runs every few seconds while the user types, so the session's steps, history, comment
 // anchors and the page are written in one statement.
 export async function saveDocumentSteps(
-  projectId: number,
+  space: DocumentSpace,
   documentId: number,
   userId: string | null,
   input: {
@@ -150,7 +147,7 @@ export async function saveDocumentSteps(
 ) {
   const updatedAt = new Date().toISOString();
   const { saved, previous, contentJson, content } = await db.transaction(async (tx) => {
-    const document = await lockVisibleDocument(tx, projectId, documentId, userId, true);
+    const document = await lockVisibleDocument(tx, space, documentId, userId, true);
     // Read after the lock: a save that waited for it sees the session the previous save left.
     // set_config marks this transaction as the session's own write, so the page keeps the session.
     const [session] = await tx.execute<{
@@ -247,7 +244,7 @@ export async function saveDocumentSteps(
   // not start an agent run.
   if (userId !== null)
     await fanOutTextMentions({
-      projectId,
+      space,
       documentId,
       before: documentMentionHandles({ content: '', contentJson: previous }),
       after: documentMentionHandles({ content, contentJson }),
@@ -256,10 +253,6 @@ export async function saveDocumentSteps(
   return { ...saved, updatedAt };
 }
 
-function visibleDocument(projectId: number, documentId: number, userId: string | null) {
-  return and(
-    eq(projectDocument.id, documentId),
-    eq(projectDocument.projectId, projectId),
-    documentVisibleTo(userId),
-  );
+function visibleDocument(space: DocumentSpace, documentId: number, userId: string | null) {
+  return and(eq(projectDocument.id, documentId), inSpace(space), documentVisibleTo(userId));
 }

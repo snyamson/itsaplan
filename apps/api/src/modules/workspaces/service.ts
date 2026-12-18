@@ -3,7 +3,17 @@ import {
   aiAgent,
   createWorkspace,
   db,
+  documentAsset,
+  freeSlug,
+  lockWorkspaceStorage,
+  initiative,
+  isReservedSlug,
+  previousSlugAfter,
+  releaseSlug,
+  slugStem,
+  slugTaken,
   project,
+  projectDocument,
   team,
   teamMember,
   user,
@@ -19,14 +29,18 @@ import {
   exists,
   ilike,
   inArray,
+  isNull,
   ne,
   notExists,
   or,
   sql,
   type SQL,
 } from 'drizzle-orm';
+import { deleteObjects } from '@repo/storage';
+import { transliterate } from 'transliteration';
 import { requireUser, type AuthUser } from '#shared/access';
-import { HttpError } from '#shared/lib';
+import { HttpError, likePattern, pgErrorCode } from '#shared/lib';
+import type { JoinRequestResponders } from '#shared/join-request-responders';
 import { getLimits, getOwnedWorkspaceLimit, tightestLimit } from '#shared/limits';
 import {
   assertWorkspaceOpen,
@@ -35,11 +49,17 @@ import {
 } from '#shared/workspace-locks';
 import { getAgentSettings, getSharingSettings } from '#modules/settings/service';
 import {
+  deleteUnusedAvatars,
+  removeAvatarImage,
+  uploadAvatarImage,
+} from '#modules/avatars/service';
+import {
   projectGrantOf,
   workspaceRoleGrant,
   type ProjectGrant,
   type WorkspaceGrant,
 } from '#shared/workspace-roles';
+import { notifyPendingJoinRequests } from '#modules/join-requests/service';
 import type { TeamStanding } from '#modules/teams/service';
 
 export type WorkspaceRole = 'owner' | 'admin';
@@ -173,6 +193,13 @@ export async function assertMayCreateTeam(workspaceId: number, userId: string): 
   await assertWorkspaceOpen(workspaceId);
 }
 
+// Whether the workspace is one of those the person sees (listWorkspaces).
+export async function seesWorkspace(workspaceId: number, userId: string): Promise<boolean> {
+  return (
+    (await getWorkspaceRole(workspaceId, userId)) !== null || inWorkspaceTeam(workspaceId, userId)
+  );
+}
+
 async function inWorkspaceTeam(workspaceId: number, userId: string): Promise<boolean> {
   const [row] = await db
     .select({ id: user.id })
@@ -187,7 +214,10 @@ export async function listWorkspaces(userId: string) {
     .select({
       id: workspace.id,
       name: workspace.name,
+      slug: workspace.slug,
+      previousSlug: workspace.previousSlug,
       color: workspace.color,
+      image: workspace.image,
       teamCreation: workspace.teamCreation,
       role: workspaceManager.role,
     })
@@ -228,12 +258,21 @@ export async function getWorkspace(workspaceId: number, role: WorkspaceRole) {
     .select({
       id: workspace.id,
       name: workspace.name,
+      slug: workspace.slug,
+      previousSlug: workspace.previousSlug,
       managerCount: db.$count(workspaceManager, eq(workspaceManager.workspaceId, workspace.id)),
       color: workspace.color,
+      image: workspace.image,
       teamCreation: workspace.teamCreation,
+      joinRequestResponders: workspace.joinRequestResponders,
       maxConcurrentRuns: workspace.maxConcurrentRuns,
       sharingEnabled: workspace.sharingEnabled,
       sharingTeamsOnly: workspace.sharingTeamsOnly,
+      pageCount: db.$count(projectDocument, docsPageOf(workspaceId)),
+      privatePageCount: db.$count(
+        projectDocument,
+        and(docsPageOf(workspaceId), eq(projectDocument.isPrivate, true)),
+      ),
     })
     .from(workspace)
     .where(eq(workspace.id, workspaceId));
@@ -249,6 +288,7 @@ export async function getWorkspace(workspaceId: number, role: WorkspaceRole) {
   return {
     ...row,
     teamCreation: row.teamCreation as TeamCreation,
+    joinRequestResponders: row.joinRequestResponders as JoinRequestResponders,
     maxConcurrentRunsCap: await runLimitCap(workspaceId),
     sharingAvailable,
     sharingTeams,
@@ -280,13 +320,68 @@ export async function projectSharingEnabled(projectId: number): Promise<boolean>
     .innerJoin(team, eq(team.id, project.teamId))
     .innerJoin(workspace, eq(workspace.id, team.workspaceId))
     .where(eq(project.id, projectId));
-  if (!row || (await lockedWorkspaceIds()).has(row.workspaceId)) return false;
-  return row.enabled && (!row.teamsOnly || row.selected);
+  return row ? sharingAllowed(row, await lockedWorkspaceIds()) : false;
 }
 
-// Whether a team of the workspace has a project or an AI agent: people's work, which a
-// deleted workspace would take with it.
+// Whether a page of a team, or of the workspace, may have a public link: by the same rules as a
+// project of that team. The workspace's own pages belong to no team, so a workspace that lets
+// only chosen teams share keeps them closed.
+export async function spaceSharingEnabled(
+  workspaceId: number,
+  teamId: number | null,
+): Promise<boolean> {
+  if (!(await getSharingSettings()).enabled) return false;
+  const [row] = await db
+    .select({
+      workspaceId: workspace.id,
+      enabled: workspace.sharingEnabled,
+      teamsOnly: workspace.sharingTeamsOnly,
+    })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId));
+  if (!row) return false;
+  let selected = false;
+  if (teamId !== null) {
+    const [owner] = await db
+      .select({ selected: team.sharingSelected })
+      .from(team)
+      .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)));
+    if (!owner) return false;
+    selected = owner.selected;
+  }
+  return sharingAllowed({ ...row, selected }, await lockedWorkspaceIds());
+}
+
+// The workspace and team side of projectSharingEnabled, for a caller that read the row and the
+// instance setting itself.
+export function sharingAllowed(
+  row: { workspaceId: number; enabled: boolean; teamsOnly: boolean; selected: boolean },
+  locked: Set<number>,
+): boolean {
+  return !locked.has(row.workspaceId) && row.enabled && (!row.teamsOnly || row.selected);
+}
+
+// A page of the workspace's own Docs or of a team's, outside the projects.
+function docsPageOf(workspaceId: number) {
+  return and(eq(projectDocument.workspaceId, workspaceId), isNull(projectDocument.projectId))!;
+}
+
+// Whether the workspace holds people's work: an initiative, a Docs page, or a team of it with a
+// project or an AI agent. A workspace without any goes with its owner's deleted account.
 export async function workspaceHoldsWork(workspaceId: number): Promise<boolean> {
+  if (await holdsTeamWork(workspaceId)) return true;
+  return (await db.$count(projectDocument, eq(projectDocument.workspaceId, workspaceId))) > 0;
+}
+
+// Whether the workspace has an initiative, or a team of it a project or an AI agent: the work
+// its owner deletes before the workspace. Its Docs pages go with it.
+async function holdsTeamWork(workspaceId: number): Promise<boolean> {
+  const [anyInitiative] = await db
+    .select({ id: initiative.id })
+    .from(initiative)
+    .where(eq(initiative.workspaceId, workspaceId))
+    .limit(1);
+  if (anyInitiative) return true;
   const [row] = await db
     .select({ id: team.id })
     .from(team)
@@ -315,10 +410,10 @@ export async function workspaceHoldsWork(workspaceId: number): Promise<boolean> 
 
 export type WorkspaceDeletion = 'allowed' | 'work';
 
-// Whether the owner may delete the workspace, and if not, why: one whose teams hold work
-// keeps it until its projects and AI agents are gone.
+// Whether the owner may delete the workspace, and if not, why: one with initiatives, or whose
+// teams hold projects or AI agents, is kept until those are gone.
 export async function workspaceDeletion(workspaceId: number): Promise<WorkspaceDeletion> {
-  return (await workspaceHoldsWork(workspaceId)) ? 'work' : 'allowed';
+  return (await holdsTeamWork(workspaceId)) ? 'work' : 'allowed';
 }
 
 // Its teams go with it; their people keep their accounts and their other teams. An owner
@@ -326,11 +421,64 @@ export async function workspaceDeletion(workspaceId: number): Promise<WorkspaceD
 // else while personal workspaces are on.
 export async function deleteWorkspace(workspaceId: number, ownerId: string): Promise<void> {
   if ((await workspaceDeletion(workspaceId)) === 'work') {
-    throw new HttpError(409, 'Delete the projects and AI agents of its teams first');
+    throw new HttpError(
+      409,
+      'Delete the projects and AI agents of its teams and its initiatives first',
+    );
   }
-  await db.delete(workspace).where(eq(workspace.id, workspaceId));
+  const { pageKeys, avatars } = await db.transaction(async (tx) => {
+    // Taken as an upload to a page takes it, so no file is stored between the read and the delete.
+    await lockWorkspaceStorage(tx, workspaceId);
+    const assets = await tx
+      .select({ s3Key: documentAsset.s3Key })
+      .from(documentAsset)
+      .innerJoin(projectDocument, eq(projectDocument.id, documentAsset.documentId))
+      .where(eq(projectDocument.workspaceId, workspaceId));
+    const avatars = await workspaceAvatars(workspaceId, tx);
+    await tx.delete(workspace).where(eq(workspace.id, workspaceId));
+    return { pageKeys: assets.map((asset) => asset.s3Key), avatars };
+  });
+  await deleteObjects(pageKeys);
+  await deleteUnusedAvatars(avatars);
   forgetPersonalWorkspace(ownerId);
   forgetWorkspaceLocks();
+}
+
+// The avatars of the workspace and of its teams, read before a delete removes their rows.
+export async function workspaceAvatars(
+  workspaceId: number,
+  executor: DbExecutor = db,
+): Promise<(string | null)[]> {
+  const rows = await executor
+    .select({ own: workspace.image, team: team.image })
+    .from(workspace)
+    .leftJoin(team, eq(team.workspaceId, workspace.id))
+    .where(eq(workspace.id, workspaceId));
+  return rows.flatMap((row) => [row.own, row.team]);
+}
+
+async function workspaceImage(workspaceId: number): Promise<string | null> {
+  const [row] = await db
+    .select({ image: workspace.image })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId));
+  return row?.image ?? null;
+}
+
+async function setWorkspaceImage(workspaceId: number, image: string | null): Promise<void> {
+  await db.update(workspace).set({ image }).where(eq(workspace.id, workspaceId));
+}
+
+export async function replaceWorkspaceAvatar(workspaceId: number, file: unknown): Promise<string> {
+  return uploadAvatarImage(await workspaceImage(workspaceId), file, (image) =>
+    setWorkspaceImage(workspaceId, image),
+  );
+}
+
+export async function clearWorkspaceAvatar(workspaceId: number): Promise<void> {
+  await removeAvatarImage(await workspaceImage(workspaceId), (image) =>
+    setWorkspaceImage(workspaceId, image),
+  );
 }
 
 export type WorkspaceCreationBlock = 'restricted' | 'limit';
@@ -381,32 +529,46 @@ export async function createOwnWorkspace(current: AuthUser, name: string): Promi
       throw new HttpError(403, 'Only the instance owner can create workspaces');
     }
     if (reason === 'limit') throw new HttpError(409, 'You already own a workspace');
-    return createWorkspace(tx, name, current.id);
+    const slug = await freeSlug(tx, slugStem(transliterate(name)) || 'workspace');
+    return withSlugConflict(() => createWorkspace(tx, name, current.id, slug));
   });
   forgetWorkspaceLocks();
   return id;
 }
 
-// A manager renames and recolours it and turns sharing on or off; who creates teams, how
-// many agents run at once and which teams may share are the owner's to decide, so an admin
-// cannot let themselves create teams. Sharing has nothing to set while the instance has it
-// off.
+// A manager renames and recolours it and turns sharing on or off; its slug, who creates
+// teams, who answers requests to join, how many agents run at once and which teams may share
+// are the owner's to decide, so an admin cannot let themselves create teams. Sharing has
+// nothing to set while the instance has it off.
 export async function updateWorkspace(
   workspaceId: number,
   role: WorkspaceRole,
   patch: {
     name?: string;
+    slug?: string;
     color?: string | null;
     teamCreation?: TeamCreation;
     maxConcurrentRuns?: number;
     sharingEnabled?: boolean;
     sharingTeamsOnly?: boolean;
     sharingTeamIds?: number[];
+    joinRequestResponders?: JoinRequestResponders;
+    joinRequestResponderIds?: string[];
   },
 ): Promise<void> {
-  const { sharingTeamIds, ...columns } = patch;
+  const { sharingTeamIds, joinRequestResponderIds, ...columns } = patch;
   if (patch.teamCreation !== undefined && role !== 'owner') {
     throw new HttpError(403, 'Only the workspace owner decides who creates teams');
+  }
+  const setsResponders =
+    patch.joinRequestResponders !== undefined || joinRequestResponderIds !== undefined;
+  if (setsResponders && role !== 'owner') {
+    throw new HttpError(403, 'Only the workspace owner decides who answers requests to join');
+  }
+  if (joinRequestResponderIds) await assertManagers(workspaceId, joinRequestResponderIds);
+  if (patch.slug !== undefined) {
+    if (role !== 'owner') throw new HttpError(403, 'Only the workspace owner changes its slug');
+    await assertSlugFree(patch.slug, workspaceId);
   }
   if (patch.maxConcurrentRuns !== undefined) {
     if (role !== 'owner') {
@@ -428,17 +590,71 @@ export async function updateWorkspace(
     throw new HttpError(403, 'Sharing is turned off for this instance');
   }
   if (sharingTeamIds) await assertTeamsOfWorkspace(workspaceId, sharingTeamIds);
-  await db.transaction(async (tx) => {
-    if (Object.keys(columns).length > 0) {
-      await tx.update(workspace).set(columns).where(eq(workspace.id, workspaceId));
-    }
-    if (sharingTeamIds) {
-      await tx
-        .update(team)
-        .set({ sharingSelected: inArray(team.id, sharingTeamIds) })
-        .where(eq(team.workspaceId, workspaceId));
-    }
-  });
+  await withSlugConflict(() =>
+    db.transaction(async (tx) => {
+      if (columns.slug !== undefined) await releaseSlug(tx, columns.slug);
+      if (Object.keys(columns).length > 0) {
+        await tx
+          .update(workspace)
+          .set({
+            ...columns,
+            ...(columns.slug !== undefined && {
+              previousSlug: previousSlugAfter(workspace, columns.slug),
+            }),
+          })
+          .where(eq(workspace.id, workspaceId));
+      }
+      if (joinRequestResponderIds) {
+        await tx
+          .update(workspaceManager)
+          .set({ answersJoinRequests: inArray(workspaceManager.userId, joinRequestResponderIds) })
+          .where(eq(workspaceManager.workspaceId, workspaceId));
+      }
+      if (sharingTeamIds) {
+        await tx
+          .update(team)
+          .set({ sharingSelected: inArray(team.id, sharingTeamIds) })
+          .where(eq(team.workspaceId, workspaceId));
+      }
+    }),
+  );
+  if (setsResponders) await notifyPendingJoinRequests(workspaceId);
+}
+
+async function assertManagers(workspaceId: number, userIds: string[]): Promise<void> {
+  const ids = [...new Set(userIds)];
+  if (ids.length === 0) return;
+  const found = await db.$count(
+    workspaceManager,
+    and(eq(workspaceManager.workspaceId, workspaceId), inArray(workspaceManager.userId, ids)),
+  );
+  if (found !== ids.length) {
+    throw new HttpError(
+      400,
+      'Only the owner and managers of the workspace answer requests to join',
+    );
+  }
+}
+
+async function assertSlugFree(slug: string, workspaceId: number): Promise<void> {
+  if (isReservedSlug(slug)) {
+    throw new HttpError(400, `'${slug}' is reserved and cannot be a workspace slug`);
+  }
+  if (await slugTaken(db, slug, { workspaceId })) {
+    throw new HttpError(409, 'Another team or workspace already uses this slug');
+  }
+}
+
+// The slug and the previous slug are the only unique columns of team and of workspace, so a
+// unique violation on either names a slug.
+export async function withSlugConflict<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (err) {
+    if (pgErrorCode(err) === '23505')
+      throw new HttpError(409, 'Another team or workspace already uses this slug');
+    throw err;
+  }
 }
 
 async function assertTeamsOfWorkspace(workspaceId: number, teamIds: number[]): Promise<void> {
@@ -486,6 +702,7 @@ export async function transferWorkspace(
   });
   forgetPersonalWorkspace(ownerId);
   forgetWorkspaceLocks();
+  await notifyPendingJoinRequests(workspaceId);
 }
 
 export async function listManagers(workspaceId: number) {
@@ -496,6 +713,7 @@ export async function listManagers(workspaceId: number) {
       email: user.email,
       image: user.image,
       role: workspaceManager.role,
+      answersJoinRequests: workspaceManager.answersJoinRequests,
     })
     .from(workspaceManager)
     .innerJoin(user, eq(user.id, workspaceManager.userId))
@@ -515,6 +733,29 @@ function workspacePeople(workspaceId: number): SQL {
 }
 
 const CANDIDATE_LIMIT = 20;
+
+// The people of the workspace: those in one of its teams, and its owner and admins.
+export async function listWorkspacePeople(workspaceId: number, search?: string) {
+  const term = search?.trim();
+  return db
+    .select({ userId: user.id, name: user.name, image: user.image })
+    .from(user)
+    .where(
+      and(
+        or(
+          workspacePeople(workspaceId),
+          sql`${user.id} in (${db
+            .select({ id: workspaceManager.userId })
+            .from(workspaceManager)
+            .where(eq(workspaceManager.workspaceId, workspaceId))})`,
+        ),
+        // By name alone: anyone who reads initiatives lists these people, and their emails
+        // are not shown to them.
+        term ? ilike(user.name, likePattern(term)) : undefined,
+      ),
+    )
+    .orderBy(asc(user.name));
+}
 
 export async function listManagerCandidates(workspaceId: number, search?: string) {
   const term = search?.trim();
@@ -554,6 +795,7 @@ export async function addAdmin(workspaceId: number, userId: string): Promise<voi
     .onConflictDoNothing()
     .returning({ userId: workspaceManager.userId });
   if (inserted.length === 0) throw new HttpError(409, 'This person already manages the workspace');
+  await notifyPendingJoinRequests(workspaceId);
 }
 
 export async function removeAdmin(workspaceId: number, userId: string): Promise<void> {
@@ -563,4 +805,6 @@ export async function removeAdmin(workspaceId: number, userId: string): Promise<
   await db
     .delete(workspaceManager)
     .where(and(eq(workspaceManager.workspaceId, workspaceId), eq(workspaceManager.userId, userId)));
+  // The owner answers again once the last one chosen is gone.
+  await notifyPendingJoinRequests(workspaceId);
 }

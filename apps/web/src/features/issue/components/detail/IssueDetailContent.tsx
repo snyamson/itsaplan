@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Direction } from 'radix-ui';
 import type { ProjectDetail } from '@/lib/api/endpoints/projects';
-import type { IssueDetail as IssueDetailRow } from '@/lib/api/endpoints/issues';
+import type { IssueRelations } from '@/lib/api/endpoints/issues';
 import type { MentionSource } from '@/lib/api/endpoints/mentions';
 import { usePermissions } from '@/hooks/usePermissions';
 import { usePersistedWidth } from '@/hooks/usePersistedWidth';
@@ -25,6 +25,7 @@ import MarkdownEditor from '@/components/common/editor/MarkdownEditor';
 import IssueCustomFieldBody from '../fields/IssueCustomFieldBody';
 import IssueProperties from './IssueProperties';
 import IssuePanelProperties from './IssuePanelProperties';
+import IssueQuickProperties from './IssueQuickProperties';
 import IssueActionsBar from '../actions/IssueActionsBar';
 import {
   PROPERTIES_MAX_W,
@@ -41,6 +42,8 @@ import { IssueTitleExtras } from '@/cloud';
 // activity feed. Shared by the side panel (IssueDetail) and the full-page view
 // (IssueViewPage); each supplies its own surrounding chrome (close button /
 // breadcrumbs). Without work_items edit every part of it renders as a static value.
+// In a single column a quick row under the title holds the state, priority, people and
+// due date, and the Properties there leave those out.
 // Data loading and mutations live in useIssueDetail; this component is layout only.
 export default function IssueDetailContent({
   project,
@@ -52,7 +55,7 @@ export default function IssueDetailContent({
 }: {
   project: ProjectDetail;
   issueId: number;
-  onIssueLoaded?: (issue: IssueDetailRow) => void;
+  onIssueLoaded?: (issue: IssueRelations) => void;
   // Called after the issue is deleted, so the surrounding chrome can leave the
   // now-gone issue (close the panel / return to the project).
   onDeleted?: () => void;
@@ -164,7 +167,12 @@ export default function IssueDetailContent({
         <IssueRepositoryIssueLink issue={issue.repositoryIssue} className="mt-1" />
       )}
       <IssueTitleExtras project={project} issue={issue} />
+    </>
+  );
 
+  // Apart from the heading, so a single column can show the quick row between the two.
+  const body = (
+    <>
       {(canEdit || issue.description.trim() !== '') && (
         <MarkdownEditor
           className="issue-description mt-4"
@@ -236,8 +244,20 @@ export default function IssueDetailContent({
     />
   );
 
+  const quickProperties = (
+    <IssueQuickProperties
+      project={project}
+      issue={issue}
+      fieldDefs={fieldDefs}
+      onPatch={patch}
+      onSetField={setField}
+      onToggleLabel={toggleLabel}
+      readOnly={!canEdit}
+    />
+  );
+
   // Mounted per issue, so the empty rows it keeps on screen belong to one issue.
-  const renderProperties = (className?: string) => (
+  const renderProperties = (className?: string, withoutSummary?: boolean) => (
     <IssueProperties
       key={issue.id}
       project={project}
@@ -251,6 +271,7 @@ export default function IssueDetailContent({
       watchers={issue.watchers}
       readOnly={!canEdit}
       className={className}
+      withoutSummary={withoutSummary}
       open={properties.open}
       onToggle={properties.toggle}
       groupsOpen={propertyGroups}
@@ -259,6 +280,7 @@ export default function IssueDetailContent({
   // In a sidebar the section follows the actions row, which needs less room above
   // it than the content block it follows in a single column.
   const sidebarProperties = renderProperties('mt-3 pt-4');
+  const columnProperties = renderProperties(undefined, true);
 
   const actions = <IssueActionsBar project={project} issue={issue} onDeleted={onDeleted} />;
 
@@ -324,8 +346,8 @@ export default function IssueDetailContent({
     // of flow), so they never shift the content; the end margin reserves their width so
     // the two do not overlap.
     // Below xl there is no room for two columns, so the same two blocks are shown
-    // inside the content column instead — the actions above the title, Properties
-    // under the description.
+    // inside the content column instead — the actions above the title, the quick row
+    // under it, Properties under the description.
     return (
       <>
         <div className="max-w-3xl xl:me-(--issue-properties-w)" style={propertiesWidthVar}>
@@ -333,8 +355,10 @@ export default function IssueDetailContent({
             {actions}
           </div>
           {heading}
+          <div className="xl:hidden">{quickProperties}</div>
+          {body}
           {renderAddBar('mt-5')}
-          <div className="xl:hidden">{renderProperties()}</div>
+          <div className="xl:hidden">{columnProperties}</div>
           {sections}
           {activity}
         </div>
@@ -356,21 +380,24 @@ export default function IssueDetailContent({
     // Two columns in normal flow: content on the left, Properties as a right
     // sidebar. Unlike 'page' the sidebar is not viewport-fixed, so it stays inside
     // a narrower host (the inbox detail pane) without overlapping the content.
-    // The breakpoint is the pane's own width, not the viewport's. The container
+    // The breakpoint is the pane's own width, not the viewport's: from 64rem the text
+    // keeps about 640px beside the Properties, below it they stack. The container
     // wraps the flex row rather than being it — an element cannot query itself.
     return (
       <div className="@container">
         <div className="flex gap-8">
           <div className="min-w-0 flex-1">
-            <div className="@3xl:hidden">{actions}</div>
+            <div className="@5xl:hidden">{actions}</div>
             {heading}
+            <div className="@5xl:hidden">{quickProperties}</div>
+            {body}
             {renderAddBar('mt-5')}
-            <div className="@3xl:hidden">{renderProperties()}</div>
+            <div className="@5xl:hidden">{columnProperties}</div>
             {sections}
             {activity}
           </div>
           <aside
-            className="relative hidden w-(--issue-properties-w) shrink-0 @3xl:block"
+            className="relative hidden w-(--issue-properties-w) shrink-0 @5xl:block"
             style={propertiesWidthVar}
           >
             {propertiesGrip}
@@ -391,6 +418,8 @@ export default function IssueDetailContent({
   return (
     <div>
       {heading}
+      {quickProperties}
+      {body}
       {renderAddBar('mt-5')}
       <IssuePanelProperties
         key={issue.id}

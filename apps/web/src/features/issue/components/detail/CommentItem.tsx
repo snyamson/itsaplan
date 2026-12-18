@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link2, Pencil, Reply, Trash2 } from 'lucide-react';
+import { Link2, Pencil, Reply, Trash } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FeedItem } from '@/lib/api/endpoints/activity';
 import ActorSourceIcon from '@/components/common/git/ActorSourceIcon';
@@ -9,6 +9,7 @@ import ConfirmDialog from '@/components/common/overlay/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { readCommentDraft } from '@/utils/commentDrafts';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { commentPath } from '@/utils/paths';
 import CommentBody from './CommentBody';
 import CommentComposer, { type ComposerContext } from './CommentComposer';
@@ -55,6 +56,7 @@ export default function CommentItem({
   const tMenu = useTranslations('issue.menu');
   const deleteComment = useDeleteComment();
   const link = useCommentLink();
+  const ws = useWorkspaceSlug();
   const relativeTime = useRelativeTime();
   const author = item.actorName ?? t('unknownAuthor');
   const [editing, setEditing] = useState<'clicked' | 'restored' | null>(null);
@@ -76,7 +78,7 @@ export default function CommentItem({
   async function copyLink(projectKey: string, sequenceNumber: number) {
     try {
       await writeClipboardText(
-        `${window.location.origin}${commentPath(projectKey, sequenceNumber, item.id)}`,
+        `${window.location.origin}${commentPath(ws, projectKey, sequenceNumber, item.id)}`,
       );
       toast.success(t('linkCopied'));
     } catch {
@@ -161,7 +163,7 @@ export default function CommentItem({
                 className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
                 title={t('deleteComment')}
               >
-                <Trash2 className="size-3.5" />
+                <Trash className="size-3.5" />
               </Button>
             )}
             {onReply && (

@@ -18,7 +18,6 @@ const SECTION_LABELS = {
   website: 'website',
   members: 'members',
   public: 'public',
-  api: 'apiDocs',
   mcp: 'mcpServer',
 } as const;
 
@@ -56,5 +55,6 @@ export function useShellTitle(
     return [];
   }
 
-  useDocumentTitle(titlePath(projectName, ...sectionParts()), 'section');
+  // A home page belongs to no project and names itself.
+  useDocumentTitle(route.home ? null : titlePath(projectName, ...sectionParts()), 'section');
 }

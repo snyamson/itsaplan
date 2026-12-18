@@ -42,6 +42,7 @@
     "assignee": "Sorumlu",
     "delegate": "Temsilci",
     "creator": "Oluşturan",
+    "source": "Kaynak",
     "priority": "Öncelik",
     "type": "Tür",
     "initiative": "Girişim",
@@ -50,12 +51,14 @@
     "dueDate": "Bitiş tarihi",
     "startDate": "Başlangıç tarihi",
     "created": "Oluşturulma",
-    "updated": "Güncellenme"
+    "updated": "Güncellenme",
+    "project": "Proje"
   },
   "unset": {
     "assignee": "Sorumlu atanmamış",
     "delegate": "Temsilci atanmamış",
     "creator": "Oluşturan yok",
+    "source": "Kaynak yok",
     "type": "Tür yok",
     "initiative": "Girişim yok",
     "cycle": "Döngü yok",

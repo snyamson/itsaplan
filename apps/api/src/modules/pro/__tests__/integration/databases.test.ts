@@ -83,7 +83,7 @@ describe('docs databases', () => {
     expect(await listedIds(member.api)).toEqual([]);
     expect((await databases(owner)({ databaseId: id }).get()).data!.isPrivate).toBe(true);
 
-    const page = owner.projects({ projectKey: 'MKT' }).documents({ documentId });
+    const page = owner.documents({ documentId });
     const { version } = (await page.get()).data!;
     expect((await page.access.post({ version, isPrivate: false })).status).toBe(200);
 

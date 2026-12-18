@@ -3,16 +3,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { JSONContent } from '@tiptap/core';
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { NodeSelection } from '@tiptap/pm/state';
 import Placeholder from '@tiptap/extension-placeholder';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
 import { documentExtensions, isSafeDocumentImageSource, type CalloutKind } from '@repo/editor';
-import { common, createLowlight } from 'lowlight';
 import { useTranslations } from 'next-intl';
+import { parseSpaceKey } from '@/lib/api/endpoints/documents';
 import { toast } from 'sonner';
 import 'katex/dist/katex.min.css';
 import { Markdown } from 'tiptap-markdown';
 import EditorSelectionMenu from '@/components/common/editor/EditorSelectionMenu';
+import { CodeBlock } from '@/components/common/editor/tiptap-code-block';
 import EditorTableMenu from '@/components/common/editor/EditorTableMenu';
 import EditorLinkPreview from '@/components/common/editor/EditorLinkPreview';
 import EditorMentionCard from '@/components/common/editor/EditorMentionCard';
@@ -29,6 +30,7 @@ import { DocumentEmbed } from '../extensions/documentEmbed';
 import { DocumentCodePreview } from '../extensions/documentCodePreview';
 import { DocumentHeadingFold } from '../extensions/documentHeadingFold';
 import { DocumentTableOfContents } from '../extensions/documentTableOfContents';
+import { DocumentBlockNode } from '../extensions/documentBlockNode';
 import { DocumentImageUpload, trackImageUpload } from '../extensions/documentImageUpload';
 import { DocumentResizableImage } from '../extensions/documentResizableImage';
 import { DatabaseContext, databasesEnabled } from '@/cloud';
@@ -41,14 +43,18 @@ import { DocumentFile } from '../extensions/documentFile';
 import { DocumentAudio, DocumentVideo } from '../extensions/documentMedia';
 import { DocumentTabs } from '../extensions/documentTabs';
 import { documentSlashItems, type DocumentInsertDialog } from '../utils/documentSlashItems';
+import DocumentEndLine from './DocumentEndLine';
 import DocumentSelectionActions, { type DocumentSelection } from './DocumentSelectionActions';
 import DocumentSelectionAlign from './DocumentSelectionAlign';
 import { SlashCommand, type SlashItem } from '@/lib/tiptap-slash-command';
+import { useDocumentActions } from '@/cloud';
+import type { DocumentAction } from '@/utils/documentExtensions';
+import { useDocumentActionDialog } from '../hooks/useDocumentActionDialog';
 import { Mention, type MentionOptions } from '@/lib/tiptap-mention';
 import { useMentionCandidates, useMentionNames } from '@/hooks/useMentionCandidates';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { useSession } from '@/lib/auth-client';
 
-const lowlight = createLowlight(common);
 type EditorLabels = {
   placeholder: string;
   // Shown on the empty line the cursor is on, once the page has text.
@@ -57,6 +63,7 @@ type EditorLabels = {
   uploadingFile?: string;
   fileLabels?: { download: (name: string) => string };
   codeBlockLabel: string;
+  diagramLabel?: string;
   tableLabel: string;
   blocks?: {
     paragraph: string;
@@ -85,11 +92,16 @@ type EditorValue = { markdown: string; json: JSONContent };
 
 // Without `mentions` the mention node is still known, so a page that holds one parses,
 // but typing "@" offers nobody.
-export function documentEditorExtensions(labels: EditorLabels, mentions?: MentionOptions) {
+export function documentEditorExtensions(
+  labels: EditorLabels,
+  mentions?: MentionOptions,
+  slashItems?: () => SlashItem[],
+) {
   return [
     ...documentExtensions({
       blockId: DocumentBlockId,
-      codeBlock: CodeBlockLowlight.configure({ lowlight }),
+      codeBlock: CodeBlock,
+      documentBlock: DocumentBlockNode,
       image: DocumentResizableImage,
       mention: mentions ? Mention.configure(mentions) : Mention,
       toc: DocumentTableOfContents.configure(labels.tocLabels),
@@ -115,13 +127,26 @@ export function documentEditorExtensions(labels: EditorLabels, mentions?: Mentio
     }),
     SlashCommand.configure({
       codeBlockLabel: labels.codeBlockLabel,
+      diagramLabel: labels.diagramLabel,
       tableLabel: labels.tableLabel,
       blocks: labels.blocks,
       image: labels.image,
       extras: labels.extras,
+      extraItems: slashItems,
     }),
     Markdown.configure({ html: true, linkify: true, breaks: true }),
   ];
+}
+
+function slashItem(action: DocumentAction, run: (editor: Editor) => void): SlashItem {
+  return {
+    title: action.label,
+    icon: action.icon,
+    run: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      run(editor);
+    },
+  };
 }
 
 function editorValue(editor: Editor): EditorValue {
@@ -129,7 +154,7 @@ function editorValue(editor: Editor): EditorValue {
 }
 
 export default function DocumentMarkdownEditor({
-  projectKey,
+  spaceKey,
   documentId,
   onComment,
   defaultValue,
@@ -143,7 +168,7 @@ export default function DocumentMarkdownEditor({
   onBlur,
   onUpload,
 }: {
-  projectKey?: string;
+  spaceKey?: string;
   documentId?: number;
   onComment?: (selection: DocumentSelection) => void;
   defaultValue: string;
@@ -156,9 +181,10 @@ export default function DocumentMarkdownEditor({
   onChange: (value: EditorValue) => void;
   onBlur: (value: EditorValue) => void;
   // Stores a file as an upload of the page. Left out where the reader may not add files.
-  onUpload?: (file: File) => Promise<{ url: string; filename: string }>;
+  onUpload?: UploadDocumentImage;
 }) {
   const t = useTranslations('documents.toolbar');
+  const projectKey = spaceKey && parseSpaceKey(spaceKey).kind === 'project' ? spaceKey : undefined;
   const router = useRouter();
   const issueRefs = useIssueRefs();
   const editorRef = useRef<Editor | null>(null);
@@ -176,10 +202,13 @@ export default function DocumentMarkdownEditor({
   const [focused, setFocused] = useState(false);
   const issueRefsRef = useRef(issueRefs);
   issueRefsRef.current = issueRefs;
+  const ws = useWorkspaceSlug();
+  const wsRef = useRef(ws);
+  wsRef.current = ws;
   const openIssueRefRef = useRef(router.push);
   openIssueRefRef.current = (href: string) => router.push(href);
   const mentionCandidates = useMentionCandidates(
-    projectKey && documentId ? { projectKey, on: 'document', documentId, place: 'text' } : null,
+    spaceKey && documentId ? { spaceKey, on: 'document', documentId, place: 'text' } : null,
   );
   const mentionCandidatesRef = useRef(mentionCandidates);
   mentionCandidatesRef.current = mentionCandidates;
@@ -190,6 +219,12 @@ export default function DocumentMarkdownEditor({
   const selfHandle = session?.user.username ?? '';
   const selfHandleRef = useRef(selfHandle);
   selfHandleRef.current = selfHandle;
+  const actions = useDocumentActions(spaceKey && documentId ? { spaceKey, documentId } : null);
+  const actionsRef = useRef(actions);
+  actionsRef.current = actions;
+  const actionDialog = useDocumentActionDialog();
+  const runActionRef = useRef(actionDialog.run);
+  runActionRef.current = actionDialog.run;
 
   const [dialog, setDialog] = useState<DocumentInsertDialog | null>(null);
 
@@ -221,6 +256,7 @@ export default function DocumentMarkdownEditor({
         uploadingFile: t('uploadingFile'),
         fileLabels: { download: (name) => t('downloadFile', { name }) },
         codeBlockLabel: t('codeBlock'),
+        diagramLabel: t('diagram'),
         tableLabel: t('table'),
         blocks: {
           paragraph: t('text'),
@@ -274,10 +310,15 @@ export default function DocumentMarkdownEditor({
         self: () => selfHandleRef.current,
         name: (handle) => mentionNamesRef.current.get(handle),
       },
+      () =>
+        actionsRef.current
+          .filter((action) => action.places.includes('slash'))
+          .map((action) => slashItem(action, (current) => runActionRef.current(action, current))),
     ).concat(
       DocumentHeadingFold.configure({ label: t('foldSection') }),
       DocumentCodePreview.configure({ failed: t('previewFailed') }),
       IssueRef.configure({
+        ws: () => wsRef.current,
         refs: () => issueRefsRef.current.refs,
         open: (href) => openIssueRefRef.current(href),
         rich: () => issueRefsRef.current.resolve && (!editableRef.current || !focusedRef.current),
@@ -286,6 +327,14 @@ export default function DocumentMarkdownEditor({
     content: defaultJson ?? defaultValue,
     editorProps: {
       handleDOMEvents: linkKeyboardHandlers,
+      // A plain click selects a linked image, as it does any image: the link extension
+      // would open the link instead, and the image could not be resized or moved.
+      handleClickOn(view, _pos, node, nodePos, event, direct) {
+        if (!direct || !view.editable || event.metaKey || event.ctrlKey) return false;
+        if (node.type.name !== 'image' || !node.attrs.href) return false;
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, nodePos)));
+        return true;
+      },
       handleClick(view, _pos, event) {
         return openLinkOnModifierClick(event, view);
       },
@@ -407,11 +456,13 @@ export default function DocumentMarkdownEditor({
       {editable && (
         <EditorSelectionMenu editor={editor}>
           <DocumentSelectionAlign editor={editor} />
-          {projectKey && documentId && onComment && (
+          {spaceKey && documentId && onComment && (
             <DocumentSelectionActions
               editor={editor}
-              projectKey={projectKey}
+              spaceKey={spaceKey}
               documentId={documentId}
+              actions={actions.filter((action) => action.places.includes('selection'))}
+              onAction={(action) => actionDialog.run(action, editor)}
               onComment={onComment}
             />
           )}
@@ -438,6 +489,7 @@ export default function DocumentMarkdownEditor({
           onClose={() => setDialog(null)}
         />
       )}
+      {editable && <DocumentEndLine editor={editor} />}
       <EditorMentionCard editor={editor} />
       <EditorLinkPreview
         editor={editor}
@@ -474,6 +526,7 @@ export default function DocumentMarkdownEditor({
           }}
         />
       )}
+      {actionDialog.dialog}
     </div>
   );
 }
@@ -538,10 +591,12 @@ export async function uploadAndInsertFile(
   }
 }
 
+export type UploadDocumentImage = (file: File) => Promise<{ url: string; filename: string }>;
+
 export async function uploadAndInsertImage(
   editor: Editor,
   file: File,
-  upload: (file: File) => Promise<{ url: string; filename: string }>,
+  upload: UploadDocumentImage,
   position: number,
   isEditable: () => boolean = () => editor.isEditable,
 ): Promise<boolean> {

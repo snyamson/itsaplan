@@ -50,6 +50,7 @@
     "assignee": "負責人",
     "delegate": "執行代理",
     "initiative": "計畫",
+    "changeInitiative": "變更計畫",
     "cycle": "週期",
     "dueDate": "截止日期",
     "clearDueDate": "清除截止日期",
@@ -114,7 +115,8 @@
     "archive": "封存工作項目",
     "delete": "刪除工作項目",
     "shareIssue": "共享工作項目",
-    "move": "移動到其他專案"
+    "move": "移動到其他專案",
+    "more": "更多操作"
   },
   "actions": {
     "deleteTitle": "刪除工作項目",
@@ -132,7 +134,7 @@
     "moveChooseProject": "選擇專案",
     "moveColumn": "狀態",
     "moveColumnMatching": "匹配的狀態",
-    "moveCarriedOver": "目標專案中有同名的類型、標籤和自訂欄位時會保留。週期、計畫以及與本專案工作項目的關聯會被移除。",
+    "moveCarriedOver": "目標專案中有同名的類型、標籤和自訂欄位時會保留。週期以及與本專案工作項目的關聯會被移除。計畫會保留。",
     "deleteQuestion": "刪除 {issue}？",
     "archiveQuestion": "封存 {issue}？"
   },
@@ -146,7 +148,9 @@
     "submit": "新建工作項目",
     "template": "範本",
     "applyTemplate": "套用範本…",
-    "noTemplates": "沒有範本。"
+    "noTemplates": "沒有範本。",
+    "pickProject": "選擇專案",
+    "noProject": "找不到專案"
   },
   "addBar": {
     "subtask": "子任務",
@@ -356,6 +360,9 @@
     "cycleRemoved": "從週期 <v>{cycle}</v> 中移除",
     "cycleMoved": "從週期 <v>{from}</v> 移至 <v>{to}</v>",
     "cycleSet": "安排到週期 <v>{cycle}</v>",
+    "initiativeRemoved": "從計畫 <v>{initiative}</v> 中移除",
+    "initiativeMoved": "從計畫 <v>{from}</v> 移至 <v>{to}</v>",
+    "initiativeSet": "新增到計畫 <v>{initiative}</v>",
     "startDateSet": "將開始日期設為 <v>{date}</v>",
     "startDateRemoved": "移除了開始日期",
     "dueDateSet": "將截止日期設為 <v>{date}</v>",
@@ -505,6 +512,10 @@
     "remove": "從關注者中移除 {name}",
     "watchingCount": "{count} 位關注者"
   },
+  "favorite": {
+    "add": "新增到收藏",
+    "remove": "從收藏中移除"
+  },
   "effects": {
     "cleared": "已清除",
     "noAssignee": "無負責人",
@@ -572,6 +583,7 @@
     "toolTime": "工具 {duration}",
     "stepErrors": "{count, plural, other {# 個錯誤}}",
     "modelCall": "模型呼叫",
+    "thinking": "思考",
     "runsCount": "{count, plural, other {# 次執行}}",
     "noResultYet": "代理回答後會顯示結果。",
     "noResult": "執行已結束，但沒有回答。",
@@ -646,5 +658,6 @@
     "attemptNotRecorded": "此次嘗試沒有記錄步驟。",
     "contextTokens": "{size} Token",
     "tokensSplit": "輸入 {input} · 輸出 {output}"
-  }
+  },
+  "hiddenParents": "更多父工作項目"
 }

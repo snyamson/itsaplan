@@ -22,12 +22,15 @@
   "groupFields": {
     "none": "Sem agrupamento",
     "status": "Estado",
+    "statusType": "Tipo de estado",
     "assignee": "Responsável",
     "delegate": "Delegado",
+    "source": "Origem",
     "priority": "Prioridade",
     "type": "Tipo",
     "initiative": "Iniciativa",
-    "cycle": "Ciclo"
+    "cycle": "Ciclo",
+    "project": "Projeto"
   },
   "properties": {
     "source": "Origem",
@@ -47,7 +50,8 @@
     "dueDate": "Data de vencimento",
     "created": "Criado",
     "updated": "Atualizado",
-    "statusAge": "Tempo no estado"
+    "statusAge": "Tempo no estado",
+    "project": "Projeto"
   },
   "stateTypes": {
     "backlog": "Backlog",
@@ -68,7 +72,8 @@
   },
   "subtaskFilters": {
     "all": "Todas",
-    "open": "Somente abertas"
+    "open": "Somente abertas",
+    "parentStatus": "Mesmo status do pai"
   },
   "weekStart": {
     "6": "Sábado",
@@ -115,7 +120,8 @@
     "subtasks": "Subtarefas",
     "cardProperties": "Propriedades do card",
     "columns": "Colunas",
-    "dates": "Datas"
+    "dates": "Datas",
+    "properties": "Propriedades"
   },
   "layoutCommand": "Layout {layout}"
 }

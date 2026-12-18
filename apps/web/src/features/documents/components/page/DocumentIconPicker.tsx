@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import { SmilePlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import EmojiGrid from '@/components/common/EmojiGrid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { FREQUENT_ICONS } from '../../utils/documentEmoji';
-import { TITLE_ACTION } from '../titleAction';
+
+const FREQUENT_ICONS = ['📄', '✍️', '📘', '💭', '🧩', '🚀', '✅', '📍', '🎯', '🧪', '🗓️', '📊'];
+// prettier-ignore
+const MORE_ICONS = [
+  '📣', '🗃️', '📎', '🔗', '🔐', '🗝️', '⚙️', '🧰', '💻', '📱', '🎨', '🗺️', '🔬', '🧬', '📝', '📐',
+  '⭐', '❤️', '🔥', '⚡', '✨', '🎉', '🏁', '🚧', '⚠️', '❓', '💬', '👀', '👍', '🌱', '🌍', '💎',
+];
 
 // The first character of the text when it is an emoji, so a pasted word is refused.
 function pastedEmoji(text: string): string | null {
@@ -16,8 +20,7 @@ function pastedEmoji(text: string): string | null {
   return first && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(first) ? first : null;
 }
 
-// Without an icon the trigger is an "Add icon" button, which the title places in the row
-// above it.
+// Without an icon the trigger is an "Add icon" button; the title shows it above itself.
 export default function DocumentIconPicker({
   icon,
   editable,
@@ -72,14 +75,23 @@ export default function DocumentIconPicker({
             {icon}
           </button>
         ) : (
-          <Button type="button" variant="ghost" size="sm" className={TITLE_ACTION}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2.5 text-[13px] text-muted-foreground has-[>svg]:px-2.5"
+          >
             <SmilePlus />
             {t('addIcon')}
           </Button>
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-2" aria-label={t('pageIcon')}>
-        <EmojiGrid pinned={FREQUENT_ICONS} renderEmoji={option} />
+        <div className="grid grid-cols-[repeat(8,32px)] gap-0.5" dir="ltr">
+          {FREQUENT_ICONS.map(option)}
+          <span className="col-span-full my-1 h-px bg-border" aria-hidden />
+          {MORE_ICONS.map(option)}
+        </div>
         <form
           className="mt-2 flex gap-2"
           onSubmit={(event) => {

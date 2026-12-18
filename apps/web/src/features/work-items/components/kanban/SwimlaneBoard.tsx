@@ -17,6 +17,7 @@ import { useBoardDnd } from '../../hooks/useBoardDnd';
 import { useMoveIssues } from '../../hooks/useMoveIssues';
 import { wipStateFor } from '../../utils/wipLimit';
 import { useGroupLabels } from '@/hooks/useGroupLabels';
+import { usePublishIssueOrder } from '@/hooks/usePublishIssueOrder';
 import { useSelection } from '../../context/useSelection';
 import { GroupDot } from '../shared/GroupDot';
 import { WipCount } from './WipCount';
@@ -47,6 +48,7 @@ export default function SwimlaneBoard({
   settings,
   onOpenIssue,
   readOnly,
+  scoped,
 }: WorkItemsViewProps) {
   const groupLabels = useGroupLabels();
   const filtered = isActiveFilterSet(filters);
@@ -93,6 +95,13 @@ export default function SwimlaneBoard({
       cells: columns.map((column) => ({ column, issues: inner.get(column.key) ?? [] })),
     });
   }
+
+  // Swimlane by swimlane, each from its first column on.
+  usePublishIssueOrder(
+    rows
+      .filter((row) => !collapsed.values.has(row.swimlane.key))
+      .flatMap((row) => row.cells.flatMap((cell) => cell.issues.map((i) => i.id))),
+  );
 
   // Every visible issue id per column, across swimlanes — the target of a column
   // header's select-all.
@@ -143,7 +152,6 @@ export default function SwimlaneBoard({
       sensors={dnd.sensors}
       collisionDetection={boardCollision}
       onDragStart={dnd.onDragStart}
-      onDragCancel={dnd.onDragCancel}
       onDragEnd={dnd.onDragEnd}
     >
       {/* A click on the board background (not a card or control) clears the
@@ -156,7 +164,7 @@ export default function SwimlaneBoard({
         <div style={{ width: innerWidth }}>
           {/* Column header row, sticky so it stays put while swimlanes scroll. */}
           <div
-            className="sticky top-0 z-10 flex gap-3 border-b bg-background px-4 py-2"
+            className="sticky top-0 z-10 flex gap-3 border-b border-divider bg-background px-4 py-2"
             onClick={(e) => e.stopPropagation()}
           >
             {columns.map((column) => (
@@ -171,7 +179,7 @@ export default function SwimlaneBoard({
                     the swimlane cells, whose counts stay plain. */}
                 <WipCount
                   filteredCount={columnTotals.get(column.key) ?? 0}
-                  wip={wipOf(column)}
+                  wip={scoped ? null : wipOf(column)}
                   filtered={filtered}
                 />
                 {!readOnly && (
@@ -232,13 +240,7 @@ export default function SwimlaneBoard({
         </div>
       </div>
 
-      <CardOverlay
-        activeId={dnd.activeId}
-        count={dnd.activeCount}
-        issues={project.issues}
-        maps={maps}
-        properties={settings.properties}
-      />
+      <CardOverlay issues={project.issues} maps={maps} properties={settings.properties} />
     </DndContext>
   );
 }

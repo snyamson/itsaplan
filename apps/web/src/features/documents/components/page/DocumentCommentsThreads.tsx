@@ -1,7 +1,6 @@
-import { useContext } from 'react';
 import type { Editor } from '@tiptap/react';
 import type { DocumentComment } from '@/lib/api/endpoints/documents';
-import { ShellCtx } from '@/context/shellContext';
+import { useDocumentSpace } from '../../context/documentSpace';
 import type { useDocumentComments } from '../../hooks/useDocumentComments';
 import { highlightCommentMark } from '../../hooks/useDocumentCommentMarks';
 import { jumpToComment } from '../../utils/documentComments';
@@ -13,7 +12,7 @@ type DocumentCommentWrites = ReturnType<typeof useDocumentComments>;
 // page, so each thread finds its replies.
 export default function DocumentCommentsThreads({
   editor,
-  projectKey,
+  spaceKey,
   comments,
   threads,
   activeId,
@@ -25,7 +24,7 @@ export default function DocumentCommentsThreads({
   onReopen,
 }: {
   editor: Editor | null;
-  projectKey: string;
+  spaceKey: string;
   comments: DocumentComment[];
   threads: DocumentComment[];
   activeId: string | null;
@@ -36,15 +35,14 @@ export default function DocumentCommentsThreads({
   onActiveChange: (id: string | null) => void;
   onReopen: (id: string) => void;
 }) {
-  // Outside a project, on a page opened through its public link, nobody has a picture.
-  const project = useContext(ShellCtx)?.project;
-  const images = new Map(project?.assignees.map((person) => [person.userId, person.image]));
+  const space = useDocumentSpace();
+  const images = new Map(space?.people.map((person) => [person.userId, person.image]));
   const busy = reply.isPending || update.isPending;
 
   return threads.map((comment) => (
     <DocumentCommentThread
       key={comment.id}
-      projectKey={projectKey}
+      spaceKey={spaceKey}
       comment={comment}
       replies={comments.filter((item) => item.parentId === comment.id)}
       images={images}

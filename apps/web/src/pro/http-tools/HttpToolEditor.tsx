@@ -7,6 +7,7 @@ import Modal from '@/components/common/overlay/Modal';
 import ListSkeleton from '@/components/common/skeleton/ListSkeleton';
 import { useIntegrationOptionsQuery } from '@/services/integrations.service';
 import { useTeamQuery } from '@/services/teams.service';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { teamSectionPath } from '@/utils/paths';
 import HttpToolDetails from './HttpToolDetails';
 import HttpToolForm from './HttpToolForm';
@@ -15,6 +16,7 @@ import { useHttpToolQuery } from './httpTools.service';
 export default function HttpToolEditor({ teamId, tool, onClose, onCreated }: ToolEditorProps) {
   const t = useTranslations('pro.httpTools');
   const preview = useTranslations('teams.tools.ownToolPreview');
+  const ws = useWorkspaceSlug();
   const { data: team } = useTeamQuery(teamId);
   const options = useIntegrationOptionsQuery(teamId, 'service').data;
   const saved = useHttpToolQuery(teamId, tool?.id ?? null).data;
@@ -37,7 +39,10 @@ export default function HttpToolEditor({ teamId, tool, onClose, onCreated }: Too
       ) : connections.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('noConnection')}{' '}
-          <Link className="text-primary underline" href={teamSectionPath(team.ref, 'integrations')}>
+          <Link
+            className="text-primary underline"
+            href={teamSectionPath(ws, team.ref, 'integrations')}
+          >
             {t('addConnection')}
           </Link>
         </p>

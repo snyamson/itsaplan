@@ -3,6 +3,7 @@ import type { ProjectDetail } from '@/lib/api/endpoints/projects';
 import type { Issue } from '@/lib/api/endpoints/issues';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePermissions } from '@/hooks/usePermissions';
+import { canOnIssue } from '@/utils/mergedProjects';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import IssueContextMenu from '@/features/issue/components/actions/IssueContextMenu';
@@ -26,8 +27,11 @@ export function CalendarDayChip({
   const { can } = usePermissions();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: issue.id,
-    disabled: useIsPhone() || !can('work_items', 'edit'),
+    disabled: useIsPhone() || !can('work_items', 'edit') || !canOnIssue(project, issue, 'edit'),
   });
+  const done = project.columns.some(
+    (column) => column.id === issue.columnId && column.stateType === 'completed',
+  );
   return (
     <Tooltip>
       <IssueContextMenu project={project} issue={issue}>
@@ -51,7 +55,10 @@ export function CalendarDayChip({
               className="inline-block size-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: color }}
             />
-            <span dir="auto" className="truncate text-foreground">
+            <span
+              dir="auto"
+              className={cn('truncate', done ? 'text-muted-foreground' : 'text-foreground')}
+            >
               {issue.title}
             </span>
           </div>

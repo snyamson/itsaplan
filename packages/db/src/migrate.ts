@@ -62,6 +62,13 @@ if (!locked) {
   await migrationClient`select pg_advisory_lock(${MIGRATION_LOCK_KEY})`;
 }
 
+// 0222_guest_links was renumbered to 0252 (its SQL is idempotent). Drizzle runs only
+// migrations newer than the last one applied, so a database that holds the old row would
+// skip the core migrations that now come before it. Dropping the row lets them all run.
+await migrationClient`
+  delete from drizzle.__drizzle_migrations where created_at = 1797365768014
+`.catch(() => undefined);
+
 // A dump of the database as this release found it, so an operator who has to go back
 // to the previous release has something to restore. Taken before anything is applied,
 // and a failure stops the startup: a migration that runs without one cannot be undone.

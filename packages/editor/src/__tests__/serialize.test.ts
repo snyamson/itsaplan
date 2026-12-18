@@ -44,6 +44,19 @@ const cell = (type: string, align: string | null, content: JSONContent[]) => ({
 });
 
 describe('document Markdown', () => {
+  it("writes an extension's block as an empty element between blocks", () => {
+    expect(
+      markdown({
+        type: 'doc',
+        content: [
+          paragraph([{ type: 'text', text: 'before' }]),
+          { type: 'documentBlock', attrs: { kind: 'template', ref: 'a1' } },
+          paragraph([{ type: 'text', text: 'after' }]),
+        ],
+      }),
+    ).toBe('before\n\n<div data-document-block="template" data-ref="a1"></div>\n\nafter');
+  });
+
   it('keeps a mention that fills a table cell and the column alignment', () => {
     expect(
       markdown({
@@ -120,6 +133,22 @@ describe('document Markdown', () => {
     ).toBe(
       '![shot.png](/media/attachments/f-1/raw)\n\n| a |\n| --- |\n| a |\n\n' +
         '<img src="/media/attachments/f-1/raw" alt="shot.png" width="200">\n\nafter',
+    );
+  });
+
+  it('writes a linked image as an image inside a link', () => {
+    const image = {
+      type: 'image',
+      attrs: { src: '/media/a(1).png', alt: 'a', href: 'https://x.y/p(1)' },
+    };
+    expect(
+      markdown({
+        type: 'doc',
+        content: [image, { ...image, attrs: { ...image.attrs, width: 200 } }],
+      }),
+    ).toBe(
+      '[![a](/media/a\\(1\\).png)](https://x.y/p\\(1\\))\n\n' +
+        '<a href="https://x.y/p(1)"><img src="/media/a(1).png" alt="a" width="200"></a>',
     );
   });
 });

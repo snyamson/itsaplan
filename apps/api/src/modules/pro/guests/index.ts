@@ -2,18 +2,16 @@ import { db, documentLinkAccess, projectDocument } from '@repo/db';
 import { eq } from 'drizzle-orm';
 import { Elysia } from 'elysia';
 import { authContext } from '#shared/auth-context';
-import { entityGuard, guards } from '#shared/guards';
+import { guards } from '#shared/guards';
 import { HttpError } from '#shared/lib';
 import { commonErrors, errors } from '#shared/responses';
 import { getSharingSettings } from '#modules/settings/service';
-import { assertSharingEnabled } from '#modules/share/index';
+import { spaceGuard } from '#modules/documents/space';
+import { assertDocumentSharingEnabled } from '#modules/share/index';
 import { shareDocumentParams } from '#modules/share/model';
-import { shareableDocumentProjectId, sharedDocumentPages } from '#modules/share/service';
+import { shareableDocumentSpace, sharedDocumentPages } from '#modules/share/service';
 import { linkLevel } from './level';
 import { linkAccessBody, linkAccessResponse } from './model';
-
-const documentProjectId = (params: Record<string, string>) =>
-  shareableDocumentProjectId(Number(params.documentId));
 
 // The level of a page's public link, read and set by whoever manages its link.
 export const guestAccessRoutes = new Elysia({
@@ -23,13 +21,15 @@ export const guestAccessRoutes = new Elysia({
   .use(authContext)
   .use(guards)
   .macro({
-    linkDocument: entityGuard('documents', 'Document not found', documentProjectId, 'documents'),
-    newLinkAccess: entityGuard(
-      'documents',
+    linkDocument: spaceGuard(
       'Document not found',
-      documentProjectId,
-      'documents',
-      assertSharingEnabled,
+      (params) => shareableDocumentSpace(Number(params.documentId)),
+      { whileOff: true },
+    ),
+    newLinkAccess: spaceGuard(
+      'Document not found',
+      (params) => shareableDocumentSpace(Number(params.documentId)),
+      { check: assertDocumentSharingEnabled },
     ),
   })
 

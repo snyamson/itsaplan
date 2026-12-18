@@ -35,7 +35,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { accountsManagedByScim } from '@repo/auth';
+import { accountReady, accountsManagedByScim } from '@repo/auth';
 import { iso } from '#shared/lib';
 import { deleteAccount } from '#shared/account-deletion';
 import {
@@ -450,7 +450,7 @@ async function loadProjectFacts(projectIds: number[]): Promise<(id: number) => P
     countByOwner(projectMember, projectMember.projectId, projectIds),
     countByOwner(issue, issue.projectId, projectIds, isNull(issue.archivedAt)),
     countByOwner(issue, issue.projectId, projectIds, isNotNull(issue.archivedAt)),
-    countByOwner(initiative, initiative.projectId, projectIds),
+    countByTeamOfProject(initiative, initiative.teamId, projectIds),
     countByOwner(projectDashboard, projectDashboard.projectId, projectIds),
     countByOwner(projectView, projectView.projectId, projectIds),
     // An agent belongs to a team and works in the projects it is a member of, so the
@@ -828,13 +828,15 @@ export async function listInstanceTeamMembers(
 }
 
 // Marks the account's email address as confirmed and returns the updated user.
-// Returns null for an unknown id.
+// Returns null for an unknown id. An account that waited for the confirmation is set up now, as
+// after the confirmation link.
 export async function verifyInstanceUserEmail(userId: string): Promise<InstanceUserDetail | null> {
-  const updated = await db
+  const [confirmed] = await db
     .update(user)
     .set({ emailVerified: true })
     .where(eq(user.id, userId))
-    .returning({ id: user.id });
-  if (updated.length === 0) return null;
+    .returning({ email: user.email });
+  if (!confirmed) return null;
+  await accountReady({ id: userId, email: confirmed.email });
   return getInstanceUser(userId);
 }

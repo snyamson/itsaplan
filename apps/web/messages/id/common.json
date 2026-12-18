@@ -35,7 +35,9 @@
   "fullscreen": "Layar penuh",
   "exitFullscreen": "Keluar dari layar penuh",
   "resizePropertiesPanel": "Ubah ukuran panel properti",
+  "resizeIssuePanel": "Ubah ukuran panel issue",
   "resizeTitleColumn": "Ubah ukuran kolom judul",
+  "today": "Hari ini",
   "openGeneralSettings": "Buka pengaturan Umum",
   "noSectionAccess": "Anda tidak memiliki akses ke bagian ini.",
   "brandSubtitle": "Rencanakan issue di papan. Masuk untuk membuka proyek Anda.",
@@ -67,7 +69,9 @@
         "toggle": "Tampilkan atau sembunyikan eksekusi agen"
       },
       "issue": {
-        "new": "Issue baru"
+        "new": "Issue baru",
+        "next": "Buka issue berikutnya di panel samping",
+        "prev": "Buka issue sebelumnya di panel samping"
       },
       "initiative": {
         "new": "Inisiatif baru"
@@ -182,6 +186,7 @@
   "removeFilter": "Hapus filter {filter}",
   "search": "Cari",
   "nothingFound": "Tidak ada hasil",
+  "findProject": "Cari proyek",
   "shownFilters": "Ditampilkan:",
   "copy": "Salin",
   "copied": "Disalin",
@@ -222,6 +227,10 @@
   "editor": {
     "linkUrl": "URL tautan",
     "codeBlock": "Blok kode",
+    "diagram": "Diagram",
+    "diagramCode": "Kode",
+    "diagramView": "Diagram",
+    "diagramError": "Diagram tidak dapat digambar:",
     "table": "Tabel",
     "tableAddRow": "Tambah baris",
     "tableDeleteRow": "Hapus baris",
@@ -371,6 +380,24 @@
     "applicationHint": "Aplikasi pemilik token bot. Anggota melihat namanya saat terhubung."
   },
   "fromHost": "Dari {host}",
+  "findTeam": "Cari tim",
+  "avatar": {
+    "title": "Avatar",
+    "upload": "Unggah",
+    "change": "Ubah",
+    "uploading": "Mengunggah…",
+    "updated": "Avatar diperbarui",
+    "removed": "Avatar dihapus",
+    "tooLarge": "Gambar melebihi batas {mb} MB",
+    "formats": "PNG, JPEG, GIF, WebP, atau AVIF.",
+    "maxSize": "Hingga {mb} MB."
+  },
+  "projectSources": {
+    "title": "Tim dan proyek",
+    "wholeTeam": "semua proyek, termasuk yang baru",
+    "onlyMe": "Hanya saya",
+    "workspace": "Workspace"
+  },
   "emojiGroups": {
     "smileysEmotion": "Smiley & emosi",
     "peopleBody": "Orang & tubuh",

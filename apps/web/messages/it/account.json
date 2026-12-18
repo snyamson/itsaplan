@@ -4,17 +4,7 @@
     "title": "Profilo",
     "avatarTitle": "Avatar",
     "avatarDescription": "Mostrato accanto al tuo nome nei commenti, nelle assegnazioni e tra i membri.",
-    "uploading": "Caricamento…",
-    "change": "Cambia",
-    "upload": "Carica",
-    "avatarUpdated": "Avatar aggiornato",
-    "avatarRemoved": "Avatar rimosso",
-    "avatarUploadFailed": "Non è stato possibile caricare l'avatar.",
-    "avatarRemoveFailed": "Non è stato possibile rimuovere l'avatar.",
     "description": "Accesso effettuato come {email}.",
-    "avatarTooLarge": "L'immagine supera il limite di {mb} MB",
-    "avatarFormats": "PNG, JPEG, GIF, WebP o AVIF.",
-    "avatarMaxSize": "Fino a {mb} MB.",
     "detailsTitle": "Nome e nome utente",
     "detailsDescription": "Il tuo nome compare in tutta l'app. Accedi con il tuo nome utente o la tua email.",
     "name": "Nome",
@@ -163,18 +153,33 @@
       "Antarctica": "Antartide",
       "Other": "Altri"
     },
+    "timeFormat": "Formato dell'ora",
+    "timeFormatDescription": "Come il sistema segue la lingua e la regione del tuo browser.",
+    "timeFormatOptions": {
+      "system": "Come il sistema ({time})",
+      "12h": "12 ore ({time})",
+      "24h": "24 ore ({time})"
+    },
     "issueOpenMode": "Apri le issue in",
     "issueOpenModeOptions": {
       "panel": "Pannello laterale",
       "page": "Pagina intera"
     },
     "startPage": "Pagina iniziale",
-    "startPageDescription": "Si apre nel progetto usato l'ultima volta.",
+    "startPageDescription": "La home del workspace o una sezione dell'ultimo progetto in cui sei stato.",
     "startPageOptions": {
-      "work-items": "Work items",
+      "home": "Home",
       "inbox": "Inbox",
-      "dashboard": "Dashboard",
-      "initiatives": "Iniziative"
+      "work-items": "Elementi di lavoro",
+      "cycles": "Cicli",
+      "initiatives": "Iniziative",
+      "documents": "Documenti",
+      "notes": "Note",
+      "dashboard": "Dashboard"
+    },
+    "startPageGroups": {
+      "workspace": "Workspace",
+      "lastProject": "Ultimo progetto"
     },
     "showStats": "Espandi statistiche",
     "statsView": "Mostra le statistiche come",

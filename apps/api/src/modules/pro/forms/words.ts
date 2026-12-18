@@ -7,6 +7,11 @@ export const REPLY_WORDS: Record<Locale, { subject: string; replied: string; vie
     replied: '{name} replied to your request.',
     view: 'View your request',
   },
+  de: {
+    subject: 'Neue Antwort: {subject}',
+    replied: '{name} hat auf Ihre Anfrage geantwortet.',
+    view: 'Anfrage ansehen',
+  },
   uk: {
     subject: 'Нова відповідь: {subject}',
     replied: '{name}: є відповідь на ваш запит.',

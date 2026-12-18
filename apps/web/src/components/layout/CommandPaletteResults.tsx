@@ -2,15 +2,18 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useIssueSearchQuery, useOtherProjectIssueSearch } from '@/services/issues.service';
+import { useProjectsQuery } from '@/services/projects.service';
 import { issuePath } from '@/utils/paths';
+import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
 import { ISSUE_PREFIX } from '@/utils/commandFilter';
 import CommandPaletteDocuments from './CommandPaletteDocuments';
 import CommandPaletteInitiatives from './CommandPaletteInitiatives';
 import CommandPaletteIssues from './CommandPaletteIssues';
 import CommandPaletteOtherIssues from './CommandPaletteOtherIssues';
 
-// The server results for what the user types: the open project's issues, its
-// documents, the initiatives, then the issues of every other project. The palette
+// The server results for what the user types: the open project's issues, the Docs
+// pages (of the open project, or of the whole workspace with `allProjects`), the
+// initiatives, then the issues of every other project. The palette
 // mounts it afresh when the input goes from empty to text, so a search never shows
 // the hits of the one before. While the user types on, each group keeps its hits
 // until the next ones arrive, and until the first issues arrive one row says the
@@ -34,6 +37,8 @@ export default function CommandPaletteResults({
 }) {
   const t = useTranslations('palette');
   const router = useRouter();
+  const ws = useWorkspaceSlug();
+  const projects = useProjectsQuery().data;
   // Debounced from the first keystroke, so a burst of keystrokes sends one request,
   // not one for its first character and one for the rest.
   const term = useDebouncedValue(query, 250, '').trim();
@@ -63,6 +68,7 @@ export default function CommandPaletteResults({
       )}
       <CommandPaletteDocuments
         projectKey={projectKey}
+        allProjects={allProjects}
         query={term}
         enabled={term !== ''}
         shown={issuesAnswered}
@@ -70,7 +76,9 @@ export default function CommandPaletteResults({
       />
       <CommandPaletteInitiatives
         query={term}
-        projectId={allProjects ? null : projectId}
+        project={
+          !allProjects && projectKey && projectId ? { id: projectId, ref: projectKey } : null
+        }
         currentProjectId={projectId}
         enabled={term !== '' && (allProjects || hasProject)}
         shown={issuesAnswered}
@@ -83,7 +91,8 @@ export default function CommandPaletteResults({
           fetching={!hasProject && !others.answered}
           onOpenIssue={(hit) => {
             onClose();
-            router.push(issuePath(hit.projectRef, hit.sequenceNumber));
+            const slug = projects?.find((p) => p.ref === hit.projectRef)?.workspaceSlug ?? ws;
+            router.push(issuePath(slug, hit.projectRef, hit.sequenceNumber));
           }}
         />
       )}

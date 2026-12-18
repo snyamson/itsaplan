@@ -1,7 +1,7 @@
 import { db } from '@repo/db';
 import { docDatabaseField, docDatabaseRow } from '@repo/db/schema/pro';
 import { and, count, eq, max, sql } from 'drizzle-orm';
-import { listDocumentAccessCandidates } from '#modules/documents/access';
+import { listAccessCandidates } from '#modules/members/service';
 import { HttpError } from '#shared/lib';
 import { requireDatabase } from './access';
 import { lockDatabase } from './fields';
@@ -25,7 +25,11 @@ async function checkedCells(projectId: number, databaseId: number, input: Record
   const byId = new Map(fields.map((field) => [String(field.id), field]));
   const needsMembers = Object.keys(input).some((key) => byId.get(key)?.type === 'member');
   const members = new Set(
-    needsMembers ? (await listDocumentAccessCandidates(projectId)).map((c) => c.userId) : [],
+    needsMembers
+      ? (await listAccessCandidates(projectId, 'documents'))
+          .filter((candidate) => candidate.kind === 'member')
+          .map((candidate) => candidate.userId)
+      : [],
   );
   const set: Record<string, CellValue> = {};
   const emptied: string[] = [];

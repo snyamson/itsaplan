@@ -62,7 +62,7 @@ export interface DocumentApi {
 
 // The calls that read and write a page and its comments: the project's, or the link's where
 // the page is opened through one.
-export function useDocumentApi(projectKey: string): DocumentApi {
+export function useDocumentApi(spaceKey: string): DocumentApi {
   const guest = useDocumentGuest();
   const token = guest?.token;
   const key = guest?.key;
@@ -84,17 +84,16 @@ export function useDocumentApi(projectKey: string): DocumentApi {
       };
     }
     return {
-      documentKey: (id) => qk.document(projectKey, id),
-      commentsKey: (id) => qk.documentComments(projectKey, id),
-      openSession: (id) => openDocumentSession(projectKey, id),
-      changes: (id, epoch, version) => getDocumentChanges(projectKey, id, epoch, version),
-      save: (id, input) => saveDocumentChanges(projectKey, id, input),
-      reload: (id) => getDocument(projectKey, id),
-      listComments: (id) => listDocumentComments(projectKey, id),
-      addComment: (id, input) => addDocumentComment(projectKey, id, input),
-      updateComment: (id, commentId, input) =>
-        updateDocumentComment(projectKey, id, commentId, input),
+      documentKey: (id) => qk.document(spaceKey, id),
+      commentsKey: (id) => qk.documentComments(spaceKey, id),
+      openSession: openDocumentSession,
+      changes: getDocumentChanges,
+      save: saveDocumentChanges,
+      reload: (id) => getDocument(id),
+      listComments: listDocumentComments,
+      addComment: addDocumentComment,
+      updateComment: updateDocumentComment,
       polls: false,
     };
-  }, [projectKey, token, key, askName]);
+  }, [spaceKey, token, key, askName]);
 }
