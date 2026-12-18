@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 import type { HomeAsideTab } from '@/utils/homeAsideTabs';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';

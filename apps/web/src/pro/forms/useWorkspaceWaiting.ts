@@ -1,3 +1,5 @@
+'use client';
+
 import { useWorkspacesQuery } from '@/services/workspaces.service';
 import { useAcrossRequestsQuery } from './forms.service';
 
