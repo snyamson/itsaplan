@@ -363,6 +363,7 @@
       "noRequests": "Burada talep yok.",
       "status": {
         "waiting": "Bekliyor",
+        "in_progress": "Devam ediyor",
         "accepted": "Kabul edildi",
         "merged": "Birleştirildi",
         "declined": "Reddedildi"
@@ -388,6 +389,7 @@
       "filesHint": "Görsel veya PDF, her biri 5 MB olan en fazla 3 dosya.",
       "senderStatus": {
         "waiting": "Alındı",
+        "in_progress": "Devam ediyor",
         "accepted": "Kabul edildi",
         "merged": "Var olan bir kayda eklendi",
         "declined": "Kapatıldı"

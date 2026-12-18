@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "Menunggu",
         "snoozed": "Ditunda",
+        "inProgress": "Sedang dikerjakan",
         "decided": "Diputuskan"
       },
       "dock": {
         "reply": "Balas",
+        "start": "Mulai",
         "accept": "Terima",
         "merge": "Gabungkan",
         "decline": "Tolak",

@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "بانتظار القرار",
         "snoozed": "مؤجلة",
+        "inProgress": "قيد التنفيذ",
         "decided": "تم البت فيها"
       },
       "dock": {
         "reply": "رد",
+        "start": "ابدأ",
         "accept": "قبول",
         "merge": "دمج",
         "decline": "رفض",

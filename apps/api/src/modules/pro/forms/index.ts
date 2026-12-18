@@ -37,6 +37,7 @@ import {
   mergeRequest,
   replyToRequest,
   snoozeRequest,
+  startRequest,
 } from './requests';
 import { createForm, deleteForm, listForms, updateForm } from './service';
 
@@ -176,6 +177,17 @@ export const formRoutes = new Elysia({ name: 'pro-forms', detail: { tags: ['Form
       params: requestParams,
       response: { 200: RequestResponse, ...commonErrors },
       detail: { summary: 'Decline a request' },
+    },
+  )
+
+  .post(
+    '/projects/:projectKey/form-requests/:requestId/start',
+    ({ project, params }) => startRequest(project.id, params.requestId),
+    {
+      permission: ['work_items', 'edit'],
+      params: requestParams,
+      response: { 200: RequestResponse, ...commonErrors },
+      detail: { summary: 'Mark a request as in progress' },
     },
   )
 

@@ -363,6 +363,7 @@
       "noRequests": "여기에는 요청이 없습니다.",
       "status": {
         "waiting": "대기 중",
+        "in_progress": "진행 중",
         "accepted": "수락됨",
         "merged": "병합됨",
         "declined": "거절됨"
@@ -388,6 +389,7 @@
       "filesHint": "이미지 또는 PDF, 파일당 5MB, 최대 3개.",
       "senderStatus": {
         "waiting": "접수됨",
+        "in_progress": "진행 중",
         "accepted": "수락됨",
         "merged": "기존 항목에 추가됨",
         "declined": "종료됨"

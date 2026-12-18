@@ -27,7 +27,8 @@ export default function RequestDecisions({
   const run = (decision: Decision) =>
     decide.mutate(decision, { onSuccess: () => toast.success(t('saved')) });
 
-  if (request.status !== 'waiting') {
+  const open = request.status === 'waiting' || request.status === 'in_progress';
+  if (!open) {
     return (
       <div className="flex items-center gap-3 text-sm">
         <Badge variant="secondary">{t(`status.${request.status}`)}</Badge>
@@ -41,13 +42,25 @@ export default function RequestDecisions({
   }
   return (
     <div className="flex flex-wrap gap-2">
+      {request.status === 'waiting' && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={decide.isPending}
+          onClick={() => run({ action: 'start' })}
+        >
+          {dock('start')}
+        </Button>
+      )}
       <Button size="sm" disabled={decide.isPending} onClick={() => run({ action: 'accept' })}>
         {dock('accept')}
       </Button>
       <Button size="sm" variant="outline" onClick={() => setMerging(true)}>
         {dock('merge')}
       </Button>
-      <RequestSnooze snoozedUntil={request.snoozedUntil} onSnooze={run} />
+      {request.status === 'waiting' && (
+        <RequestSnooze snoozedUntil={request.snoozedUntil} onSnooze={run} />
+      )}
       <Button
         size="sm"
         variant="ghost"

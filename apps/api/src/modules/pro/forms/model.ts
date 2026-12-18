@@ -43,7 +43,12 @@ export const fileParams = t.Object({
 });
 export const requestsQuery = t.Object({
   ...pageQueryFields,
-  tab: t.Union([t.Literal('waiting'), t.Literal('snoozed'), t.Literal('decided')]),
+  tab: t.Union([
+    t.Literal('waiting'),
+    t.Literal('snoozed'),
+    t.Literal('in_progress'),
+    t.Literal('decided'),
+  ]),
 });
 
 const requestSummary = {

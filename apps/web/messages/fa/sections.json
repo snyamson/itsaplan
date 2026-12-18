@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "در انتظار",
         "snoozed": "به تعویق افتاده",
+        "inProgress": "در حال انجام",
         "decided": "تصمیم‌گرفته‌شده"
       },
       "dock": {
         "reply": "پاسخ",
+        "start": "شروع",
         "accept": "پذیرفتن",
         "merge": "ادغام",
         "decline": "رد کردن",

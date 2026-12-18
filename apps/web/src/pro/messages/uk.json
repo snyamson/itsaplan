@@ -363,6 +363,7 @@
       "noRequests": "Тут немає запитів.",
       "status": {
         "waiting": "Очікує",
+        "in_progress": "У роботі",
         "accepted": "Прийнято",
         "merged": "Об’єднано",
         "declined": "Відхилено"
@@ -388,6 +389,7 @@
       "filesHint": "Зображення або PDF, до 3 файлів по 5 МБ.",
       "senderStatus": {
         "waiting": "Отримано",
+        "in_progress": "У роботі",
         "accepted": "Прийнято",
         "merged": "Додано до наявного",
         "declined": "Закрито"

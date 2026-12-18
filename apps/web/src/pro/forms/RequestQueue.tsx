@@ -11,8 +11,13 @@ import RequestRow from './RequestRow';
 import RequestSheet from './RequestSheet';
 import { useRequestsQuery, type RequestTab } from './forms.service';
 
-const TABS: RequestTab[] = ['waiting', 'snoozed', 'decided'];
-const LABELS = { waiting: 'queued', snoozed: 'snoozed', decided: 'decided' } as const;
+const TABS: RequestTab[] = ['waiting', 'snoozed', 'in_progress', 'decided'];
+const LABELS = {
+  waiting: 'queued',
+  snoozed: 'snoozed',
+  in_progress: 'inProgress',
+  decided: 'decided',
+} as const;
 
 export default function RequestQueue({ projectKey }: { projectKey: string }) {
   const t = useTranslations('pro.forms');

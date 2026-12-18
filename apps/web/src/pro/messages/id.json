@@ -363,6 +363,7 @@
       "noRequests": "Tidak ada permintaan di sini.",
       "status": {
         "waiting": "Menunggu",
+        "in_progress": "Sedang dikerjakan",
         "accepted": "Diterima",
         "merged": "Digabung",
         "declined": "Ditolak"
@@ -388,6 +389,7 @@
       "filesHint": "Gambar atau PDF, hingga 3 berkas, masing-masing 5 MB.",
       "senderStatus": {
         "waiting": "Diterima",
+        "in_progress": "Sedang dikerjakan",
         "accepted": "Disetujui",
         "merged": "Ditambahkan ke item yang ada",
         "declined": "Ditutup"

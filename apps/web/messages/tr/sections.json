@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "Bekleyen",
         "snoozed": "Ertelenen",
+        "inProgress": "Devam ediyor",
         "decided": "Karara bağlanan"
       },
       "dock": {
         "reply": "Yanıtla",
+        "start": "Başlat",
         "accept": "Kabul et",
         "merge": "Birleştir",
         "decline": "Reddet",

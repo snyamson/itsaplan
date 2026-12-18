@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "Wartend",
         "snoozed": "Zurückgestellt",
+        "inProgress": "In Bearbeitung",
         "decided": "Entschieden"
       },
       "dock": {
         "reply": "Antworten",
+        "start": "Starten",
         "accept": "Annehmen",
         "merge": "Zusammenführen",
         "decline": "Ablehnen",

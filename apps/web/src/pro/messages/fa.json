@@ -363,6 +363,7 @@
       "noRequests": "درخواستی اینجا نیست.",
       "status": {
         "waiting": "در انتظار",
+        "in_progress": "در حال انجام",
         "accepted": "پذیرفته",
         "merged": "ادغام‌شده",
         "declined": "ردشده"
@@ -388,6 +389,7 @@
       "filesHint": "تصویر یا PDF، تا ۳ فایل هر کدام ۵ مگابایت.",
       "senderStatus": {
         "waiting": "دریافت شد",
+        "in_progress": "در حال انجام",
         "accepted": "پذیرفته شد",
         "merged": "به موردی موجود افزوده شد",
         "declined": "بسته شد"

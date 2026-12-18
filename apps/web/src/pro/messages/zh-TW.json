@@ -363,6 +363,7 @@
       "noRequests": "這裡沒有請求。",
       "status": {
         "waiting": "等待中",
+        "in_progress": "進行中",
         "accepted": "已接受",
         "merged": "已合併",
         "declined": "已拒絕"
@@ -388,6 +389,7 @@
       "filesHint": "圖片或 PDF，最多 3 個檔案，每個 5 MB。",
       "senderStatus": {
         "waiting": "已收到",
+        "in_progress": "進行中",
         "accepted": "已接受",
         "merged": "已併入現有事項",
         "declined": "已關閉"

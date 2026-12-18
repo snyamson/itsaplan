@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "待處理",
         "snoozed": "已延後",
+        "inProgress": "進行中",
         "decided": "已處理"
       },
       "dock": {
         "reply": "回覆",
+        "start": "開始",
         "accept": "接受",
         "merge": "合併",
         "decline": "拒絕",

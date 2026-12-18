@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "대기 중",
         "snoozed": "나중에",
+        "inProgress": "진행 중",
         "decided": "처리됨"
       },
       "dock": {
         "reply": "답장",
+        "start": "시작",
         "accept": "수락",
         "merge": "병합",
         "decline": "거절",

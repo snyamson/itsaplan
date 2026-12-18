@@ -221,10 +221,12 @@
       "queueTabs": {
         "queued": "Ждут",
         "snoozed": "Отложены",
+        "inProgress": "В работе",
         "decided": "Решённые"
       },
       "dock": {
         "reply": "Ответить",
+        "start": "Взять в работу",
         "accept": "Принять",
         "merge": "Объединить",
         "decline": "Отклонить",

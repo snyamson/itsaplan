@@ -24,11 +24,11 @@ export interface PublicForm extends FormInput {
   slug: string;
 }
 
-export type RequestTab = 'waiting' | 'snoozed' | 'decided';
+export type RequestTab = 'waiting' | 'snoozed' | 'in_progress' | 'decided';
 
 export interface FormRequest {
   id: number;
-  status: 'waiting' | 'accepted' | 'merged' | 'declined';
+  status: 'waiting' | 'in_progress' | 'accepted' | 'merged' | 'declined';
   name: string;
   email: string;
   subject: string;
@@ -62,6 +62,7 @@ export interface RequestDetail extends FormRequest {
 export type Decision =
   | { action: 'accept' }
   | { action: 'decline' }
+  | { action: 'start' }
   | { action: 'merge'; issueId: number }
   | { action: 'snooze'; until: string | null };
 

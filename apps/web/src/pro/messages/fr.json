@@ -363,6 +363,7 @@
       "noRequests": "Aucune demande ici.",
       "status": {
         "waiting": "En attente",
+        "in_progress": "En cours",
         "accepted": "Acceptée",
         "merged": "Fusionnée",
         "declined": "Refusée"
@@ -388,6 +389,7 @@
       "filesHint": "Images ou PDF, jusqu’à 3 fichiers de 5 Mo chacun.",
       "senderStatus": {
         "waiting": "Reçue",
+        "in_progress": "En cours",
         "accepted": "Acceptée",
         "merged": "Ajoutée à un élément existant",
         "declined": "Close"

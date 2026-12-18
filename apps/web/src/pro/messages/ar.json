@@ -363,6 +363,7 @@
       "noRequests": "لا توجد طلبات هنا.",
       "status": {
         "waiting": "قيد الانتظار",
+        "in_progress": "قيد التنفيذ",
         "accepted": "مقبول",
         "merged": "مدمج",
         "declined": "مرفوض"
@@ -388,6 +389,7 @@
       "filesHint": "صور أو PDF، حتى 3 ملفات بحجم 5 ميغابايت لكل منها.",
       "senderStatus": {
         "waiting": "مستلم",
+        "in_progress": "قيد التنفيذ",
         "accepted": "مقبول",
         "merged": "أُضيف إلى عنصر موجود",
         "declined": "مغلق"

@@ -130,6 +130,7 @@ export const cloudMessages = {
       noRequests: 'No requests here.',
       status: {
         waiting: 'Waiting',
+        in_progress: 'In progress',
         accepted: 'Accepted',
         merged: 'Merged',
         declined: 'Declined',
@@ -155,6 +156,7 @@ export const cloudMessages = {
       filesHint: 'Images or PDF, up to 3 files of 5 MB each.',
       senderStatus: {
         waiting: 'Received',
+        in_progress: 'In progress',
         accepted: 'Accepted',
         merged: 'Added to an existing item',
         declined: 'Closed',

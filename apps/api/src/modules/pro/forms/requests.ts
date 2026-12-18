@@ -1,4 +1,17 @@
-import { and, asc, count, desc, eq, gt, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { db, issue, projectColumn, teamWorkspaceId, user, workspace } from '@repo/db';
 import { form, formRequest, formRequestFile, formRequestMessage } from '@repo/db/schema/pro';
 import { decryptSecret, type EncryptedSecret } from '@repo/crypto';
@@ -16,7 +29,8 @@ import { asPlainMarkdown, requestMarkdown, type Answer } from './fields';
 import { getPortal } from './portal';
 
 export const REQUEST_SOURCE = 'form';
-export type Tab = 'waiting' | 'snoozed' | 'decided';
+export type Tab = 'waiting' | 'snoozed' | 'in_progress' | 'decided';
+const OPEN = ['waiting', 'in_progress'];
 type Row = typeof formRequest.$inferSelect;
 
 const view = (row: Row) => ({
@@ -38,7 +52,8 @@ const tabs = {
       or(isNull(formRequest.snoozedUntil), lte(formRequest.snoozedUntil, sql`now()`)),
     ),
   snoozed: () => and(eq(formRequest.status, 'waiting'), snoozed()),
-  decided: () => ne(formRequest.status, 'waiting'),
+  in_progress: () => eq(formRequest.status, 'in_progress'),
+  decided: () => notInArray(formRequest.status, OPEN),
 };
 
 export async function listRequests(
@@ -174,6 +189,23 @@ export async function snoozeRequest(projectId: number, id: number, until: string
   return view(row);
 }
 
+// A request someone has taken on stays out of the waiting list until it is decided.
+export async function startRequest(projectId: number, id: number) {
+  const [row] = await db
+    .update(formRequest)
+    .set({ status: 'in_progress', snoozedUntil: null })
+    .where(
+      and(
+        eq(formRequest.id, id),
+        eq(formRequest.projectId, projectId),
+        eq(formRequest.status, 'waiting'),
+      ),
+    )
+    .returning();
+  if (!row) throw new HttpError(409, 'This request is not waiting');
+  return view(row);
+}
+
 // Moves a waiting request to its decision, so that of two people deciding at once one does.
 async function decide(projectId: number, id: number, status: string, issueId?: number) {
   const [row] = await db
@@ -183,13 +215,13 @@ async function decide(projectId: number, id: number, status: string, issueId?: n
       and(
         eq(formRequest.id, id),
         eq(formRequest.projectId, projectId),
-        eq(formRequest.status, 'waiting'),
+        inArray(formRequest.status, OPEN),
       ),
     )
     .returning();
   if (row) return row;
   await find(projectId, id);
-  throw new HttpError(409, 'This request is not waiting');
+  throw new HttpError(409, 'This request is already decided');
 }
 
 const undo = (id: number) =>

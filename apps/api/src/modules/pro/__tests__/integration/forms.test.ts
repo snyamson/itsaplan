@@ -249,6 +249,23 @@ describe('forms', () => {
     expect(await db.select().from(formRequestFile)).toEqual([]);
   });
 
+  it('keeps a started request out of the waiting list until it is decided', async () => {
+    const { project, send, waiting } = await setup();
+    await send();
+    const [request] = await waiting();
+    const one = project['form-requests']({ requestId: request!.id });
+
+    expect((await one.start.post()).data).toMatchObject({ status: 'in_progress' });
+    expect(await waiting()).toEqual([]);
+    const started = await project['form-requests'].get({ query: { tab: 'in_progress' } });
+    expect(started.data!.items).toHaveLength(1);
+    expect((await one.start.post()).status).toBe(409);
+
+    expect((await one.decline.post()).data).toMatchObject({ status: 'declined' });
+    const decided = await project['form-requests'].get({ query: { tab: 'decided' } });
+    expect(decided.data!.items).toHaveLength(1);
+  });
+
   it('sweeps the files of a request that is gone', async () => {
     const { submit, asOwner } = await setup();
     await submit({}, [['shot.png', PNG]]);
