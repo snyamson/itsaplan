@@ -10,6 +10,8 @@ export { default as ScheduleDialog } from './schedules/ScheduleDialog';
 export { default as useBrand } from './brand/useBrand';
 export { default as actorSourceIcons } from './forms/actorSourceIcons';
 export { default as PublicPage } from './forms/PublicPage';
+export { default as useHomeAsideTabs } from './forms/useHomeRequestsTab';
+export { default as useWorkspaceWaiting } from './forms/useWorkspaceWaiting';
 export { default as SignInExtras } from './sso/SignInSso';
 export { default as godSections } from './godSections';
 export { cloudMessages, loadCloudMessages } from './messages';

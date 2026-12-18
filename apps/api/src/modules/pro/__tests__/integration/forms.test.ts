@@ -266,6 +266,23 @@ describe('forms', () => {
     expect(decided.data!.items).toHaveLength(1);
   });
 
+  it('lists the requests of a workspace across projects for those who handle them', async () => {
+    const { asOwner, send, workspaceId } = await setup();
+    await send();
+    await send({ subject: 'Second' });
+    const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+
+    const all = await asOwner['form-requests'].get({ query: { tab: 'waiting', workspaceId } });
+    expect(all.data!.total).toBe(2);
+    expect(all.data!.items[0]).toMatchObject({ projectKey: expect.stringContaining('.MKT') });
+    const none = await asOwner['form-requests'].get({
+      query: { tab: 'waiting', workspaceId: workspaceId + 99 },
+    });
+    expect(none.data!.total).toBe(0);
+    const outsider = await other['form-requests'].get({ query: { tab: 'waiting', workspaceId } });
+    expect(outsider.data!.total).toBe(0);
+  });
+
   it('sweeps the files of a request that is gone', async () => {
     const { submit, asOwner } = await setup();
     await submit({}, [['shot.png', PNG]]);

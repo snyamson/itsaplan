@@ -68,6 +68,7 @@ export type Decision =
 
 const formsKey = (projectKey: string) => ['forms', projectKey] as const;
 const requestsKey = (projectKey: string) => ['form-requests', projectKey] as const;
+const acrossKey = ['form-requests', 'across'] as const;
 export const requestPath = (projectKey: string, id: number) =>
   `/projects/${projectKey}/form-requests/${id}`;
 
@@ -128,7 +129,10 @@ export function useReply(projectKey: string, id: number) {
         method: 'POST',
         body: JSON.stringify({ body }),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: requestsKey(projectKey) }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: requestsKey(projectKey) });
+      client.invalidateQueries({ queryKey: acrossKey });
+    },
   });
 }
 
@@ -140,6 +144,34 @@ export function useDecide(projectKey: string, id: number) {
         method: 'POST',
         ...(Object.keys(body).length ? { body: JSON.stringify(body) } : {}),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: requestsKey(projectKey) }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: requestsKey(projectKey) });
+      client.invalidateQueries({ queryKey: acrossKey });
+    },
+  });
+}
+
+export interface AcrossRequest extends FormRequest {
+  projectId: number;
+  projectKey: string;
+}
+
+// The requests of the projects a person handles them in: those of one workspace, or of the
+// projects named. Null asks nothing.
+export function useAcrossRequestsQuery(
+  scope: { workspaceId: number } | { projectIds: number[] } | null,
+  tab: RequestTab,
+  paging: PageParams,
+) {
+  const filters =
+    scope && 'workspaceId' in scope
+      ? { workspaceId: String(scope.workspaceId) }
+      : { projectIds: scope?.projectIds.join(',') };
+  return useQuery({
+    queryKey: [...acrossKey, tab, paging, filters],
+    queryFn: () =>
+      request<Page<AcrossRequest>>(`/form-requests${pageQuery(paging, { tab, ...filters })}`),
+    enabled: !!scope && !('projectIds' in scope && scope.projectIds.length === 0),
+    refetchInterval: 60_000,
   });
 }

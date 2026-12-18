@@ -12,7 +12,16 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { db, issue, projectColumn, teamWorkspaceId, user, workspace } from '@repo/db';
+import {
+  db,
+  issue,
+  project,
+  projectColumn,
+  team,
+  teamWorkspaceId,
+  user,
+  workspace,
+} from '@repo/db';
 import { form, formRequest, formRequestFile, formRequestMessage } from '@repo/db/schema/pro';
 import { decryptSecret, type EncryptedSecret } from '@repo/crypto';
 import { createAttachment } from '#modules/attachments/service';
@@ -23,6 +32,8 @@ import {
 import { createComment } from '#modules/issues/activity';
 import { createIssue } from '#modules/issues/service';
 import type { ProjectRow } from '#modules/projects/service';
+import { projectRefSql } from '#modules/teams/ref';
+import { readableProjectIds } from '#shared/access';
 import { HttpError, iso } from '#shared/lib';
 import { sendReplyEmail } from './email';
 import { asPlainMarkdown, requestMarkdown, type Answer } from './fields';
@@ -71,6 +82,49 @@ export async function listRequests(
     .offset(window.offset);
   const [{ total }] = await db.select({ total: count() }).from(formRequest).where(where);
   return { items: rows.map(view), total };
+}
+
+// The requests of every project the person handles requests in, narrowed to a workspace or to
+// the projects named, each with the project it came in through.
+export async function listRequestsAcross(
+  userId: string,
+  tab: Tab,
+  scope: { workspaceId?: number; projectIds?: number[] },
+  window: { limit: number; offset: number },
+) {
+  let named = scope.projectIds;
+  if (scope.workspaceId !== undefined) {
+    const inWorkspace = (
+      await db
+        .select({ id: project.id })
+        .from(project)
+        .innerJoin(team, eq(team.id, project.teamId))
+        .where(eq(team.workspaceId, scope.workspaceId))
+    ).map((row) => row.id);
+    named = named ? named.filter((id) => inWorkspace.includes(id)) : inWorkspace;
+  }
+  if (named?.length === 0) return { items: [], total: 0 };
+  const ids = await readableProjectIds(userId, [['work_items', 'edit']], { projectIds: named });
+  if (ids.length === 0) return { items: [], total: 0 };
+  const where = and(inArray(formRequest.projectId, ids), tabs[tab]());
+  const rows = await db
+    .select({ request: formRequest, projectKey: projectRefSql })
+    .from(formRequest)
+    .innerJoin(project, eq(project.id, formRequest.projectId))
+    .innerJoin(team, eq(team.id, project.teamId))
+    .where(where)
+    .orderBy(desc(formRequest.createdAt), desc(formRequest.id))
+    .limit(window.limit)
+    .offset(window.offset);
+  const [{ total }] = await db.select({ total: count() }).from(formRequest).where(where);
+  return {
+    items: rows.map((row) => ({
+      ...view(row.request),
+      projectId: row.request.projectId,
+      projectKey: row.projectKey,
+    })),
+    total,
+  };
 }
 
 async function find(projectId: number, id: number): Promise<Row> {

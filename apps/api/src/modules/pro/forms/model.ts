@@ -1,5 +1,6 @@
 import { t } from 'elysia';
 import { pageQueryFields, pageResponse } from '#shared/pagination';
+import { idListQuery } from '#shared/schemas';
 import { MAX_FIELDS } from './fields';
 
 const fieldType = t.Union([
@@ -63,6 +64,16 @@ const requestSummary = {
 };
 export const RequestResponse = t.Object(requestSummary);
 export const RequestPageResponse = pageResponse(RequestResponse);
+
+export const acrossQuery = t.Object({
+  ...requestsQuery.properties,
+  workspaceId: t.Optional(t.Numeric()),
+  projectIds: idListQuery('Comma-separated ids of the projects to list.'),
+});
+
+export const AcrossResponse = pageResponse(
+  t.Object({ ...requestSummary, projectId: t.Number(), projectKey: t.String() }),
+);
 
 const answer = t.Object({ label: t.String(), type: fieldType, value: t.String() });
 const message = t.Object({

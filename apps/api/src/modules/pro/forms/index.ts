@@ -6,8 +6,11 @@ import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
 import { paginate } from '#shared/pagination';
+import { idList } from '#shared/schemas';
 import { accessErrors, commonErrors, errors } from '#shared/responses';
 import {
+  acrossQuery,
+  AcrossResponse,
   fileParams,
   formBody,
   formParams,
@@ -34,6 +37,7 @@ import {
   getRequest,
   getRequestFile,
   listRequests,
+  listRequestsAcross,
   mergeRequest,
   replyToRequest,
   snoozeRequest,
@@ -91,6 +95,29 @@ export const formRoutes = new Elysia({ name: 'pro-forms', detail: { tags: ['Form
       params: formParams,
       response: { 204: t.Void(), ...accessErrors },
       detail: { summary: 'Delete a public form' },
+    },
+  )
+
+  .get(
+    '/form-requests',
+    ({ user, query }) =>
+      paginate(query, (window) =>
+        listRequestsAcross(
+          requireUser(user).id,
+          query.tab,
+          { workspaceId: query.workspaceId, projectIds: idList(query.projectIds) },
+          window,
+        ),
+      ),
+    {
+      query: acrossQuery,
+      response: { 200: AcrossResponse, ...errors(400, 401) },
+      detail: {
+        summary: 'List the requests of several projects',
+        description:
+          'The requests sent through forms to the projects of a workspace, or to the projects ' +
+          'named, that you may handle: the ones you hold the edit permission on work items in.',
+      },
     },
   )
 
