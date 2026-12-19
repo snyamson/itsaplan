@@ -449,7 +449,19 @@
       "noneLogged": "Nessun tempo è stato registrato in questo periodo.",
       "loadFailed": "Impossibile caricare il report.",
       "weeklyRow": "{created} create · {closed} chiuse",
-      "noneStarted": "Le attività completate non sono passate per nessuna colonna in corso."
+      "noneStarted": "Le attività completate non sono passate per nessuna colonna in corso.",
+      "workspaceTitle": "Report",
+      "workspaceDescription": "Confronta i team e i progetti dello spazio di lavoro.",
+      "byTeam": "Team",
+      "byProject": "Progetti",
+      "source": "Origine",
+      "allSources": "Tutte le origini",
+      "madeHere": "Create qui",
+      "team": "Team",
+      "project": "Progetto",
+      "created": "Create",
+      "closed": "Chiuse",
+      "noProjects": "Nessun progetto da confrontare."
     }
   },
   "settings": {

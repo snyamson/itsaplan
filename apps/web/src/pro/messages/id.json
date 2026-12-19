@@ -449,7 +449,19 @@
       "noneLogged": "Tidak ada waktu yang dicatat pada periode ini.",
       "loadFailed": "Laporan tidak dapat dimuat.",
       "weeklyRow": "{created} dibuat · {closed} ditutup",
-      "noneStarted": "Tugas yang selesai tidak pernah melewati kolom yang sedang dikerjakan."
+      "noneStarted": "Tugas yang selesai tidak pernah melewati kolom yang sedang dikerjakan.",
+      "workspaceTitle": "Laporan",
+      "workspaceDescription": "Bandingkan tim dan proyek di ruang kerja.",
+      "byTeam": "Tim",
+      "byProject": "Proyek",
+      "source": "Sumber",
+      "allSources": "Semua sumber",
+      "madeHere": "Dibuat di sini",
+      "team": "Tim",
+      "project": "Proyek",
+      "created": "Dibuat",
+      "closed": "Ditutup",
+      "noProjects": "Tidak ada proyek untuk dibandingkan."
     }
   },
   "settings": {

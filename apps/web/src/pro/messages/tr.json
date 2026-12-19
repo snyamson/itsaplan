@@ -449,7 +449,19 @@
       "noneLogged": "Bu dönemde süre kaydedilmedi.",
       "loadFailed": "Rapor yüklenemedi.",
       "weeklyRow": "{created} oluşturuldu · {closed} kapatıldı",
-      "noneStarted": "Tamamlanan işler hiçbir devam eden sütundan geçmedi."
+      "noneStarted": "Tamamlanan işler hiçbir devam eden sütundan geçmedi.",
+      "workspaceTitle": "Raporlar",
+      "workspaceDescription": "Çalışma alanının ekiplerini ve projelerini karşılaştırın.",
+      "byTeam": "Ekipler",
+      "byProject": "Projeler",
+      "source": "Kaynak",
+      "allSources": "Tüm kaynaklar",
+      "madeHere": "Burada oluşturulanlar",
+      "team": "Ekip",
+      "project": "Proje",
+      "created": "Oluşturulan",
+      "closed": "Kapatılan",
+      "noProjects": "Karşılaştırılacak proje yok."
     }
   },
   "settings": {

@@ -449,7 +449,19 @@
       "noneLogged": "لم يُسجَّل أي وقت في هذه الفترة.",
       "loadFailed": "تعذّر تحميل التقرير.",
       "weeklyRow": "{created} أُنشئت · {closed} أُغلقت",
-      "noneStarted": "لم تمرّ المهام المكتملة بأي عمود قيد التنفيذ."
+      "noneStarted": "لم تمرّ المهام المكتملة بأي عمود قيد التنفيذ.",
+      "workspaceTitle": "التقارير",
+      "workspaceDescription": "قارن بين فرق ومشاريع مساحة العمل.",
+      "byTeam": "الفرق",
+      "byProject": "المشاريع",
+      "source": "المصدر",
+      "allSources": "كل المصادر",
+      "madeHere": "أُنشئت هنا",
+      "team": "الفريق",
+      "project": "المشروع",
+      "created": "تم إنشاؤها",
+      "closed": "أُغلقت",
+      "noProjects": "لا توجد مشاريع للمقارنة."
     }
   },
   "settings": {

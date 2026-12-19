@@ -449,7 +449,19 @@
       "noneLogged": "No se registró tiempo en este periodo.",
       "loadFailed": "No se pudo cargar el informe.",
       "weeklyRow": "{created} creadas · {closed} cerradas",
-      "noneStarted": "Las tareas completadas no pasaron por ninguna columna en curso."
+      "noneStarted": "Las tareas completadas no pasaron por ninguna columna en curso.",
+      "workspaceTitle": "Informes",
+      "workspaceDescription": "Compara los equipos y proyectos del espacio de trabajo.",
+      "byTeam": "Equipos",
+      "byProject": "Proyectos",
+      "source": "Origen",
+      "allSources": "Todos los orígenes",
+      "madeHere": "Creadas aquí",
+      "team": "Equipo",
+      "project": "Proyecto",
+      "created": "Creadas",
+      "closed": "Cerradas",
+      "noProjects": "No hay proyectos que comparar."
     }
   },
   "settings": {

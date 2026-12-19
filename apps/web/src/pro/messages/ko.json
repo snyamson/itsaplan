@@ -449,7 +449,19 @@
       "noneLogged": "이 기간에 기록된 시간이 없습니다.",
       "loadFailed": "보고서를 불러오지 못했습니다.",
       "weeklyRow": "생성 {created} · 종료 {closed}",
-      "noneStarted": "완료된 이슈가 진행 중 열을 거치지 않았습니다."
+      "noneStarted": "완료된 이슈가 진행 중 열을 거치지 않았습니다.",
+      "workspaceTitle": "리포트",
+      "workspaceDescription": "워크스페이스의 팀과 프로젝트를 비교합니다.",
+      "byTeam": "팀",
+      "byProject": "프로젝트",
+      "source": "출처",
+      "allSources": "모든 출처",
+      "madeHere": "여기서 생성됨",
+      "team": "팀",
+      "project": "프로젝트",
+      "created": "생성됨",
+      "closed": "완료됨",
+      "noProjects": "비교할 프로젝트가 없습니다."
     }
   },
   "settings": {

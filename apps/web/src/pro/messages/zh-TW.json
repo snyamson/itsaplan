@@ -449,7 +449,19 @@
       "noneLogged": "此期間沒有記錄工時。",
       "loadFailed": "無法載入報告。",
       "weeklyRow": "已建立 {created} · 已關閉 {closed}",
-      "noneStarted": "已完成的項目沒有經過任何進行中的欄。"
+      "noneStarted": "已完成的項目沒有經過任何進行中的欄。",
+      "workspaceTitle": "報表",
+      "workspaceDescription": "比較工作區的團隊與專案。",
+      "byTeam": "團隊",
+      "byProject": "專案",
+      "source": "來源",
+      "allSources": "所有來源",
+      "madeHere": "在此建立",
+      "team": "團隊",
+      "project": "專案",
+      "created": "已建立",
+      "closed": "已關閉",
+      "noProjects": "沒有可比較的專案。"
     }
   },
   "settings": {

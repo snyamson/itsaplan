@@ -449,7 +449,19 @@
       "noneLogged": "此期间没有记录工时。",
       "loadFailed": "无法加载报告。",
       "weeklyRow": "已创建 {created} · 已关闭 {closed}",
-      "noneStarted": "已完成的事项没有经过任何进行中的列。"
+      "noneStarted": "已完成的事项没有经过任何进行中的列。",
+      "workspaceTitle": "报表",
+      "workspaceDescription": "比较工作区的团队和项目。",
+      "byTeam": "团队",
+      "byProject": "项目",
+      "source": "来源",
+      "allSources": "所有来源",
+      "madeHere": "在此创建",
+      "team": "团队",
+      "project": "项目",
+      "created": "已创建",
+      "closed": "已关闭",
+      "noProjects": "没有可比较的项目。"
     }
   },
   "settings": {

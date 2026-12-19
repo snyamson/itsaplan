@@ -93,3 +93,42 @@ describe('project time report', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('workspace comparison', () => {
+  beforeEach(resetDb);
+
+  it('sets the projects of a workspace side by side and counts the sources', async () => {
+    const { api, todo, progress } = await setup();
+    await createProject(api, { key: 'OPS', name: 'Operations' });
+    const workspaceId = (await api.workspaces.get()).data![0]!.id;
+    await project(api).issues.post({ title: 'One', columnId: todo.id });
+    await project(api).issues.post({ title: 'Two', columnId: progress.id });
+
+    const res = await api.workspaces({ workspaceId }).reports.compare.get({ query: {} });
+
+    expect(res.status).toBe(200);
+    const byKey = Object.fromEntries(res.data!.projects.map((row) => [row.key, row]));
+    expect(byKey.MKT).toMatchObject({ open: 2, inProgress: 1, created: 2 });
+    expect(byKey.OPS).toMatchObject({ open: 0, inProgress: 0 });
+    expect(res.data!.sources).toEqual([{ source: null, issues: 2 }]);
+
+    const formed = await api
+      .workspaces({ workspaceId })
+      .reports.compare.get({ query: { source: 'form' } });
+    expect(formed.data!.projects.every((row) => row.open === 0)).toBe(true);
+    const made = await api
+      .workspaces({ workspaceId })
+      .reports.compare.get({ query: { source: 'none' } });
+    expect(made.data!.projects.find((row) => row.key === 'MKT')!.open).toBe(2);
+  });
+
+  it('shows nothing of a workspace to someone outside it', async () => {
+    const { api } = await setup();
+    const workspaceId = (await api.workspaces.get()).data![0]!.id;
+    const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+
+    const res = await other.workspaces({ workspaceId }).reports.compare.get({ query: {} });
+
+    expect(res.data).toEqual({ days: 30, projects: [], sources: [] });
+  });
+});
