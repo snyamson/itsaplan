@@ -10,6 +10,7 @@ import { brandRoutes } from './brand';
 import { agentBreakdownRoutes } from './agent-analytics';
 import { budgetRoutes } from './budgets';
 import { httpToolRoutes } from './http-tools';
+import { customToolRoutes } from './custom-tools';
 import { workflowRoutes } from './workflows';
 import { documentTemplateRoutes } from './doc-templates';
 import { formRoutes } from './forms';
@@ -57,6 +58,7 @@ export const proRoutes = new Elysia({ name: 'pro', detail: { tags: ['Workspaces'
   .use(agentBreakdownRoutes)
   .use(budgetRoutes)
   .use(httpToolRoutes)
+  .use(customToolRoutes)
   .use(workflowRoutes)
   .use(formRoutes)
   .use(documentTemplateRoutes)

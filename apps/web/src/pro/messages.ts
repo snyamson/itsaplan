@@ -35,6 +35,12 @@ export const cloudMessages = {
     },
   },
   sections: {
+    god: {
+      'custom-tools': {
+        label: 'Custom AI tools',
+        description: 'Tools written for this instance that agents can use, granted team by team.',
+      },
+    },
     settings: {
       reports: {
         label: 'Reports',
@@ -47,6 +53,22 @@ export const cloudMessages = {
     resources: { document_templates: 'Document templates' },
   },
   pro: {
+    customTools: {
+      upload: 'Upload a tool file',
+      uploaded: 'The file is uploaded',
+      uploadFailed: 'The file could not be uploaded',
+      warning:
+        'A tool file runs code on this server, with the network and the disk it can reach. Upload only files you wrote or have read. Each call runs in its own process with an empty environment and 30 seconds.',
+      none: 'No tool file yet. Write one with defineTool from @itsaplan/tools and upload it.',
+      teams: 'Teams that may use these tools',
+      delete: 'Delete',
+      confirmDelete: 'Delete {name} and the tools teams made from it?',
+      addTool: 'Custom tool',
+      add: 'Add',
+      added: 'Added',
+      noneGranted:
+        'No custom tool is granted to this team. An instance owner grants them in god mode.',
+    },
     templates: {
       title: 'Templates',
       description:

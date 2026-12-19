@@ -15,6 +15,7 @@ COPY apps/bot/package.json ./apps/bot/
 COPY packages/db/package.json ./packages/db/
 COPY packages/auth/package.json ./packages/auth/
 COPY packages/agent-tools/package.json ./packages/agent-tools/
+COPY packages/tools/package.json ./packages/tools/
 COPY packages/crypto/package.json ./packages/crypto/
 COPY packages/editor/package.json ./packages/editor/
 COPY packages/mailer/package.json ./packages/mailer/

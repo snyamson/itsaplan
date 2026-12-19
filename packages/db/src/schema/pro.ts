@@ -257,6 +257,34 @@ export const httpTool = pgTable('http_tool', {
   params: jsonb('params').notNull(),
 });
 
+// A file of custom AI tools an instance owner uploaded, written with @itsaplan/tools. `tools`
+// is what the file declared when it was read: { name, label, description, inputSchema } for
+// each, the schema as JSON Schema. A team uses its tools only once it is granted the file.
+export const customToolPackage = pgTable('custom_tool_package', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull().unique(),
+  source: text('source').notNull(),
+  tools: jsonb('tools').notNull(),
+  uploadedByUserId: text('uploaded_by_user_id').references(() => user.id, {
+    onDelete: 'set null',
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const customToolGrant = pgTable(
+  'custom_tool_grant',
+  {
+    packageId: integer('package_id')
+      .notNull()
+      .references(() => customToolPackage.id, { onDelete: 'cascade' }),
+    teamId: integer('team_id')
+      .notNull()
+      .references(() => team.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.packageId, t.teamId] })],
+);
+
 // Agents that work one after another, each on the result of the one before. `trigger` is
 // what starts it beside a member: 'manual' (nothing), 'cron', 'webhook' or an issue event.
 export const workflow = pgTable(

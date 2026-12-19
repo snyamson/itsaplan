@@ -42,14 +42,20 @@ export interface ToolSource {
   search: (teamId: number, text: string) => Promise<string[]>;
 }
 
-let source: ToolSource | null = null;
+let sources: ToolSource[] = [];
 
+// Replaces every source with this one, or with none.
 export function setToolSource(next: ToolSource | null = null): void {
-  source = next;
+  sources = next ? [next] : [];
 }
 
-export function toolSource(): ToolSource | null {
-  return source;
+// Adds a source beside the others.
+export function addToolSource(next: ToolSource): void {
+  sources = [...sources.filter((one) => one.key !== next.key), next];
+}
+
+export function toolSources(): ToolSource[] {
+  return sources;
 }
 
 // The source a configured tool's key belongs to: the part before the first colon.

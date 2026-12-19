@@ -16,6 +16,7 @@ import { instanceBrandProvider } from './brand/service';
 import { installBudgets } from './budgets/install';
 import { installForms, startFormSweep } from './forms/install';
 import { installHttpTools } from './http-tools/install';
+import { installCustomTools } from './custom-tools/install';
 import { installSso } from './sso/install';
 import { installSchedules } from './schedules/install';
 import { installWorkflows, startWorkflowTimer } from './workflows/install';
@@ -33,6 +34,7 @@ export function installPro(): void {
   ]);
   installBudgets();
   installHttpTools();
+  installCustomTools();
   installSchedules();
   installWorkflows();
   startWorkflowTimer();

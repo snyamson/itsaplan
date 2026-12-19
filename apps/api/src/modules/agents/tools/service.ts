@@ -12,7 +12,7 @@ import { iso, HttpError, rethrowDuplicate } from '#shared/lib';
 import { decryptSecret } from '@repo/crypto';
 import { viewFileBytes } from '#modules/chat-attachments/service';
 import { getCredentialById } from '../integrations/service';
-import { sourceKeyOf, toolSource, type SourceTool, type ToolCall } from './extension';
+import { sourceKeyOf, toolSources, type SourceTool, type ToolCall } from './extension';
 
 // Data access for configured tools, shared by every project the team owns. A
 // configured tool binds a catalog tool (tool_key) to one integration_credential of the
@@ -62,10 +62,13 @@ async function sourceTools(
   teamId: number,
   rows: { id: number; toolKey: string }[],
 ): Promise<Map<number, SourceTool>> {
-  const source = toolSource();
-  const own = source ? rows.filter((r) => sourceKeyOf(r.toolKey) === source.key) : [];
-  if (!source || own.length === 0) return new Map();
-  return source.tools(teamId, own);
+  const found = await Promise.all(
+    toolSources().map((source) => {
+      const own = rows.filter((r) => sourceKeyOf(r.toolKey) === source.key);
+      return own.length > 0 ? source.tools(teamId, own) : new Map<number, SourceTool>();
+    }),
+  );
+  return new Map(found.flatMap((tools) => [...tools]));
 }
 
 // A row the catalog does not know and no source defines keeps its key as its name. A
@@ -123,7 +126,10 @@ export async function listAgentTools(
 ): Promise<{ items: AgentToolRow[]; total: number }> {
   const term = filter.search?.trim();
   const matching = term
-    ? [...toolKeysMatching(term), ...((await toolSource()?.search(teamId, term)) ?? [])]
+    ? [
+        ...toolKeysMatching(term),
+        ...(await Promise.all(toolSources().map((source) => source.search(teamId, term)))).flat(),
+      ]
     : null;
   const where = and(
     eq(agentTool.teamId, teamId),
