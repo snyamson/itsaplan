@@ -18,6 +18,7 @@ interface Pending {
   child: Subprocess<'pipe', 'pipe', 'ignore'>;
   dir: string;
   timer: ReturnType<typeof setTimeout>;
+  submitting: boolean;
 }
 
 let pending: Pending | null = null;
@@ -45,8 +46,10 @@ export async function cancelLogin(): Promise<void> {
 }
 
 // Starts the CLI's sign-in in a folder of its own, so a sign-in that is already in place stays
-// until the new one succeeds, and returns the address the owner opens in a browser.
-export async function startLogin(): Promise<string> {
+// until the new one succeeds, and returns the address the owner opens in a browser. When the
+// owner's browser is on the machine of the api, the CLI finishes on its own through its
+// localhost address and no code is given: the sign-in is then made the instance's here.
+export async function startLogin(userId: string): Promise<string> {
   await cancelLogin();
   const dir = await mkdtemp(join(tmpdir(), 'itsaplan-claude-login-'));
   const child = Bun.spawn([claudeBinary(), 'auth', 'login', '--claudeai'], {
@@ -55,7 +58,20 @@ export async function startLogin(): Promise<string> {
     stdout: 'pipe',
     stderr: 'ignore',
   });
-  pending = { child, dir, timer: setTimeout(() => void cancelLogin(), PENDING_TTL_MS) };
+  const current: Pending = {
+    child,
+    dir,
+    timer: setTimeout(() => void cancelLogin(), PENDING_TTL_MS),
+    submitting: false,
+  };
+  pending = current;
+  void child.exited
+    .then(async (code) => {
+      if (pending !== current || current.submitting || code !== 0) return;
+      if ((await cliStatus(dir)).connected) await adopt(dir, userId);
+      if (pending === current) await cancelLogin();
+    })
+    .catch(() => cancelLogin());
 
   const link = await Promise.race([linkFrom(child.stdout), after(URL_TIMEOUT_MS)]);
   if (!link) {
@@ -70,6 +86,7 @@ export async function startLogin(): Promise<string> {
 export async function submitCode(code: string, userId: string): Promise<void> {
   if (!pending) throw new HttpError(409, 'Start the sign-in first');
   const { child, dir } = pending;
+  pending.submitting = true;
   child.stdin.write(`${code.trim()}\n`);
   await child.stdin.flush();
   const exited = await Promise.race([child.exited, after(CODE_TIMEOUT_MS)]);

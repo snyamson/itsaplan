@@ -17,6 +17,18 @@ export function useClaudeCodeStatus() {
   });
 }
 
+// Asks while a sign-in waits for its code: the CLI can finish it on its own, and the server
+// then drops the waiting sign-in.
+export function useClaudeCodeSignInWatch(enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY, 'watch'],
+    queryFn: () => request<ClaudeCodeStatus>('/god/claude-code'),
+    enabled,
+    refetchInterval: 2000,
+    gcTime: 0,
+  });
+}
+
 export function useStartClaudeCodeLogin() {
   return useMutation({
     mutationFn: () => request<{ url: string }>('/god/claude-code/login', { method: 'POST' }),

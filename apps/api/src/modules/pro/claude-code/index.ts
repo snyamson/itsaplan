@@ -32,7 +32,7 @@ export const claudeCodeRoutes = new Elysia({
 
   .post(
     '/god/claude-code/login',
-    async ({ user }) => (requireGod(user), { url: await startLogin() }),
+    async ({ user }) => ({ url: await startLogin(requireGod(user).id) }),
     {
       response: { 200: t.Object({ url: t.String() }), ...errors(401, 403, 502) },
       detail: { summary: 'Start a Claude Code sign-in and return the address to open' },
