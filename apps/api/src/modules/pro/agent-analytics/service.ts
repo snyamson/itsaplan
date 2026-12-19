@@ -144,12 +144,14 @@ async function spend(scope: AnalyticsScope, from: Date) {
 async function toolCalls(scope: AnalyticsScope, from: Date) {
   const rows = await db.execute(sql`
     WITH runs AS (${tracedRuns(scope, from)})
-    SELECT coalesce(substring(s.name from '^tool: ''(.*)''$'), s.name) AS name,
+    SELECT regexp_replace(
+             coalesce(substring(s.name from '^(?:provider_)?tool: ''(.*)''$'), s.name),
+             '^mcp__agent__', '') AS name,
            count(*)::int AS calls,
            count(*) FILTER (WHERE s.error IS NOT NULL)::int AS errors
       FROM mastra_ai_spans s
       JOIN runs ON runs.trace_id = s."traceId"
-     WHERE s."spanType" IN ('tool_call', 'mcp_tool_call')
+     WHERE s."spanType" IN ('tool_call', 'mcp_tool_call', 'provider_tool_call')
      GROUP BY 1
      ORDER BY calls DESC, 1
      LIMIT 20`);

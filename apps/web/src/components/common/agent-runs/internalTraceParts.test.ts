@@ -21,6 +21,20 @@ function span(fields: Partial<IssueAgentTraceSpan>): IssueAgentTraceSpan {
   };
 }
 
+it('lists a tool the model ran itself under its own name', () => {
+  const parts = internalTraceParts([
+    span({
+      spanId: 'p1',
+      name: "provider_tool: 'mcp__agent__list_issues'",
+      type: 'provider_tool_call',
+      input: { project: 'ENG' },
+    }),
+  ]);
+  assert.equal(parts.length, 1);
+  assert.equal(parts[0]!.type, 'tool');
+  assert.equal(parts[0]!.toolName, 'list_issues');
+});
+
 it('lists the model and tool calls in order, then the answer, and leaves out the spans around them', () => {
   const parts = internalTraceParts([
     span({

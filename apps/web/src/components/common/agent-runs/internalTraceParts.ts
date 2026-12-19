@@ -5,12 +5,15 @@ import type { TracePart } from './externalTraceParts';
 // and each tool call with its arguments and result, in the order they started, then the
 // answer. A `model_inference` span is the provider call alone; the `model_generation` and
 // `model_step` spans around it also cover the tool calls, so they are left out.
+// `provider_tool_call` is a tool the model ran itself, as Claude Code does with the agent's tools.
+const TOOL_SPANS = new Set(['tool_call', 'mcp_tool_call', 'provider_tool_call']);
+
 export function internalTraceParts(spans: IssueAgentTraceSpan[]): TracePart[] {
   const parts: TracePart[] = [];
   for (const span of spans) {
     if (span.type === 'model_inference') {
       parts.push({ type: 'model', ...stepOf(span) });
-    } else if (span.type === 'tool_call' || span.type === 'mcp_tool_call') {
+    } else if (TOOL_SPANS.has(span.type)) {
       parts.push({
         type: 'tool',
         toolCallId: span.spanId,
@@ -39,9 +42,11 @@ function stepOf(
   };
 }
 
-// Mastra names a tool span `tool: '<name>'`, and an MCP one `mcp_tool: '<name>' on '<server>'`.
+// Mastra names a tool span `tool: '<name>'`, an MCP one `mcp_tool: '<name>' on '<server>'` and a
+// provider's `provider_tool: '<name>'`. Claude Code reports the agent's tools as `mcp__agent__<name>`.
 function toolNameOf(spanName: string): string {
-  return /^(?:mcp_)?tool: '([^']*)'/.exec(spanName)?.[1] ?? spanName;
+  const name = /^(?:mcp_|provider_)?tool: '([^']*)'/.exec(spanName)?.[1] ?? spanName;
+  return name.replace(/^mcp__agent__/, '');
 }
 
 function textOf(value: unknown): string | undefined {

@@ -59,6 +59,18 @@ async function seedRun(
       ...(failed ? { error: { message: 'refused' } } : {}),
     },
   });
+  // A model that runs its own loop reports the tool as a provider tool, under its MCP name.
+  await store.createSpan({
+    span: {
+      ...span,
+      spanId: spanId(),
+      parentSpanId: root,
+      name: "provider_tool: 'mcp__agent__create_issue'",
+      spanType: 'provider_tool_call' as SpanType,
+      endedAt: ends(300),
+      ...(failed ? { error: { message: 'refused' } } : {}),
+    },
+  });
 }
 
 async function setup() {
@@ -101,7 +113,7 @@ describe('agent analytics breakdown', () => {
       ['delegation', 1, 1],
     ]);
     expect(body.schedules).toEqual([]);
-    expect(body.tools).toEqual([{ name: 'create_issue', calls: 2, errors: 1 }]);
+    expect(body.tools).toEqual([{ name: 'create_issue', calls: 4, errors: 2 }]);
     expect(body.latency).toMatchObject([{ runs: 2, medianMs: 3000, p95Ms: 3900 }]);
   });
 
