@@ -41,7 +41,9 @@ function PackageCard({ pkg }: { pkg: CustomToolPackage }) {
           variant="ghost"
           aria-label={t('delete')}
           onClick={() => {
-            if (window.confirm(t('confirmDelete', { name: pkg.name }))) remove.mutate(pkg.id);
+            if (window.confirm(t('confirmDelete', { name: pkg.name }))) {
+              remove.mutate(pkg.id, { onError: (error) => toast.error(error.message) });
+            }
           }}
         >
           <Trash2 className="size-4" />
@@ -57,14 +59,18 @@ function PackageCard({ pkg }: { pkg: CustomToolPackage }) {
               <li key={team.id}>
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox
+                    disabled={setTeams.isPending}
                     checked={pkg.teamIds.includes(team.id)}
                     onCheckedChange={(on) =>
-                      setTeams.mutate({
-                        id: pkg.id,
-                        teamIds: on
-                          ? [...pkg.teamIds, team.id]
-                          : pkg.teamIds.filter((id) => id !== team.id),
-                      })
+                      setTeams.mutate(
+                        {
+                          id: pkg.id,
+                          teamIds: on
+                            ? [...pkg.teamIds, team.id]
+                            : pkg.teamIds.filter((id) => id !== team.id),
+                        },
+                        { onError: (error) => toast.error(error.message) },
+                      )
                     }
                   />
                   {team.name}

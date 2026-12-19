@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, rename, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -60,7 +60,11 @@ async function runHost(args: string[], input: string, timeoutMs: number): Promis
       error: child.signalCode ? 'The tool took too long' : 'The tool did not answer',
     };
   }
-  return JSON.parse(text.slice(at + MARK.length)) as Answer;
+  try {
+    return JSON.parse(text.slice(at + MARK.length)) as Answer;
+  } catch {
+    return { ok: false, error: 'The tool did not answer' };
+  }
 }
 
 // The folder of a package: the nearest one above the file its name resolves to.
@@ -77,7 +81,9 @@ async function linkProvided(dir: string): Promise<void> {
     const at = join(dir, 'node_modules', name);
     if (existsSync(at)) continue;
     await mkdir(dirname(at), { recursive: true });
-    await symlink(rootOf(name), at, 'junction').catch(() => undefined);
+    await symlink(rootOf(name), at, 'junction').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EEXIST') throw error;
+    });
   }
 }
 
@@ -88,7 +94,11 @@ async function fileOf(source: string): Promise<string> {
   await mkdir(dir, { recursive: true });
   await linkProvided(dir);
   const file = join(dir, `${createHash('sha256').update(source).digest('hex').slice(0, 24)}.ts`);
-  await writeFile(file, source);
+  if (!existsSync(file)) {
+    const part = `${file}.${crypto.randomUUID()}`;
+    await writeFile(part, source);
+    await rename(part, file);
+  }
   return file;
 }
 

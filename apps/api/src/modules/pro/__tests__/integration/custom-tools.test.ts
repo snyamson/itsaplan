@@ -127,4 +127,28 @@ describe('custom AI tools', () => {
     await grants.delete();
     expect((await asOwner.god['custom-tools'].get()).data).toEqual([]);
   });
+  it('refuses a second tool with a name the team already has, and runs calls at once', async () => {
+    const { asOwner, teamId } = await setup();
+    const first = (await asOwner.god['custom-tools'].post(file(SOURCE, 'one.ts'))).data!;
+    const second = (await asOwner.god['custom-tools'].post(file(SOURCE, 'two.ts'))).data!;
+    const team = asOwner.teams({ teamId });
+    for (const pkg of [first, second]) {
+      await asOwner.god['custom-tools']({ packageId: pkg.id }).teams.put({ teamIds: [teamId] });
+    }
+    const made = await team['custom-tools'].post({ packageId: first.id, tool: 'word_count' });
+    const clash = await team['custom-tools'].post({ packageId: second.id, tool: 'word_count' });
+    expect(clash.status).toBe(409);
+
+    const agent = (
+      await createAgent(asOwner, 'MKT', { name: 'Bot', username: 'bot', kind: 'external' })
+    ).data!.agent;
+    await team['ai-agents']({ agentId: agent.id })['tool-configs'].put({
+      agentToolIds: [made.data!.agentToolId],
+    });
+    const [tool] = await agentToolSet({ id: agent.id, teamId });
+    const answers = await Promise.all(
+      ['a', 'a b', 'a b c', 'a b c d'].map((text) => tool!.run({ text })),
+    );
+    expect(answers).toEqual([{ words: 1 }, { words: 2 }, { words: 3 }, { words: 4 }]);
+  });
 });

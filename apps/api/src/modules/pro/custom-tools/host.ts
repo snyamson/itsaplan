@@ -6,8 +6,8 @@ import { toolsOf, z } from '@itsaplan/tools';
 
 const RESULT_MARK = '__itsaplan_result__';
 
-function answer(value: unknown): never {
-  process.stdout.write(`\n${RESULT_MARK}${JSON.stringify(value)}\n`);
+async function answer(value: unknown): Promise<never> {
+  await Bun.write(Bun.stdout, `\n${RESULT_MARK}${JSON.stringify(value)}\n`);
   process.exit(0);
 }
 
@@ -15,7 +15,7 @@ try {
   const [mode, file, name] = Bun.argv.slice(2);
   const tools = toolsOf((await import(file!)).default);
   if (mode === 'describe') {
-    answer({
+    await answer({
       ok: true,
       tools: tools.map((tool) => ({
         name: tool.name,
@@ -25,10 +25,11 @@ try {
       })),
     });
   }
-  const tool = tools.find((one) => one.name === name);
-  if (!tool) answer({ ok: false, error: `The file has no tool ${name}` });
+  const tool =
+    tools.find((one) => one.name === name) ??
+    (await answer({ ok: false, error: `The file has no tool ${name}` }));
   const input = tool.input.parse(JSON.parse(await Bun.stdin.text()));
-  answer({ ok: true, result: (await tool.run(input)) ?? null });
+  await answer({ ok: true, result: (await tool.run(input)) ?? null });
 } catch (error) {
-  answer({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  await answer({ ok: false, error: error instanceof Error ? error.message : String(error) });
 }

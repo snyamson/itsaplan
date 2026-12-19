@@ -162,6 +162,15 @@ export async function enableTool(teamId: number, packageId: number, tool: string
     throw new HttpError(404, 'This team has no such custom tool');
   }
   const toolKey = toolKeyOf(packageId, tool);
+  const sameName = await db
+    .select({ toolKey: agentTool.toolKey })
+    .from(agentTool)
+    .where(
+      and(eq(agentTool.teamId, teamId), like(agentTool.toolKey, `${CUSTOM_SOURCE}:%:${tool}`)),
+    );
+  if (sameName.some((one) => one.toolKey !== toolKey)) {
+    throw new HttpError(409, 'The team already has a custom tool with this name');
+  }
   const [made] = await db
     .insert(agentTool)
     .values({ teamId, toolKey })
