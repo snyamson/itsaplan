@@ -66,7 +66,20 @@
       "code": "Code",
       "submit": "Verbinden",
       "cancel": "Abbrechen",
-      "disconnect": "Trennen"
+      "disconnect": "Trennen",
+      "endpoint": {
+        "title": "Aus anderen Apps nutzen",
+        "about": "Apps, die die OpenAI-API sprechen, können auf dieser Anmeldung laufen: Fügen Sie einen eigenen OpenAI-kompatiblen Anbieter mit dieser Adresse und einem Token hinzu. Tool-Aufrufe funktionieren. Behalten Sie das Token für Ihre eigenen Apps: Wer es hat, nutzt Ihr Claude Code.",
+        "url": "API-Basis-URL",
+        "models": "Modellnamen: sonnet, opus, haiku.",
+        "token": "Token",
+        "tokenOnce": "Kopieren Sie das Token jetzt. Es wird nicht erneut angezeigt.",
+        "tokenMade": "Ein Token wurde am {date} erstellt. Es wird nicht erneut angezeigt.",
+        "noToken": "Noch kein Token.",
+        "make": "Token erstellen",
+        "replace": "Neues Token erstellen",
+        "revoke": "Token widerrufen"
+      }
     },
     "customTools": {
       "upload": "Werkzeugdatei hochladen",

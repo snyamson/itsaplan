@@ -73,6 +73,20 @@ export const cloudMessages = {
       submit: 'Connect',
       cancel: 'Cancel',
       disconnect: 'Disconnect',
+      endpoint: {
+        title: 'Use it from other apps',
+        about:
+          'Apps that speak the OpenAI API can run on this sign-in: add a custom OpenAI-compatible provider, with this address and a token. Tool calling works. Keep the token to your own apps: whoever has it uses your Claude Code.',
+        url: 'API base URL',
+        models: 'Model names: sonnet, opus, haiku.',
+        token: 'Token',
+        tokenOnce: 'Copy the token now. It is not shown again.',
+        tokenMade: 'A token was made on {date}. It is not shown again.',
+        noToken: 'No token yet.',
+        make: 'Make a token',
+        replace: 'Make a new token',
+        revoke: 'Revoke the token',
+      },
     },
     customTools: {
       upload: 'Upload a tool file',

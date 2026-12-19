@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { authedApi, createProject } from '#tests/helpers/app';
+import { app, authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
 import { plainToolName, setModelProviders } from '#modules/agents/core/model-provider';
 import { installClaudeCode } from '../../claude-code/install';
 import { claudeCodeProvider } from '../../claude-code/provider';
+import { toPrompt } from '../../claude-code/openai';
 
 async function setup() {
   const owner = await signUpTestUser({ name: 'Owner' });
@@ -89,5 +90,100 @@ describe('Claude Code provider', () => {
   it('shows the tools of the agent under their own names', () => {
     expect(plainToolName('mcp__agent__list_projects')).toBe('list_projects');
     expect(plainToolName('list_projects')).toBe('list_projects');
+  });
+});
+
+describe('Claude Code endpoint', () => {
+  beforeEach(resetDb);
+
+  const call = (path: string, token?: string, body?: unknown) =>
+    app.handle(
+      new Request(`http://localhost${path}`, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    );
+
+  it('keeps the token to the owner, shows it once and replaces it', async () => {
+    const owner = authedApi((await signUpTestUser({ name: 'Owner' })).cookie);
+    const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+    expect((await other.god['claude-code'].endpoint.get()).status).toBe(403);
+    expect((await other.god['claude-code'].endpoint.token.post()).status).toBe(403);
+    expect((await owner.god['claude-code'].endpoint.get()).data?.tokenCreatedAt).toBeNull();
+
+    const first = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
+    expect((await owner.god['claude-code'].endpoint.get()).data?.tokenCreatedAt).not.toBeNull();
+    expect((await call('/v1/models', first)).status).toBe(200);
+
+    const second = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
+    expect((await call('/v1/models', first)).status).toBe(401);
+    expect((await call('/v1/models', second)).status).toBe(200);
+
+    expect((await owner.god['claude-code'].endpoint.token.delete()).status).toBe(204);
+    expect((await call('/v1/models', second)).status).toBe(401);
+  });
+
+  it('refuses a call without the token, in the shape OpenAI clients read', async () => {
+    const answer = await call('/v1/chat/completions', 'cce_wrong', {
+      model: 'sonnet',
+      messages: [{ role: 'user', content: 'Hi' }],
+    });
+    expect(answer.status).toBe(401);
+    expect(await answer.json()).toMatchObject({ error: { code: 'invalid_api_key' } });
+    expect((await call('/v1/models')).status).toBe(401);
+  });
+
+  it('lists the models and refuses a bad request or a run while nobody is signed in', async () => {
+    const owner = authedApi((await signUpTestUser({ name: 'Owner' })).cookie);
+    const token = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
+    const models = await (await call('/v1/models', token)).json();
+    expect(models).toMatchObject({
+      object: 'list',
+      data: [{ id: 'sonnet' }, { id: 'opus' }, { id: 'haiku' }],
+    });
+    expect((await call('/v1/chat/completions', token, { model: 'sonnet' })).status).toBe(400);
+    const run = await call('/v1/chat/completions', token, {
+      model: 'sonnet',
+      messages: [{ role: 'user', content: 'Hi' }],
+    });
+    expect(run.status).toBe(503);
+  });
+
+  it('passes the calls and results of the history to the model', () => {
+    const prompt = toPrompt([
+      { role: 'system', content: 'Be brief.' },
+      { role: 'user', content: 'Weather?' },
+      {
+        role: 'assistant',
+        content: null,
+        tool_calls: [{ id: 'c1', function: { name: 'weather', arguments: '{"city":"Oslo"}' } }],
+      },
+      { role: 'tool', tool_call_id: 'c1', content: 'Sunny' },
+    ]);
+    expect(prompt).toEqual([
+      { role: 'system', content: 'Be brief.' },
+      { role: 'user', content: [{ type: 'text', text: 'Weather?' }] },
+      {
+        role: 'assistant',
+        content: [
+          { type: 'tool-call', toolCallId: 'c1', toolName: 'weather', input: { city: 'Oslo' } },
+        ],
+      },
+      {
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolCallId: 'c1',
+            toolName: 'weather',
+            output: { type: 'text', value: 'Sunny' },
+          },
+        ],
+      },
+    ]);
   });
 });

@@ -5,6 +5,7 @@ import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { cancelLogin, loginPending, startLogin, submitCode } from './login';
+import { createEndpointToken, endpointTokenCreatedAt, revokeEndpointToken } from './endpoint-token';
 import { currentStatus, disconnect } from './store';
 
 const Status = t.Object({
@@ -13,6 +14,10 @@ const Status = t.Object({
   expiresAt: t.Nullable(t.String()),
   signingIn: t.Boolean(),
 });
+
+const Endpoint = t.Object({ url: t.String(), tokenCreatedAt: t.Nullable(t.String()) });
+
+const endpointUrl = () => `${(process.env.API_URL ?? '').replace(/\/+$/, '')}/v1`;
 
 const status = async () => ({ ...(await currentStatus()), signingIn: loginPending() });
 
@@ -81,5 +86,38 @@ export const claudeCodeRoutes = new Elysia({
     {
       response: { 204: t.Void(), ...errors(401, 403) },
       detail: { summary: 'Sign Claude Code out of this instance' },
+    },
+  )
+  .get(
+    '/god/claude-code/endpoint',
+    async ({ user }) => (
+      requireGod(user),
+      { url: endpointUrl(), tokenCreatedAt: await endpointTokenCreatedAt() }
+    ),
+    {
+      response: { 200: Endpoint, ...errors(401, 403) },
+      detail: { summary: 'Read the OpenAI-style endpoint on the Claude Code sign-in' },
+    },
+  )
+
+  .post(
+    '/god/claude-code/endpoint/token',
+    async ({ user }) => (requireGod(user), { token: await createEndpointToken() }),
+    {
+      response: { 200: t.Object({ token: t.String() }), ...errors(401, 403) },
+      detail: { summary: 'Make the token of the endpoint, replacing the one there is' },
+    },
+  )
+
+  .delete(
+    '/god/claude-code/endpoint/token',
+    async ({ user }) => {
+      requireGod(user);
+      await revokeEndpointToken();
+      return noContent();
+    },
+    {
+      response: { 204: t.Void(), ...errors(401, 403) },
+      detail: { summary: 'Revoke the token of the endpoint' },
     },
   );

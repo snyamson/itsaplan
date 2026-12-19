@@ -22,6 +22,7 @@ import { setMcpApp } from './mcp/app-ref';
 import { gitWebhookRoutes } from './modules/git/webhook';
 import { workflowHookRoutes } from './modules/pro/workflows/hooks';
 import { formPublicRoutes } from './modules/pro/forms/public';
+import { claudeCodeEndpointRoutes } from './modules/pro/claude-code/openai-routes';
 import { guestRoutes } from './modules/pro/guests/public';
 import { scimRoutes } from './modules/scim';
 import { currentUserRoutes } from './modules/current-user';
@@ -432,6 +433,8 @@ export const app = new Elysia()
   // Starts a workflow from outside (authenticated by the token in the address).
   .use(workflowHookRoutes)
   .use(formPublicRoutes)
+  // The OpenAI-style endpoint on the Claude Code sign-in (authenticated by its own token).
+  .use(claudeCodeEndpointRoutes)
   // What people with a document link reach beyond reading it (no session).
   .use(guestRoutes)
   // SCIM 2.0 provisioning (authenticated by the instance SCIM bearer token). Mounted

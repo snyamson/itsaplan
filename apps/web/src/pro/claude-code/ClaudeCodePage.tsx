@@ -10,12 +10,95 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   useCancelClaudeCodeLogin,
+  useClaudeCodeEndpoint,
   useClaudeCodeSignInWatch,
   useClaudeCodeStatus,
   useDisconnectClaudeCode,
+  useMakeEndpointToken,
+  useRevokeEndpointToken,
   useStartClaudeCodeLogin,
   useSubmitClaudeCodeCode,
 } from './claudeCode.service';
+
+function CopyField({ value, label }: { value: string; label: string }) {
+  const tCommon = useTranslations('common');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(tCommon('copied'));
+    } catch {
+      toast.error(tCommon('genericError'));
+    }
+  }
+  return (
+    <div className="flex max-w-xl gap-2">
+      <Input readOnly value={value} aria-label={label} onFocus={(event) => event.target.select()} />
+      <Button type="button" variant="outline" onClick={() => void copy()}>
+        {tCommon('copy')}
+      </Button>
+    </div>
+  );
+}
+
+// What another app needs to use the sign-in as an OpenAI-style provider: the address, a token
+// and the model names. The token is shown once, when it is made.
+function Endpoint() {
+  const t = useTranslations('pro.claudeCode.endpoint');
+  const endpoint = useClaudeCodeEndpoint().data;
+  const make = useMakeEndpointToken();
+  const revoke = useRevokeEndpointToken();
+  const [token, setToken] = useState<string | null>(null);
+  if (!endpoint) return null;
+  const fail = (error: Error) => toast.error(error.message);
+
+  return (
+    <div className="space-y-3 border-t pt-4">
+      <h2 className="text-sm font-medium">{t('title')}</h2>
+      <p className="text-sm text-muted-foreground">{t('about')}</p>
+      <div className="space-y-1">
+        <p className="text-sm">{t('url')}</p>
+        <CopyField value={endpoint.url} label={t('url')} />
+      </div>
+      <p className="text-sm text-muted-foreground">{t('models')}</p>
+      {token ? (
+        <div className="space-y-1">
+          <p className="text-sm">{t('tokenOnce')}</p>
+          <CopyField value={token} label={t('token')} />
+        </div>
+      ) : endpoint.tokenCreatedAt ? (
+        <p className="text-sm text-muted-foreground">
+          {t('tokenMade', { date: new Date(endpoint.tokenCreatedAt).toLocaleDateString() })}
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t('noToken')}</p>
+      )}
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant={endpoint.tokenCreatedAt ? 'outline' : 'default'}
+          disabled={make.isPending}
+          onClick={() =>
+            make.mutate(undefined, { onSuccess: (r) => setToken(r.token), onError: fail })
+          }
+        >
+          {endpoint.tokenCreatedAt ? t('replace') : t('make')}
+        </Button>
+        {endpoint.tokenCreatedAt ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={revoke.isPending}
+            onClick={() =>
+              revoke.mutate(undefined, { onSuccess: () => setToken(null), onError: fail })
+            }
+          >
+            {t('revoke')}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function SignIn({ onDone }: { onDone: () => void }) {
   const t = useTranslations('pro.claudeCode');
@@ -144,6 +227,7 @@ export default function ClaudeCodePage() {
           )}
         </div>
       )}
+      <Endpoint />
     </GodSectionPage>
   );
 }

@@ -60,3 +60,34 @@ export function useDisconnectClaudeCode() {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
+
+export interface ClaudeCodeEndpoint {
+  url: string;
+  tokenCreatedAt: string | null;
+}
+
+const ENDPOINT_KEY = [...KEY, 'endpoint'] as const;
+
+export function useClaudeCodeEndpoint() {
+  return useQuery({
+    queryKey: ENDPOINT_KEY,
+    queryFn: () => request<ClaudeCodeEndpoint>('/god/claude-code/endpoint'),
+  });
+}
+
+export function useMakeEndpointToken() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      request<{ token: string }>('/god/claude-code/endpoint/token', { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ENDPOINT_KEY }),
+  });
+}
+
+export function useRevokeEndpointToken() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<void>('/god/claude-code/endpoint/token', { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ENDPOINT_KEY }),
+  });
+}
