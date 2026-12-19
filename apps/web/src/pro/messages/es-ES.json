@@ -472,6 +472,24 @@
       "created": "Creadas",
       "closed": "Cerradas",
       "noProjects": "No hay proyectos que comparar."
+    },
+    "templates": {
+      "title": "Plantillas",
+      "description": "Las plantillas de página desde las que empieza una página nueva y los bloques que \"/\" pone en una página.",
+      "pages": "Plantillas de página",
+      "blocks": "Bloques",
+      "none": "Aún no hay nada.",
+      "fromFile": "Desde un archivo",
+      "importFailed": "No se pudo importar el archivo",
+      "name": "Nombre",
+      "rename": "Renombrar",
+      "startFrom": "Empezar desde una plantilla",
+      "noPages": "Aún no hay plantillas de página.",
+      "loadFailed": "No se pudo cargar la plantilla",
+      "saveAsTemplate": "Guardar como plantilla",
+      "saveAsBlock": "Guardar como bloque",
+      "save": "Guardar",
+      "saved": "Guardado"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "Informes",
         "description": "Cómo va el trabajo del proyecto: qué está abierto, quién lo lleva, cómo terminan los ciclos y dónde va el tiempo."
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "Plantillas de documentos"
     }
   }
 }

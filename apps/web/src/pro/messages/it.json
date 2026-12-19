@@ -472,6 +472,24 @@
       "created": "Create",
       "closed": "Chiuse",
       "noProjects": "Nessun progetto da confrontare."
+    },
+    "templates": {
+      "title": "Modelli",
+      "description": "I modelli di pagina da cui parte una nuova pagina e i blocchi che \"/\" inserisce in una pagina.",
+      "pages": "Modelli di pagina",
+      "blocks": "Blocchi",
+      "none": "Ancora niente.",
+      "fromFile": "Da un file",
+      "importFailed": "Impossibile importare il file",
+      "name": "Nome",
+      "rename": "Rinomina",
+      "startFrom": "Inizia da un modello",
+      "noPages": "Ancora nessun modello di pagina.",
+      "loadFailed": "Impossibile caricare il modello",
+      "saveAsTemplate": "Salva come modello",
+      "saveAsBlock": "Salva come blocco",
+      "save": "Salva",
+      "saved": "Salvato"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "Report",
         "description": "Come procede il lavoro del progetto: cosa è aperto, chi lo porta avanti, come finiscono i cicli e dove va il tempo."
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "Modelli di documento"
     }
   }
 }

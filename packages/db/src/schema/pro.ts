@@ -464,3 +464,25 @@ export const ssoProvider = pgTable('sso_provider', {
   domainToken: text('domain_token'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// A page a new page starts from, or a block "/" puts into a page. Its content is the editor's
+// JSON, kept as written so it is read with the editor of the day.
+export const documentTemplate = pgTable(
+  'document_template',
+  {
+    id: serial('id').primaryKey(),
+    workspaceId: integer('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    // 'page' or 'block'.
+    kind: text('kind').notNull(),
+    name: text('name').notNull(),
+    content: jsonb('content').notNull(),
+    createdByUserId: text('created_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('document_template_workspace_idx').on(t.workspaceId, t.kind)],
+);

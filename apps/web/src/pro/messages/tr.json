@@ -472,6 +472,24 @@
       "created": "Oluşturulan",
       "closed": "Kapatılan",
       "noProjects": "Karşılaştırılacak proje yok."
+    },
+    "templates": {
+      "title": "Şablonlar",
+      "description": "Yeni bir sayfanın başladığı sayfa şablonları ve \"/\" ile sayfaya eklenen bloklar.",
+      "pages": "Sayfa şablonları",
+      "blocks": "Bloklar",
+      "none": "Henüz bir şey yok.",
+      "fromFile": "Dosyadan",
+      "importFailed": "Dosya içe aktarılamadı",
+      "name": "Ad",
+      "rename": "Yeniden adlandır",
+      "startFrom": "Şablondan başla",
+      "noPages": "Henüz sayfa şablonu yok.",
+      "loadFailed": "Şablon yüklenemedi",
+      "saveAsTemplate": "Şablon olarak kaydet",
+      "saveAsBlock": "Blok olarak kaydet",
+      "save": "Kaydet",
+      "saved": "Kaydedildi"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "Raporlar",
         "description": "Proje işi nasıl ilerliyor: nelerin açık olduğu, kimin taşıdığı, döngülerin nasıl bittiği ve zamanın nereye gittiği."
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "Belge şablonları"
     }
   }
 }

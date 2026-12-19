@@ -472,6 +472,24 @@
       "created": "已建立",
       "closed": "已關閉",
       "noProjects": "沒有可比較的專案。"
+    },
+    "templates": {
+      "title": "範本",
+      "description": "新頁面所依據的頁面範本，以及「/」插入頁面的區塊。",
+      "pages": "頁面範本",
+      "blocks": "區塊",
+      "none": "這裡還沒有內容。",
+      "fromFile": "從檔案",
+      "importFailed": "無法匯入該檔案",
+      "name": "名稱",
+      "rename": "重新命名",
+      "startFrom": "從範本開始",
+      "noPages": "還沒有頁面範本。",
+      "loadFailed": "無法載入該範本",
+      "saveAsTemplate": "另存為範本",
+      "saveAsBlock": "另存為區塊",
+      "save": "儲存",
+      "saved": "已儲存"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "報告",
         "description": "專案工作進展如何：哪些未完成、由誰負責、週期如何收尾、時間花在哪裡。"
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "文件範本"
     }
   }
 }

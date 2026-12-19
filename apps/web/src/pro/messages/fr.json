@@ -472,6 +472,24 @@
       "created": "Créées",
       "closed": "Fermées",
       "noProjects": "Aucun projet à comparer."
+    },
+    "templates": {
+      "title": "Modèles",
+      "description": "Les modèles de page dont part une nouvelle page, et les blocs que « / » ajoute à une page.",
+      "pages": "Modèles de page",
+      "blocks": "Blocs",
+      "none": "Rien pour le moment.",
+      "fromFile": "À partir d'un fichier",
+      "importFailed": "Le fichier n'a pas pu être importé",
+      "name": "Nom",
+      "rename": "Renommer",
+      "startFrom": "Partir d'un modèle",
+      "noPages": "Aucun modèle de page pour le moment.",
+      "loadFailed": "Le modèle n'a pas pu être chargé",
+      "saveAsTemplate": "Enregistrer comme modèle",
+      "saveAsBlock": "Enregistrer comme bloc",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "Rapports",
         "description": "Où en est le travail du projet : ce qui est ouvert, qui le porte, comment les cycles se terminent et où va le temps."
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "Modèles de document"
     }
   }
 }

@@ -472,6 +472,24 @@
       "created": "Dibuat",
       "closed": "Ditutup",
       "noProjects": "Tidak ada proyek untuk dibandingkan."
+    },
+    "templates": {
+      "title": "Templat",
+      "description": "Templat halaman untuk memulai halaman baru, dan blok yang ditambahkan \"/\" ke halaman.",
+      "pages": "Templat halaman",
+      "blocks": "Blok",
+      "none": "Belum ada apa pun.",
+      "fromFile": "Dari berkas",
+      "importFailed": "Berkas tidak dapat diimpor",
+      "name": "Nama",
+      "rename": "Ganti nama",
+      "startFrom": "Mulai dari templat",
+      "noPages": "Belum ada templat halaman.",
+      "loadFailed": "Templat tidak dapat dimuat",
+      "saveAsTemplate": "Simpan sebagai templat",
+      "saveAsBlock": "Simpan sebagai blok",
+      "save": "Simpan",
+      "saved": "Tersimpan"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "Laporan",
         "description": "Bagaimana pekerjaan proyek berjalan: apa yang terbuka, siapa yang memegangnya, bagaimana siklus berakhir, dan ke mana waktu terpakai."
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "Templat dokumen"
     }
   }
 }

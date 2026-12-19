@@ -6,6 +6,7 @@ import {
 } from '@repo/auth';
 import { extendAuth } from '@repo/auth/extensions';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
+import { setPermissionExtensions } from '#shared/permissions';
 import { setRequestTracker } from '#shared/request-tracker';
 import { setInviteEmailPolicy } from '#modules/invites/email-policy';
 import { setScimEmailPolicy } from '#modules/scim/email-policy';
@@ -24,6 +25,11 @@ import { inviteEmailAllowed, registrationEmailPolicy, scimEmailAllowed } from '.
 export function installPro(): void {
   setOwnedWorkspaceLimit(0);
   setPersonalWorkspaces();
+  // A role may read the templates until it is given more; changing them is for the workspace's
+  // owner and admins and the roles that are granted it.
+  setPermissionExtensions([
+    { resource: 'document_templates', after: 'documents', grants: ['read'] },
+  ]);
   installBudgets();
   installHttpTools();
   installSchedules();

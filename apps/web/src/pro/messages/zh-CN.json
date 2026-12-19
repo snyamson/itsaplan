@@ -472,6 +472,24 @@
       "created": "已创建",
       "closed": "已关闭",
       "noProjects": "没有可比较的项目。"
+    },
+    "templates": {
+      "title": "模板",
+      "description": "新页面所基于的页面模板，以及“/”插入页面的区块。",
+      "pages": "页面模板",
+      "blocks": "区块",
+      "none": "这里还没有内容。",
+      "fromFile": "从文件",
+      "importFailed": "无法导入该文件",
+      "name": "名称",
+      "rename": "重命名",
+      "startFrom": "从模板开始",
+      "noPages": "还没有页面模板。",
+      "loadFailed": "无法加载该模板",
+      "saveAsTemplate": "另存为模板",
+      "saveAsBlock": "另存为区块",
+      "save": "保存",
+      "saved": "已保存"
     }
   },
   "settings": {
@@ -509,6 +527,11 @@
         "label": "报告",
         "description": "项目工作进展如何：哪些未完成、由谁负责、迭代如何收尾、时间花在哪里。"
       }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "document_templates": "文档模板"
     }
   }
 }

@@ -113,6 +113,13 @@
       "when": 1796891682631,
       "tag": "0015_sso",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797646271385,
+      "tag": "0016_document_templates",
+      "breakpoints": true
     }
   ]
 }

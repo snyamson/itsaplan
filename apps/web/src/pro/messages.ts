@@ -43,7 +43,29 @@ export const cloudMessages = {
       },
     },
   },
+  permissions: {
+    resources: { document_templates: 'Document templates' },
+  },
   pro: {
+    templates: {
+      title: 'Templates',
+      description:
+        'The page templates a new page starts from, and the blocks "/" puts into a page.',
+      pages: 'Page templates',
+      blocks: 'Blocks',
+      none: 'Nothing here yet.',
+      fromFile: 'From a file',
+      importFailed: 'The file could not be imported',
+      name: 'Name',
+      rename: 'Rename',
+      startFrom: 'Start from a template',
+      noPages: 'No page templates yet.',
+      loadFailed: 'The template could not be loaded',
+      saveAsTemplate: 'Save as template',
+      saveAsBlock: 'Save as block',
+      save: 'Save',
+      saved: 'Saved',
+    },
     reports: {
       overview: 'Overview',
       workload: 'Workload',
