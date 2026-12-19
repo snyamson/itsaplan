@@ -6,7 +6,10 @@
       "labels": "標籤",
       "filterHint": "不選擇則符合所有項目。",
       "perDay": "每 24 小時最多執行次數",
-      "perDayHint": "避免互相觸發的代理無止盡地執行。留空為 20。"
+      "perDayHint": "避免互相觸發的代理無止盡地執行。留空為 20。",
+      "source": "來源",
+      "creator": "建立者",
+      "madeHere": "在此建立"
     },
     "httpTools": {
       "description": "說明",

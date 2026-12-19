@@ -6,7 +6,10 @@
       "labels": "Etiketler",
       "filterHint": "Hiçbiri seçilmezse tüm işler eşleşir.",
       "perDay": "24 saatte en fazla çalışma",
-      "perDayHint": "Birbirine tepki veren ajanların sonsuza dek çalışmasını önler. Boşsa 20."
+      "perDayHint": "Birbirine tepki veren ajanların sonsuza dek çalışmasını önler. Boşsa 20.",
+      "source": "Kaynak",
+      "creator": "Oluşturan",
+      "madeHere": "Burada oluşturulanlar"
     },
     "httpTools": {
       "description": "Açıklama",

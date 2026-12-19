@@ -18,6 +18,8 @@ export interface ScheduleFilter {
   typeIds?: number[];
   labelIds?: number[];
   priorities?: string[];
+  sources?: string[];
+  creatorIds?: string[];
   perDay?: number;
 }
 

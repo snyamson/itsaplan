@@ -6,7 +6,10 @@
       "labels": "Etichette",
       "filterHint": "Non scegliere nulla per includere tutte le attività.",
       "perDay": "Esecuzioni massime in 24 ore",
-      "perDayHint": "Impedisce ad agenti che reagiscono tra loro di girare senza fine. Vuoto consente 20."
+      "perDayHint": "Impedisce ad agenti che reagiscono tra loro di girare senza fine. Vuoto consente 20.",
+      "source": "Origine",
+      "creator": "Autore",
+      "madeHere": "Create qui"
     },
     "httpTools": {
       "description": "Descrizione",

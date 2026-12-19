@@ -6,7 +6,10 @@
       "labels": "Label",
       "filterHint": "Tidak memilih apa pun berarti semua isu.",
       "perDay": "Maksimum eksekusi per 24 jam",
-      "perDayHint": "Mencegah agen yang saling bereaksi berjalan tanpa henti. Kosong berarti 20."
+      "perDayHint": "Mencegah agen yang saling bereaksi berjalan tanpa henti. Kosong berarti 20.",
+      "source": "Sumber",
+      "creator": "Pembuat",
+      "madeHere": "Dibuat di sini"
     },
     "httpTools": {
       "description": "Deskripsi",

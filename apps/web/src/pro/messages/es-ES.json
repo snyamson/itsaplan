@@ -6,7 +6,10 @@
       "labels": "Etiquetas",
       "filterHint": "No elijas nada para incluir todas las incidencias.",
       "perDay": "Máximo de ejecuciones en 24 horas",
-      "perDayHint": "Evita que agentes que reaccionan entre sí se ejecuten sin fin. Vacío permite 20."
+      "perDayHint": "Evita que agentes que reaccionan entre sí se ejecuten sin fin. Vacío permite 20.",
+      "source": "Origen",
+      "creator": "Creador",
+      "madeHere": "Creadas aquí"
     },
     "httpTools": {
       "description": "Descripción",

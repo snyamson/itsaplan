@@ -205,6 +205,9 @@ export const cloudMessages = {
       loadFailed: "Couldn't load workflows",
     },
     schedules: {
+      source: 'Source',
+      creator: 'Creator',
+      madeHere: 'Made here',
       issueType: 'Type',
       priority: 'Priority',
       labels: 'Labels',

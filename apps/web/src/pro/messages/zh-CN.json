@@ -6,7 +6,10 @@
       "labels": "标签",
       "filterHint": "不选择则匹配所有事项。",
       "perDay": "每 24 小时最多运行次数",
-      "perDayHint": "防止相互触发的智能体无休止地运行。留空为 20。"
+      "perDayHint": "防止相互触发的智能体无休止地运行。留空为 20。",
+      "source": "来源",
+      "creator": "创建者",
+      "madeHere": "在此创建"
     },
     "httpTools": {
       "description": "说明",

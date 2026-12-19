@@ -6,7 +6,10 @@
       "labels": "Rótulos",
       "filterHint": "Não escolha nada para incluir todas as issues.",
       "perDay": "Máximo de execuções em 24 horas",
-      "perDayHint": "Impede que agentes que reagem uns aos outros rodem sem fim. Vazio permite 20."
+      "perDayHint": "Impede que agentes que reagem uns aos outros rodem sem fim. Vazio permite 20.",
+      "source": "Origem",
+      "creator": "Criador",
+      "madeHere": "Criadas aqui"
     },
     "httpTools": {
       "description": "Descrição",

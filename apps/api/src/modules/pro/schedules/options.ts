@@ -21,6 +21,9 @@ export interface ScheduleFilter {
   typeIds?: number[];
   labelIds?: number[];
   priorities?: string[];
+  // Source keys, 'none' for the issues made here, and the ids of the accounts that created them.
+  sources?: string[];
+  creatorIds?: string[];
   perDay?: number;
 }
 
@@ -29,6 +32,14 @@ function idList(value: unknown, name: string): number[] {
     throw new HttpError(400, `${name} is a list of ids`);
   }
   return value as number[];
+}
+
+function textList(value: unknown, name: string): string[] {
+  const ok = (one: unknown) => typeof one === 'string' && one.length > 0 && one.length <= 100;
+  if (!Array.isArray(value) || value.length > 100 || !value.every(ok)) {
+    throw new HttpError(400, `${name} is a list of keys`);
+  }
+  return [...new Set(value as string[])];
 }
 
 async function assertInProject(
@@ -63,7 +74,7 @@ export async function checkFilter({
   copy,
 }: ScheduleOptionsInput): Promise<ScheduleOptions> {
   if (copy) return copied(options, copy) as ScheduleOptions;
-  const { typeIds, labelIds, priorities, perDay, ...unknown } = options;
+  const { typeIds, labelIds, priorities, sources, creatorIds, perDay, ...unknown } = options;
   if (Object.keys(unknown).length > 0) {
     throw new HttpError(400, `Unknown schedule option: ${Object.keys(unknown)[0]}`);
   }
@@ -84,6 +95,12 @@ export async function checkFilter({
       throw new HttpError(400, `priorities holds ${PRIORITIES.join(', ')}`);
     }
     out.priorities = priorities as string[];
+  }
+  if (sources !== undefined) {
+    out.sources = textList(sources, 'sources');
+  }
+  if (creatorIds !== undefined) {
+    out.creatorIds = textList(creatorIds, 'creatorIds');
   }
   if (perDay !== undefined) {
     if (!Number.isInteger(perDay) || Number(perDay) < 1 || Number(perDay) > MAX_PER_DAY) {

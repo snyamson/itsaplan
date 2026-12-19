@@ -20,7 +20,12 @@ async function setup() {
   ).data!.agent;
   const schedules = asOwner.projects({ projectKey: 'MKT' })['agent-schedules'];
   const schedule = (type: string, options: Record<string, unknown> = {}) =>
-    schedules.post({ agentId: agent.id, name: type, type, options });
+    schedules.post({
+      agentId: agent.id,
+      name: `${type} ${JSON.stringify(options)}`,
+      type,
+      options,
+    });
   const createIssue = (input: { priority?: 'high' | 'low' } = {}) =>
     asOwner
       .projects({ projectKey: 'MKT' })
@@ -60,6 +65,21 @@ describe('event schedules', () => {
     const high = await createIssue({ priority: 'high' });
 
     expect(await runs(id)).toMatchObject([{ issueId: high.data!.id }]);
+  });
+
+  it('starts only for the issues of its sources and creators', async () => {
+    const { schedule, createIssue, owner } = await setup();
+    const madeHere = (await schedule('issue.created', { sources: ['none'] })).data!.id;
+    const fromForm = (await schedule('issue.created', { sources: ['form', 'github'] })).data!.id;
+    const byOther = (await schedule('issue.created', { creatorIds: ['someone-else'] })).data!.id;
+    const byOwner = (await schedule('issue.created', { creatorIds: [owner.userId] })).data!.id;
+
+    const issue = await createIssue();
+
+    expect(await runs(madeHere)).toMatchObject([{ issueId: issue.data!.id }]);
+    expect(await runs(byOwner)).toMatchObject([{ issueId: issue.data!.id }]);
+    expect(await runs(fromForm)).toEqual([]);
+    expect(await runs(byOther)).toEqual([]);
   });
 
   it('stops at its daily number of runs', async () => {
@@ -173,6 +193,8 @@ describe('event schedules', () => {
       { labelIds: [999_999] },
       { typeIds: [999_999] },
       { priorities: ['whenever'] },
+      { sources: 'form' },
+      { creatorIds: [7] },
       { perDay: 0 },
       { perDay: 501 },
       { colour: 'red' },

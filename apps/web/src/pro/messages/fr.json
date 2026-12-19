@@ -6,7 +6,10 @@
       "labels": "Étiquettes",
       "filterHint": "N’en choisissez aucun pour inclure tous les tickets.",
       "perDay": "Exécutions maximales par 24 heures",
-      "perDayHint": "Empêche des agents qui réagissent les uns aux autres de tourner sans fin. Vide : 20."
+      "perDayHint": "Empêche des agents qui réagissent les uns aux autres de tourner sans fin. Vide : 20.",
+      "source": "Source",
+      "creator": "Créateur",
+      "madeHere": "Créées ici"
     },
     "httpTools": {
       "description": "Description",

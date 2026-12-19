@@ -1,18 +1,10 @@
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { db, issue, project, projectColumn, team } from '@repo/db';
 import { readableProjectIds } from '#shared/access';
-import { repositorySource } from '#modules/issues/sources';
 import { teamRef } from '#modules/teams/ref';
-import { REQUEST_SOURCE } from '../forms/requests';
+import { issueSourceSql as sourceOf, NO_SOURCE } from '../issue-source';
 
 const OPEN = sql`${projectColumn.stateType} NOT IN ('completed', 'canceled')`;
-
-// A repository host, else the form an accepted request came through; null for an issue made here.
-const sourceOf = sql<string | null>`coalesce(${repositorySource}, (
-  SELECT ${REQUEST_SOURCE}::text FROM form_request fr
-   WHERE fr.issue_id = ${issue}.id AND fr.status = 'accepted' LIMIT 1))`;
-
-export const NO_SOURCE = 'none';
 
 // What the projects of a workspace the person may read dashboards of hold, side by side, and
 // how many of their issues came from each source. `source` narrows the projects' figures to
