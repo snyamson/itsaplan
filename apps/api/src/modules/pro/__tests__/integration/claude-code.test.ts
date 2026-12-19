@@ -108,23 +108,47 @@ describe('Claude Code endpoint', () => {
       }),
     );
 
-  it('keeps the token to the owner, shows it once and replaces it', async () => {
+  it('keeps the tokens to the owner, shows each once, and lets one be revoked', async () => {
     const owner = authedApi((await signUpTestUser({ name: 'Owner' })).cookie);
     const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+    const endpoint = owner.god['claude-code'].endpoint;
     expect((await other.god['claude-code'].endpoint.get()).status).toBe(403);
-    expect((await other.god['claude-code'].endpoint.token.post()).status).toBe(403);
-    expect((await owner.god['claude-code'].endpoint.get()).data?.tokenCreatedAt).toBeNull();
+    expect(
+      (await other.god['claude-code'].endpoint.tokens.post({ name: 'x', expiresIn: 'never' }))
+        .status,
+    ).toBe(403);
+    expect((await endpoint.get()).data?.tokens).toEqual([]);
 
-    const first = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
-    expect((await owner.god['claude-code'].endpoint.get()).data?.tokenCreatedAt).not.toBeNull();
-    expect((await call('/v1/models', first)).status).toBe(200);
+    const mail = (await endpoint.tokens.post({ name: 'Mail', expiresIn: '3m' })).data!;
+    const batch = (await endpoint.tokens.post({ name: 'Batch', expiresIn: 'never' })).data!;
+    const listed = (await endpoint.get()).data!.tokens;
+    expect(listed.map((one) => one.name)).toEqual(['Mail', 'Batch']);
+    expect(listed[0]!.expiresAt).not.toBeNull();
+    expect(listed[1]!.expiresAt).toBeNull();
+    expect(JSON.stringify(listed)).not.toContain(mail.token);
 
-    const second = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
-    expect((await call('/v1/models', first)).status).toBe(401);
-    expect((await call('/v1/models', second)).status).toBe(200);
+    expect((await call('/v1/models', mail.token)).status).toBe(200);
+    expect((await call('/v1/models', batch.token)).status).toBe(200);
 
-    expect((await owner.god['claude-code'].endpoint.token.delete()).status).toBe(204);
-    expect((await call('/v1/models', second)).status).toBe(401);
+    expect((await endpoint.tokens({ id: mail.id }).delete()).status).toBe(204);
+    expect((await call('/v1/models', mail.token)).status).toBe(401);
+    expect((await call('/v1/models', batch.token)).status).toBe(200);
+    expect((await endpoint.tokens({ id: mail.id }).delete()).status).toBe(404);
+  });
+
+  it('refuses a token past its expiry', async () => {
+    const owner = authedApi((await signUpTestUser({ name: 'Owner' })).cookie);
+    const { token } = (
+      await owner.god['claude-code'].endpoint.tokens.post({ name: 'Mail', expiresIn: '1m' })
+    ).data!;
+    expect((await call('/v1/models', token)).status).toBe(200);
+    const realNow = Date.now;
+    Date.now = () => realNow() + 32 * 24 * 60 * 60 * 1000;
+    try {
+      expect((await call('/v1/models', token)).status).toBe(401);
+    } finally {
+      Date.now = realNow;
+    }
   });
 
   it('refuses a call without the token, in the shape OpenAI clients read', async () => {
@@ -139,7 +163,9 @@ describe('Claude Code endpoint', () => {
 
   it('lists the models and refuses a bad request or a run while nobody is signed in', async () => {
     const owner = authedApi((await signUpTestUser({ name: 'Owner' })).cookie);
-    const token = (await owner.god['claude-code'].endpoint.token.post()).data!.token;
+    const { token } = (
+      await owner.god['claude-code'].endpoint.tokens.post({ name: 'Mail', expiresIn: 'never' })
+    ).data!;
     const models = await (await call('/v1/models', token)).json();
     expect(models).toMatchObject({
       object: 'list',

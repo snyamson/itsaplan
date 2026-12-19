@@ -61,9 +61,13 @@ export function useDisconnectClaudeCode() {
   });
 }
 
-export interface ClaudeCodeEndpoint {
-  url: string;
-  tokenCreatedAt: string | null;
+export type TokenExpiry = '1m' | '3m' | '6m' | '1y' | 'never';
+
+export interface EndpointToken {
+  id: string;
+  name: string;
+  createdAt: string;
+  expiresAt: string | null;
 }
 
 const ENDPOINT_KEY = [...KEY, 'endpoint'] as const;
@@ -71,15 +75,18 @@ const ENDPOINT_KEY = [...KEY, 'endpoint'] as const;
 export function useClaudeCodeEndpoint() {
   return useQuery({
     queryKey: ENDPOINT_KEY,
-    queryFn: () => request<ClaudeCodeEndpoint>('/god/claude-code/endpoint'),
+    queryFn: () => request<{ url: string; tokens: EndpointToken[] }>('/god/claude-code/endpoint'),
   });
 }
 
 export function useMakeEndpointToken() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      request<{ token: string }>('/god/claude-code/endpoint/token', { method: 'POST' }),
+    mutationFn: (input: { name: string; expiresIn: TokenExpiry }) =>
+      request<{ id: string; token: string }>('/god/claude-code/endpoint/tokens', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ENDPOINT_KEY }),
   });
 }
@@ -87,7 +94,8 @@ export function useMakeEndpointToken() {
 export function useRevokeEndpointToken() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => request<void>('/god/claude-code/endpoint/token', { method: 'DELETE' }),
+    mutationFn: (id: string) =>
+      request<void>(`/god/claude-code/endpoint/tokens/${id}`, { method: 'DELETE' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ENDPOINT_KEY }),
   });
 }

@@ -2,10 +2,11 @@ import { Elysia, t } from 'elysia';
 import { requireGod } from '#shared/access';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
+import { HttpError } from '#shared/lib';
 import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { cancelLogin, loginPending, startLogin, submitCode } from './login';
-import { createEndpointToken, endpointTokenCreatedAt, revokeEndpointToken } from './endpoint-token';
+import { createEndpointToken, listEndpointTokens, revokeEndpointToken } from './endpoint-token';
 import { currentStatus, disconnect } from './store';
 
 const Status = t.Object({
@@ -15,7 +16,13 @@ const Status = t.Object({
   signingIn: t.Boolean(),
 });
 
-const Endpoint = t.Object({ url: t.String(), tokenCreatedAt: t.Nullable(t.String()) });
+const EndpointToken = t.Object({
+  id: t.String(),
+  name: t.String(),
+  createdAt: t.String(),
+  expiresAt: t.Nullable(t.String()),
+});
+const Endpoint = t.Object({ url: t.String(), tokens: t.Array(EndpointToken) });
 
 const endpointUrl = () => `${(process.env.API_URL ?? '').replace(/\/+$/, '')}/v1`;
 
@@ -92,7 +99,7 @@ export const claudeCodeRoutes = new Elysia({
     '/god/claude-code/endpoint',
     async ({ user }) => (
       requireGod(user),
-      { url: endpointUrl(), tokenCreatedAt: await endpointTokenCreatedAt() }
+      { url: endpointUrl(), tokens: await listEndpointTokens() }
     ),
     {
       response: { 200: Endpoint, ...errors(401, 403) },
@@ -101,23 +108,40 @@ export const claudeCodeRoutes = new Elysia({
   )
 
   .post(
-    '/god/claude-code/endpoint/token',
-    async ({ user }) => (requireGod(user), { token: await createEndpointToken() }),
+    '/god/claude-code/endpoint/tokens',
+    async ({ user, body }) => (
+      requireGod(user),
+      createEndpointToken(body.name.trim(), body.expiresIn)
+    ),
     {
-      response: { 200: t.Object({ token: t.String() }), ...errors(401, 403) },
-      detail: { summary: 'Make the token of the endpoint, replacing the one there is' },
+      body: t.Object({
+        name: t.String({ minLength: 1, maxLength: 100, pattern: '\\S' }),
+        expiresIn: t.Union([
+          t.Literal('1m'),
+          t.Literal('3m'),
+          t.Literal('6m'),
+          t.Literal('1y'),
+          t.Literal('never'),
+        ]),
+      }),
+      response: {
+        200: t.Object({ id: t.String(), token: t.String() }),
+        ...errors(401, 403, 409),
+      },
+      detail: { summary: 'Make a token of the endpoint; the token is returned this once' },
     },
   )
 
   .delete(
-    '/god/claude-code/endpoint/token',
-    async ({ user }) => {
+    '/god/claude-code/endpoint/tokens/:id',
+    async ({ user, params }) => {
       requireGod(user);
-      await revokeEndpointToken();
+      if (!(await revokeEndpointToken(params.id))) throw new HttpError(404, 'Token not found');
       return noContent();
     },
     {
-      response: { 204: t.Void(), ...errors(401, 403) },
-      detail: { summary: 'Revoke the token of the endpoint' },
+      params: t.Object({ id: t.String() }),
+      response: { 204: t.Void(), ...errors(401, 403, 404) },
+      detail: { summary: 'Revoke a token of the endpoint' },
     },
   );

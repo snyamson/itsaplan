@@ -18,6 +18,12 @@ export default function godSections(core: GodSection[]): GodSection[] {
   return [
     ...sections,
     { slug: 'custom-tools', group: 'instance', icon: Wrench, Component: CustomToolsPage },
-    { slug: 'claude-code', group: 'instance', icon: Bot, Component: ClaudeCodePage },
+    {
+      slug: 'claude-code',
+      group: 'instance',
+      icon: Bot,
+      integration: true,
+      Component: ClaudeCodePage,
+    },
   ];
 }

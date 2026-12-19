@@ -69,16 +69,34 @@
       "disconnect": "Trennen",
       "endpoint": {
         "title": "Aus anderen Apps nutzen",
-        "about": "Apps, die die OpenAI-API sprechen, können auf dieser Anmeldung laufen: Fügen Sie einen eigenen OpenAI-kompatiblen Anbieter mit dieser Adresse und einem Token hinzu. Tool-Aufrufe funktionieren. Behalten Sie das Token für Ihre eigenen Apps: Wer es hat, nutzt Ihr Claude Code.",
+        "about": "Apps, die die OpenAI-API sprechen, können auf dieser Anmeldung laufen: Fügen Sie einen eigenen OpenAI-kompatiblen Anbieter mit dieser Adresse und einem Token hinzu. Tool-Aufrufe funktionieren. Geben Sie ein Token nur Ihren eigenen Apps: Wer es hat, nutzt Ihr Claude Code.",
         "url": "API-Basis-URL",
         "models": "Modellnamen: sonnet, opus, haiku.",
         "token": "Token",
-        "tokenOnce": "Kopieren Sie das Token jetzt. Es wird nicht erneut angezeigt.",
-        "tokenMade": "Ein Token wurde am {date} erstellt. Es wird nicht erneut angezeigt.",
+        "tokens": "Tokens",
         "noToken": "Noch kein Token.",
         "make": "Token erstellen",
-        "replace": "Neues Token erstellen",
-        "revoke": "Token widerrufen"
+        "createTitle": "Token erstellen",
+        "createdTitle": "Ihr Token",
+        "tokenOnce": "Kopieren Sie das Token jetzt. Es wird nicht erneut angezeigt.",
+        "name": "Name",
+        "namePlaceholder": "Die App, die es nutzt, zum Beispiel Mail",
+        "expiry": "Läuft ab",
+        "expiries": {
+          "1m": "In 1 Monat",
+          "3m": "In 3 Monaten",
+          "6m": "In 6 Monaten",
+          "1y": "In 1 Jahr",
+          "never": "Nie"
+        },
+        "create": "Token erstellen",
+        "madeOn": "Erstellt am {date}",
+        "expiresOn": "läuft am {date} ab",
+        "expiredOn": "abgelaufen am {date}",
+        "never": "läuft nie ab",
+        "revoke": "Widerrufen",
+        "revokeTitle": "Dieses Token widerrufen?",
+        "revokeBody": "Die App, die {name} nutzt, funktioniert nicht mehr, bis sie ein anderes Token erhält."
       }
     },
     "customTools": {
