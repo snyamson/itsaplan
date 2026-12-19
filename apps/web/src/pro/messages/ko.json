@@ -335,7 +335,14 @@
       "empty": "아직 워크플로가 없습니다",
       "emptyHint": "워크플로는 작업을 한 에이전트에서 다음 에이전트로 넘깁니다.",
       "noAgentsHint": "워크플로의 각 단계에는 에이전트가 필요합니다.",
-      "loadFailed": "워크플로를 불러오지 못했습니다"
+      "loadFailed": "워크플로를 불러오지 못했습니다",
+      "tabWorkflows": "워크플로",
+      "tabRuns": "실행 기록",
+      "noWorkflows": "표시할 워크플로가 없습니다.",
+      "noRuns": "아직 실행 기록이 없습니다.",
+      "favorite": "즐겨찾기에 추가",
+      "unfavorite": "즐겨찾기에서 제거",
+      "neverRun": "실행된 적 없음"
     },
     "forms": {
       "requests": "요청",

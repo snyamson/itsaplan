@@ -6,6 +6,7 @@ import { minCronIntervalSeconds, nextCronRun } from '#modules/agents/schedules/c
 import { getTeamLimits } from '#shared/limits';
 import { HttpError, iso } from '#shared/lib';
 import { checkFilter, EVENT_TYPES } from '../schedules/options';
+import { favoriteWorkflowIds } from './favorites';
 import { assertAgents, cancelRun, startRun, type Workflow } from './engine';
 import { TRIGGERS } from './model';
 import type { WorkflowStep } from './steps';
@@ -112,13 +113,17 @@ export async function getWorkflow(projectId: number, id: number): Promise<Workfl
   return row;
 }
 
-export async function listWorkflows(projectId: number) {
+export async function listWorkflows(projectId: number, userId: string) {
   const rows = await db
     .select()
     .from(workflow)
     .where(eq(workflow.projectId, projectId))
     .orderBy(asc(workflow.id));
-  return rows.map((row) => toDto(row));
+  const starred = await favoriteWorkflowIds(
+    userId,
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => ({ ...toDto(row), isFavorite: starred.has(row.id) }));
 }
 
 export async function createWorkflow(input: WorkflowInput, scope: Scope) {

@@ -335,7 +335,14 @@
       "empty": "Ancora nessun flusso di lavoro",
       "emptyHint": "Un flusso di lavoro passa il compito da un agente al successivo.",
       "noAgentsHint": "Un flusso ha bisogno di un agente per ogni passaggio.",
-      "loadFailed": "Impossibile caricare i flussi di lavoro"
+      "loadFailed": "Impossibile caricare i flussi di lavoro",
+      "tabWorkflows": "Workflow",
+      "tabRuns": "Esecuzioni",
+      "noWorkflows": "Nessun workflow da mostrare.",
+      "noRuns": "Ancora nessuna esecuzione.",
+      "favorite": "Aggiungi ai preferiti",
+      "unfavorite": "Rimuovi dai preferiti",
+      "neverRun": "Mai eseguito"
     },
     "forms": {
       "requests": "Richieste",

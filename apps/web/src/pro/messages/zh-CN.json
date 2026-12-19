@@ -335,7 +335,14 @@
       "empty": "还没有工作流",
       "emptyHint": "工作流把任务从一个智能体传给下一个。",
       "noAgentsHint": "工作流的每个步骤都需要一个智能体。",
-      "loadFailed": "无法加载工作流"
+      "loadFailed": "无法加载工作流",
+      "tabWorkflows": "工作流",
+      "tabRuns": "运行记录",
+      "noWorkflows": "没有可显示的工作流。",
+      "noRuns": "还没有运行记录。",
+      "favorite": "添加到收藏",
+      "unfavorite": "从收藏中移除",
+      "neverRun": "从未运行"
     },
     "forms": {
       "requests": "请求",

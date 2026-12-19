@@ -335,7 +335,14 @@
       "empty": "還沒有工作流程",
       "emptyHint": "工作流程將任務從一個代理傳給下一個。",
       "noAgentsHint": "工作流程的每個步驟都需要一個代理。",
-      "loadFailed": "無法載入工作流程"
+      "loadFailed": "無法載入工作流程",
+      "tabWorkflows": "工作流程",
+      "tabRuns": "執行記錄",
+      "noWorkflows": "沒有可顯示的工作流程。",
+      "noRuns": "尚無執行記錄。",
+      "favorite": "加入我的最愛",
+      "unfavorite": "從我的最愛移除",
+      "neverRun": "從未執行"
     },
     "forms": {
       "requests": "請求",

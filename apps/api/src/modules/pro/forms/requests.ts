@@ -33,8 +33,8 @@ import { createComment } from '#modules/issues/activity';
 import { createIssue } from '#modules/issues/service';
 import type { ProjectRow } from '#modules/projects/service';
 import { projectRefSql } from '#modules/teams/ref';
-import { readableProjectIds } from '#shared/access';
 import { HttpError, iso } from '#shared/lib';
+import { projectsInScope, type ProjectScope } from '../scope';
 import { sendReplyEmail } from './email';
 import { asPlainMarkdown, requestMarkdown, type Answer } from './fields';
 import { getPortal } from './portal';
@@ -89,22 +89,10 @@ export async function listRequests(
 export async function listRequestsAcross(
   userId: string,
   tab: Tab,
-  scope: { workspaceId?: number; projectIds?: number[] },
+  scope: ProjectScope,
   window: { limit: number; offset: number },
 ) {
-  let named = scope.projectIds;
-  if (scope.workspaceId !== undefined) {
-    const inWorkspace = (
-      await db
-        .select({ id: project.id })
-        .from(project)
-        .innerJoin(team, eq(team.id, project.teamId))
-        .where(eq(team.workspaceId, scope.workspaceId))
-    ).map((row) => row.id);
-    named = named ? named.filter((id) => inWorkspace.includes(id)) : inWorkspace;
-  }
-  if (named?.length === 0) return { items: [], total: 0 };
-  const ids = await readableProjectIds(userId, [['work_items', 'edit']], { projectIds: named });
+  const ids = await projectsInScope(userId, ['work_items', 'edit'], scope);
   if (ids.length === 0) return { items: [], total: 0 };
   const where = and(inArray(formRequest.projectId, ids), tabs[tab]());
   const rows = await db

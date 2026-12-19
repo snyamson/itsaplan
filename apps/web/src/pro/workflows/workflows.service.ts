@@ -25,6 +25,8 @@ export interface Workflow {
   trigger: string;
   cron: string | null;
   options: Record<string, unknown>;
+  // Set on the list: whether the person keeps it among their favorites.
+  isFavorite?: boolean;
   // Sent once, by the write that made the address.
   webhookUrl?: string;
 }

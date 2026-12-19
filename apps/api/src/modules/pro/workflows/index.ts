@@ -1,11 +1,18 @@
 import { Elysia, t } from 'elysia';
+import { addFavorite, removeFavorite } from '#modules/favorites/service';
 import { requireUser } from '#shared/access';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
 import { paginate } from '#shared/pagination';
+import { idList } from '#shared/schemas';
 import { accessErrors, commonErrors, errors } from '#shared/responses';
 import {
+  acrossQuery,
+  AcrossRunsResponse,
+  acrossRunsQuery,
+  AcrossWorkflowsResponse,
+  favoriteBody,
   runBody,
   runPageQuery,
   runParams,
@@ -16,11 +23,14 @@ import {
   workflowParams,
   WorkflowResponse,
 } from './model';
+import { WORKFLOW_FAVORITE } from './favorites';
+import { listRunsAcross, listWorkflowsAcross } from './overview';
 import {
   cancelWorkflowRun,
   createWorkflow,
   deleteWorkflow,
   getRun,
+  getWorkflow,
   listRuns,
   listWorkflows,
   renewWebhook,
@@ -42,11 +52,73 @@ export const workflowRoutes = new Elysia({
   .use(authContext)
   .use(guards)
 
-  .get('/projects/:projectKey/workflows', ({ project }) => listWorkflows(project.id), {
-    permission: ['agent_schedules', 'read'],
-    response: { 200: t.Array(WorkflowResponse), ...accessErrors },
-    detail: { summary: 'List workflows' },
-  })
+  .get(
+    '/workflows',
+    ({ user, query }) =>
+      paginate(query, (window) =>
+        listWorkflowsAcross(
+          requireUser(user).id,
+          { workspaceId: query.workspaceId, projectIds: idList(query.projectIds) },
+          window,
+        ),
+      ),
+    {
+      query: acrossQuery,
+      response: { 200: AcrossWorkflowsResponse, ...errors(400, 401) },
+      detail: {
+        summary: 'List the workflows of several projects',
+        description:
+          'The workflows of a workspace, or of the projects named, that you may read, each ' +
+          'with its project and how its latest run ended.',
+      },
+    },
+  )
+
+  .get(
+    '/workflow-runs',
+    ({ user, query }) =>
+      paginate(query, (window) =>
+        listRunsAcross(
+          requireUser(user).id,
+          { workspaceId: query.workspaceId, projectIds: idList(query.projectIds) },
+          window,
+          query.workflowId,
+        ),
+      ),
+    {
+      query: acrossRunsQuery,
+      response: { 200: AcrossRunsResponse, ...errors(400, 401) },
+      detail: { summary: 'List the newest workflow runs of several projects' },
+    },
+  )
+
+  .get(
+    '/projects/:projectKey/workflows',
+    ({ project, user }) => listWorkflows(project.id, requireUser(user).id),
+    {
+      permission: ['agent_schedules', 'read'],
+      response: { 200: t.Array(WorkflowResponse), ...accessErrors },
+      detail: { summary: 'List workflows' },
+    },
+  )
+
+  .put(
+    '/projects/:projectKey/workflows/:workflowId/favorite',
+    async ({ project, params, body, user }) => {
+      await getWorkflow(project.id, params.workflowId);
+      const userId = requireUser(user).id;
+      if (body.isFavorite) await addFavorite(userId, WORKFLOW_FAVORITE, params.workflowId);
+      else await removeFavorite(userId, WORKFLOW_FAVORITE, params.workflowId);
+      return noContent();
+    },
+    {
+      permission: ['agent_schedules', 'read'],
+      params: workflowParams,
+      body: favoriteBody,
+      response: { 204: t.Void(), ...accessErrors },
+      detail: { summary: 'Add a workflow to your favorites or remove it' },
+    },
+  )
 
   .post(
     '/projects/:projectKey/workflows',

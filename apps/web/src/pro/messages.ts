@@ -178,6 +178,13 @@ export const cloudMessages = {
       removeLogo: 'Remove logo',
     },
     workflows: {
+      tabWorkflows: 'Workflows',
+      tabRuns: 'Runs',
+      noWorkflows: 'No workflows to show.',
+      noRuns: 'No runs yet.',
+      favorite: 'Add to favorites',
+      unfavorite: 'Remove from favorites',
+      neverRun: 'Never run',
       new: 'New workflow',
       edit: 'Edit workflow',
       step: 'Step {number}',

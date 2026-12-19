@@ -244,6 +244,49 @@ describe('workflows', () => {
     expect(await queued()).toHaveLength(1);
   });
 
+  it('keeps a workflow among the favorites of the one who starred it', async () => {
+    const { asOwner, project, create } = await setup();
+    const workspaceId = (await asOwner.workspaces.get()).data![0]!.id;
+    const id = (await create()).data!.id;
+
+    expect(
+      (await project.workflows({ workflowId: id }).favorite.put({ isFavorite: true })).status,
+    ).toBe(204);
+
+    expect((await project.workflows.get()).data![0]).toMatchObject({ id, isFavorite: true });
+    const listed = (await asOwner.workspaces({ workspaceId }).favorites.get()).data!;
+    expect(listed).toMatchObject([
+      { target: { kind: 'extension', extensionKind: 'workflow', id, title: 'Draft' } },
+    ]);
+
+    await project.workflows({ workflowId: id }).favorite.put({ isFavorite: false });
+    expect((await project.workflows.get()).data![0]).toMatchObject({ isFavorite: false });
+    expect((await asOwner.workspaces({ workspaceId }).favorites.get()).data).toEqual([]);
+
+    await project.workflows({ workflowId: id }).favorite.put({ isFavorite: true });
+    await project.workflows({ workflowId: id }).delete();
+    expect((await asOwner.workspaces({ workspaceId }).favorites.get()).data).toEqual([]);
+  });
+
+  it('lists the workflows and runs of a workspace for those who may read them', async () => {
+    const { asOwner, create, run } = await setup();
+    const workspaceId = (await asOwner.workspaces.get()).data![0]!.id;
+    const id = (await create()).data!.id;
+    const runId = await run(id);
+    const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
+
+    const flows = await asOwner.workflows.get({ query: { workspaceId } });
+    expect(flows.data!.items).toMatchObject([
+      { id, name: 'Draft', steps: 2, projectName: 'Marketing', lastRunStatus: 'running' },
+    ]);
+    expect(flows.data!.items[0]!.projectKey).toContain('.MKT');
+    const runs = await asOwner['workflow-runs'].get({ query: { workspaceId, workflowId: id } });
+    expect(runs.data!.items).toMatchObject([{ id: runId, workflowName: 'Draft' }]);
+
+    expect((await other.workflows.get({ query: { workspaceId } })).data!.total).toBe(0);
+    expect((await other['workflow-runs'].get({ query: { workspaceId } })).data!.total).toBe(0);
+  });
+
   it('has no daily number on a cron unless one is set', async () => {
     const { create } = await setup();
     const id = (await create({ trigger: 'cron', cron: '0 * * * *' })).data!.id;

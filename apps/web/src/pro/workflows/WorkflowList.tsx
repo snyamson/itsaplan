@@ -59,6 +59,7 @@ export default function WorkflowList({
           {workflows.data.map((workflow) => (
             <WorkflowRow
               key={workflow.id}
+              projectKey={projectKey}
               workflow={workflow}
               agents={agents}
               onAction={(action) => actions.act(action, workflow)}

@@ -335,7 +335,14 @@
       "empty": "Belum ada alur kerja",
       "emptyHint": "Alur kerja meneruskan pekerjaan dari satu agen ke agen berikutnya.",
       "noAgentsHint": "Alur kerja memerlukan agen untuk tiap langkah.",
-      "loadFailed": "Gagal memuat alur kerja"
+      "loadFailed": "Gagal memuat alur kerja",
+      "tabWorkflows": "Alur kerja",
+      "tabRuns": "Eksekusi",
+      "noWorkflows": "Tidak ada alur kerja untuk ditampilkan.",
+      "noRuns": "Belum ada eksekusi.",
+      "favorite": "Tambahkan ke favorit",
+      "unfavorite": "Hapus dari favorit",
+      "neverRun": "Belum pernah dijalankan"
     },
     "forms": {
       "requests": "Permintaan",

@@ -5,11 +5,13 @@ import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SectionPageView from '@/components/common/page/SectionPageView';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useShell } from '@/context/shellContext';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useAgentDirectory } from '@/hooks/useProjectAgents';
 import { useSettingsSectionText } from '@/hooks/useSectionLabels';
 import WorkflowList from './WorkflowList';
+import WorkflowRunsList from './WorkflowRunsList';
 
 export default function WorkflowsPage() {
   const t = useTranslations('pro.workflows');
@@ -33,12 +35,23 @@ export default function WorkflowsPage() {
         ) : null
       }
     >
-      <WorkflowList
-        projectKey={project.project.ref}
-        agents={agents}
-        creating={creating}
-        onCreated={() => setCreating(false)}
-      />
+      <Tabs defaultValue="workflows">
+        <TabsList>
+          <TabsTrigger value="workflows">{t('tabWorkflows')}</TabsTrigger>
+          <TabsTrigger value="runs">{t('tabRuns')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="workflows" className="pt-4">
+          <WorkflowList
+            projectKey={project.project.ref}
+            agents={agents}
+            creating={creating}
+            onCreated={() => setCreating(false)}
+          />
+        </TabsContent>
+        <TabsContent value="runs" className="pt-4">
+          <WorkflowRunsList scope={{ projectIds: [project.project.id] }} showProject={false} />
+        </TabsContent>
+      </Tabs>
     </SectionPageView>
   );
 }

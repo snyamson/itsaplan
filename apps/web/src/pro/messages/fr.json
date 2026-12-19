@@ -335,7 +335,14 @@
       "empty": "Aucun workflow pour l’instant",
       "emptyHint": "Un workflow passe le travail d’un agent au suivant.",
       "noAgentsHint": "Un workflow a besoin d’un agent pour chaque étape.",
-      "loadFailed": "Impossible de charger les workflows"
+      "loadFailed": "Impossible de charger les workflows",
+      "tabWorkflows": "Workflows",
+      "tabRuns": "Exécutions",
+      "noWorkflows": "Aucun workflow à afficher.",
+      "noRuns": "Aucune exécution pour le moment.",
+      "favorite": "Ajouter aux favoris",
+      "unfavorite": "Retirer des favoris",
+      "neverRun": "Jamais exécuté"
     },
     "forms": {
       "requests": "Demandes",

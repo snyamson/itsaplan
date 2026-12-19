@@ -6,16 +6,19 @@ import type { ProjectAgent } from '@/lib/api/endpoints/agents';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useWorkflowTriggerName } from './useWorkflowTriggerName';
+import WorkflowFavoriteButton from './WorkflowFavoriteButton';
 import WorkflowRowMenu from './WorkflowRowMenu';
 import type { Workflow } from './workflows.service';
 
 export type WorkflowAction = 'run' | 'history' | 'toggle' | 'edit' | 'webhook' | 'delete';
 
 export default function WorkflowRow({
+  projectKey,
   workflow,
   agents,
   onAction,
 }: {
+  projectKey: string;
   workflow: Workflow;
   agents: ProjectAgent[];
   onAction: (action: WorkflowAction) => void;
@@ -42,6 +45,11 @@ export default function WorkflowRow({
           <span dir="auto">{names.join(', ')}</span>
         </p>
       </div>
+      <WorkflowFavoriteButton
+        projectKey={projectKey}
+        workflowId={workflow.id}
+        isFavorite={workflow.isFavorite ?? false}
+      />
       {can('agent_schedules', 'edit') && (
         <>
           <Button size="sm" variant="outline" onClick={() => onAction('run')}>

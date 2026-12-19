@@ -1,5 +1,6 @@
 import { t } from 'elysia';
 import { pageQueryFields, pageResponse } from '#shared/pagination';
+import { idListQuery } from '#shared/schemas';
 import { EVENT_TYPES } from '../schedules/options';
 import { MAX_STEPS } from './steps';
 
@@ -46,6 +47,8 @@ export const WorkflowResponse = t.Object({
   cron: nullable(t.String()),
   options: t.Record(t.String(), t.Any()),
   nextRunAt: nullable(t.String()),
+  // Present on a list: whether the caller keeps it among their favorites.
+  isFavorite: t.Optional(t.Boolean()),
   // Present once, in the answer to the write that made the address.
   webhookUrl: t.Optional(t.String()),
 });
@@ -85,3 +88,46 @@ export const RunDetailResponse = t.Composite([
 ]);
 
 export const StartedRunResponse = t.Object({ runId: t.Number() });
+
+export const favoriteBody = t.Object({ isFavorite: t.Boolean() });
+
+const scopeFields = {
+  ...pageQueryFields,
+  workspaceId: t.Optional(t.Numeric()),
+  projectIds: idListQuery('Comma-separated ids of the projects to list.'),
+};
+export const acrossQuery = t.Object(scopeFields);
+export const acrossRunsQuery = t.Object({ ...scopeFields, workflowId: t.Optional(t.Numeric()) });
+
+export const AcrossWorkflowsResponse = pageResponse(
+  t.Object({
+    id: t.Number(),
+    name: t.String(),
+    status: t.String(),
+    trigger: t.String(),
+    steps: t.Number(),
+    nextRunAt: nullable(t.String()),
+    projectId: t.Number(),
+    projectKey: t.String(),
+    projectName: t.String(),
+    lastRunStatus: nullable(t.String()),
+    lastRunAt: nullable(t.String()),
+    isFavorite: t.Boolean(),
+  }),
+);
+
+export const AcrossRunsResponse = pageResponse(
+  t.Object({
+    id: t.Number(),
+    status: t.String(),
+    trigger: t.String(),
+    error: nullable(t.String()),
+    createdAt: t.String(),
+    finishedAt: nullable(t.String()),
+    startedByName: nullable(t.String()),
+    workflowId: t.Number(),
+    workflowName: t.String(),
+    projectKey: t.String(),
+    projectName: t.String(),
+  }),
+);
