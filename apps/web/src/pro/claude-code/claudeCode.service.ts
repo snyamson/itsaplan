@@ -18,11 +18,11 @@ export function useClaudeCodeStatus() {
 }
 
 // Asks while a sign-in waits for its code: the CLI can finish it on its own, and the server
-// then drops the waiting sign-in.
+// then drops the waiting sign-in. The answer is read from memory, so asking often is cheap.
 export function useClaudeCodeSignInWatch(enabled: boolean) {
   return useQuery({
     queryKey: [...KEY, 'watch'],
-    queryFn: () => request<ClaudeCodeStatus>('/god/claude-code'),
+    queryFn: () => request<{ signingIn: boolean }>('/god/claude-code/login'),
     enabled,
     refetchInterval: 2000,
     gcTime: 0,

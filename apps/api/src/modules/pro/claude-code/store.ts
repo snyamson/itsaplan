@@ -30,7 +30,7 @@ const fingerprint = (credentials: string) => createHash('sha256').update(credent
 const loadRow = async () =>
   (await db.select().from(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1)))[0];
 
-export async function cliStatus(dir: string): Promise<LoginStatus> {
+async function cliStatus(dir: string): Promise<LoginStatus> {
   const child = Bun.spawn([claudeBinary(), 'auth', 'status', '--json'], {
     env: childEnv(dir),
     stdout: 'pipe',
@@ -55,6 +55,15 @@ export async function cliStatus(dir: string): Promise<LoginStatus> {
 
 let lastSaved = '';
 
+// The folder, the row and `lastSaved` change together, so these operations run one at a time:
+// a status read that restores the folder must not interleave with a new sign-in being moved in.
+let queue: Promise<unknown> = Promise.resolve();
+function inOrder<T>(operation: () => Promise<T>): Promise<T> {
+  const run = queue.then(operation, operation);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 async function save(credentials: string, status: LoginStatus, userId: string | null) {
   const values = {
     files: JSON.stringify({ [CREDENTIALS]: credentials }),
@@ -73,57 +82,63 @@ async function save(credentials: string, status: LoginStatus, userId: string | n
 // Writes the stored sign-in into the folder when the folder has none, and returns it. Null when
 // no sign-in is stored: the database decides, so a folder left behind by a sign-out does not
 // count.
-export async function restore() {
+async function restoreNow() {
   const row = await loadRow();
-  if (!row) return null;
+  const credentials = (JSON.parse(row?.files ?? '{}') as Record<string, string>)[CREDENTIALS];
+  if (!row || !credentials) return null;
   if (!existsSync(credentialsPath(CONFIG_DIR))) {
-    const files = JSON.parse(row.files) as Record<string, string>;
     await mkdir(CONFIG_DIR, { recursive: true });
-    await writeFile(credentialsPath(CONFIG_DIR), files[CREDENTIALS]!, { mode: 0o600 });
-    lastSaved = fingerprint(files[CREDENTIALS]!);
+    await writeFile(credentialsPath(CONFIG_DIR), credentials, { mode: 0o600 });
+    lastSaved = fingerprint(credentials);
   }
   return row;
 }
+export const restore = () => inOrder(restoreNow);
 
 // Stores the credentials when they changed since the last save: the CLI rewrites the token
 // when it refreshes it, and the old one stops working.
-export async function saveIfChanged(): Promise<void> {
+async function saveIfChangedNow(): Promise<void> {
   const credentials = await readCredentials(CONFIG_DIR);
   if (!credentials || fingerprint(credentials) === lastSaved) return;
   const [status, row] = await Promise.all([cliStatus(CONFIG_DIR), loadRow()]);
   await save(credentials, { ...status, email: status.email ?? row?.email ?? null }, null);
 }
+export const saveIfChanged = () => inOrder(saveIfChangedNow);
 
 // Moves the sign-in the CLI just made in `dir` into place.
-export async function adopt(dir: string, userId: string): Promise<void> {
-  const credentials = await readCredentials(dir);
-  if (!credentials) throw new Error('No sign-in was made');
-  const status = await cliStatus(dir);
-  await rm(CONFIG_DIR, { recursive: true, force: true });
-  await mkdir(CONFIG_DIR, { recursive: true });
-  await writeFile(credentialsPath(CONFIG_DIR), credentials, { mode: 0o600 });
-  await save(credentials, status, userId);
+export function adopt(dir: string, userId: string): Promise<void> {
+  return inOrder(async () => {
+    const credentials = await readCredentials(dir);
+    const status = await cliStatus(dir);
+    if (!credentials || !status.connected) throw new Error('No sign-in was made');
+    await rm(CONFIG_DIR, { recursive: true, force: true });
+    await mkdir(CONFIG_DIR, { recursive: true });
+    await writeFile(credentialsPath(CONFIG_DIR), credentials, { mode: 0o600 });
+    await save(credentials, status, userId);
+  });
 }
 
-export async function currentStatus(): Promise<LoginStatus> {
-  const row = await restore();
-  if (!row) return NOT_CONNECTED;
-  await saveIfChanged();
-  const status = await cliStatus(CONFIG_DIR);
-  return status.connected ? { ...status, email: status.email ?? row.email } : status;
-}
+export const currentStatus = () =>
+  inOrder(async (): Promise<LoginStatus> => {
+    const row = await restoreNow();
+    if (!row) return NOT_CONNECTED;
+    await saveIfChangedNow();
+    const status = await cliStatus(CONFIG_DIR);
+    return status.connected ? { ...status, email: status.email ?? row.email } : status;
+  });
 
-export async function disconnect(): Promise<void> {
-  if (existsSync(credentialsPath(CONFIG_DIR))) {
-    const child = Bun.spawn([claudeBinary(), 'auth', 'logout'], {
-      env: childEnv(CONFIG_DIR),
-      stdout: 'ignore',
-      stderr: 'ignore',
-      timeout: 20_000,
-    });
-    await child.exited;
-  }
-  await rm(CONFIG_DIR, { recursive: true, force: true });
-  await db.delete(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1));
-  lastSaved = '';
-}
+export const disconnect = () =>
+  inOrder(async () => {
+    if (existsSync(credentialsPath(CONFIG_DIR))) {
+      const child = Bun.spawn([claudeBinary(), 'auth', 'logout'], {
+        env: childEnv(CONFIG_DIR),
+        stdout: 'ignore',
+        stderr: 'ignore',
+        timeout: 20_000,
+      });
+      await child.exited;
+    }
+    await rm(CONFIG_DIR, { recursive: true, force: true });
+    await db.delete(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1));
+    lastSaved = '';
+  });

@@ -69,6 +69,8 @@ describe('Claude Code provider', () => {
     const other = authedApi((await signUpTestUser({ name: 'Other' })).cookie);
     expect((await other.god['claude-code'].get()).status).toBe(403);
     expect((await other.god['claude-code'].login.post()).status).toBe(403);
+    expect((await other.god['claude-code'].login.get()).status).toBe(403);
+    expect((await asOwner.god['claude-code'].login.get()).data).toEqual({ signingIn: false });
     expect((await asOwner.god['claude-code'].login.code.post({ code: 'x' })).status).toBe(409);
   });
 

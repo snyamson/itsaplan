@@ -30,6 +30,11 @@ export const claudeCodeRoutes = new Elysia({
     detail: { summary: 'Read the Claude Code sign-in of the instance' },
   })
 
+  .get('/god/claude-code/login', ({ user }) => (requireGod(user), { signingIn: loginPending() }), {
+    response: { 200: t.Object({ signingIn: t.Boolean() }), ...errors(401, 403) },
+    detail: { summary: 'Tell whether a Claude Code sign-in is waiting' },
+  })
+
   .post(
     '/god/claude-code/login',
     async ({ user }) => ({ url: await startLogin(requireGod(user).id) }),
@@ -42,8 +47,8 @@ export const claudeCodeRoutes = new Elysia({
   .post(
     '/god/claude-code/login/code',
     async ({ user, body }) => {
-      const owner = requireGod(user);
-      await submitCode(body.code, owner.id);
+      requireGod(user);
+      await submitCode(body.code);
       return status();
     },
     {

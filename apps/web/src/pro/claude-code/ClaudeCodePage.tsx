@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -25,13 +25,14 @@ function SignIn({ onDone }: { onDone: () => void }) {
   const submit = useSubmitClaudeCodeCode();
   const cancel = useCancelClaudeCodeLogin();
   const queryClient = useQueryClient();
-  const watch = useClaudeCodeSignInWatch(url != null).data;
+  const signingIn = useClaudeCodeSignInWatch(url != null).data?.signingIn;
+  const finished = useRef(onDone);
+  finished.current = onDone;
   useEffect(() => {
-    if (!watch || watch.signingIn) return;
+    if (signingIn !== false) return;
     void queryClient.invalidateQueries({ queryKey: ['claude-code'] });
-    if (watch.connected) toast.success(t('connected'));
-    onDone();
-  }, [watch, queryClient, onDone, t]);
+    finished.current();
+  }, [signingIn, queryClient]);
   const fail = (error: Error) => toast.error(error.message);
 
   if (!url) {

@@ -145,7 +145,7 @@ async function toolCalls(scope: AnalyticsScope, from: Date) {
   const rows = await db.execute(sql`
     WITH runs AS (${tracedRuns(scope, from)})
     SELECT regexp_replace(
-             coalesce(substring(s.name from '^(?:provider_)?tool: ''(.*)''$'), s.name),
+             coalesce(substring(s.name from '^(?:mcp_|provider_)?tool: ''([^'']*)'''), s.name),
              '^mcp__agent__', '') AS name,
            count(*)::int AS calls,
            count(*) FILTER (WHERE s.error IS NOT NULL)::int AS errors
