@@ -33,7 +33,7 @@ write the files: it prints `.env` and `apps/web/.env` for you to copy onto the s
 
 That starts the whole stack: Postgres, RustFS, api, worker, bot, and web. The four services
 run from the images published on each release. `VERSION` in `.env` pins a release instead
-of `latest` — an exact version (`1.12.0`), a minor line (`1.12`), or a major line (`1`).
+of `latest` — an exact version (`2.0.0`), a minor line (`2.0`), or a major line (`2`).
 The `migrate` service applies migrations before the api starts, and the first account you register
 becomes the instance admin.
 
