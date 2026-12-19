@@ -12,9 +12,8 @@ import { childEnv, claudeBinary } from './binary';
 // outlives the process: it is written back here when the folder is empty, and read from here
 // whenever the CLI has refreshed the token.
 export const CONFIG_DIR = join(tmpdir(), 'itsaplan-claude-code');
-// The CLI's other file, .claude.json, is a cache it rewrites on every run and rebuilds itself.
-const FILES = ['.credentials.json'];
-const MAX_FILE_BYTES = 2_000_000;
+// The only file kept. The CLI's .claude.json is a cache it rewrites on every run and rebuilds.
+const CREDENTIALS = '.credentials.json';
 
 export interface LoginStatus {
   connected: boolean;
@@ -24,17 +23,12 @@ export interface LoginStatus {
 
 const NOT_CONNECTED: LoginStatus = { connected: false, email: null, expiresAt: null };
 
-async function readFiles(dir: string): Promise<Record<string, string> | null> {
-  const files: Record<string, string> = {};
-  for (const name of FILES) {
-    const path = join(dir, name);
-    if (!existsSync(path)) continue;
-    const text = await readFile(path, 'utf8');
-    if (text.length > MAX_FILE_BYTES) throw new Error(`${name} is too large`);
-    files[name] = text;
-  }
-  return files['.credentials.json'] ? files : null;
-}
+const credentialsPath = (dir: string) => join(dir, CREDENTIALS);
+const readCredentials = async (dir: string) =>
+  existsSync(credentialsPath(dir)) ? readFile(credentialsPath(dir), 'utf8') : null;
+const fingerprint = (credentials: string) => createHash('sha256').update(credentials).digest('hex');
+const loadRow = async () =>
+  (await db.select().from(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1)))[0];
 
 export async function cliStatus(dir: string): Promise<LoginStatus> {
   const child = Bun.spawn([claudeBinary(), 'auth', 'status', '--json'], {
@@ -60,37 +54,11 @@ export async function cliStatus(dir: string): Promise<LoginStatus> {
 }
 
 let lastSaved = '';
-const digest = (files: Record<string, string>) =>
-  createHash('sha256').update(JSON.stringify(files)).digest('hex');
 
-// Writes the stored sign-in into the folder when the folder has none. False when no sign-in is
-// stored: the database decides, so a folder left behind by a sign-out does not count.
-export async function restore(): Promise<boolean> {
-  const [row] = await db.select().from(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1));
-  if (!row) return false;
-  if (existsSync(join(CONFIG_DIR, '.credentials.json'))) return true;
-  const files = JSON.parse(row.files) as Record<string, string>;
-  await mkdir(CONFIG_DIR, { recursive: true });
-  for (const [name, text] of Object.entries(files)) {
-    if (FILES.includes(name)) await writeFile(join(CONFIG_DIR, name), text, { mode: 0o600 });
-  }
-  lastSaved = digest(files);
-  return true;
-}
-
-// Stores the folder's files when they changed since the last save: the CLI rewrites the token
-// when it refreshes it, and the old one stops working.
-export async function saveIfChanged(
-  userId: string | null = null,
-  known?: LoginStatus,
-): Promise<void> {
-  const files = await readFiles(CONFIG_DIR);
-  if (!files || digest(files) === lastSaved) return;
-  const status = known ?? (await cliStatus(CONFIG_DIR));
-  const [kept] = await db.select().from(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1));
+async function save(credentials: string, status: LoginStatus, userId: string | null) {
   const values = {
-    files: JSON.stringify(files),
-    email: status.email ?? (known ? null : kept?.email) ?? null,
+    files: JSON.stringify({ [CREDENTIALS]: credentials }),
+    email: status.email,
     expiresAt: status.expiresAt ? new Date(status.expiresAt) : null,
     updatedAt: new Date(),
     ...(userId ? { connectedByUserId: userId } : {}),
@@ -99,34 +67,54 @@ export async function saveIfChanged(
     .insert(claudeCodeLogin)
     .values({ id: 1, ...values })
     .onConflictDoUpdate({ target: claudeCodeLogin.id, set: values });
-  lastSaved = digest(files);
+  lastSaved = fingerprint(credentials);
+}
+
+// Writes the stored sign-in into the folder when the folder has none, and returns it. Null when
+// no sign-in is stored: the database decides, so a folder left behind by a sign-out does not
+// count.
+export async function restore() {
+  const row = await loadRow();
+  if (!row) return null;
+  if (!existsSync(credentialsPath(CONFIG_DIR))) {
+    const files = JSON.parse(row.files) as Record<string, string>;
+    await mkdir(CONFIG_DIR, { recursive: true });
+    await writeFile(credentialsPath(CONFIG_DIR), files[CREDENTIALS]!, { mode: 0o600 });
+    lastSaved = fingerprint(files[CREDENTIALS]!);
+  }
+  return row;
+}
+
+// Stores the credentials when they changed since the last save: the CLI rewrites the token
+// when it refreshes it, and the old one stops working.
+export async function saveIfChanged(): Promise<void> {
+  const credentials = await readCredentials(CONFIG_DIR);
+  if (!credentials || fingerprint(credentials) === lastSaved) return;
+  const [status, row] = await Promise.all([cliStatus(CONFIG_DIR), loadRow()]);
+  await save(credentials, { ...status, email: status.email ?? row?.email ?? null }, null);
 }
 
 // Moves the sign-in the CLI just made in `dir` into place.
 export async function adopt(dir: string, userId: string): Promise<void> {
-  const files = await readFiles(dir);
-  if (!files) throw new Error('No sign-in was made');
+  const credentials = await readCredentials(dir);
+  if (!credentials) throw new Error('No sign-in was made');
   const status = await cliStatus(dir);
   await rm(CONFIG_DIR, { recursive: true, force: true });
   await mkdir(CONFIG_DIR, { recursive: true });
-  for (const [name, text] of Object.entries(files)) {
-    await writeFile(join(CONFIG_DIR, name), text, { mode: 0o600 });
-  }
-  lastSaved = '';
-  await saveIfChanged(userId, status);
+  await writeFile(credentialsPath(CONFIG_DIR), credentials, { mode: 0o600 });
+  await save(credentials, status, userId);
 }
 
 export async function currentStatus(): Promise<LoginStatus> {
-  if (!(await restore())) return NOT_CONNECTED;
+  const row = await restore();
+  if (!row) return NOT_CONNECTED;
   await saveIfChanged();
   const status = await cliStatus(CONFIG_DIR);
-  if (status.email || !status.connected) return status;
-  const [row] = await db.select().from(claudeCodeLogin).where(eq(claudeCodeLogin.id, 1));
-  return { ...status, email: row?.email ?? null };
+  return status.connected ? { ...status, email: status.email ?? row.email } : status;
 }
 
 export async function disconnect(): Promise<void> {
-  if (existsSync(join(CONFIG_DIR, '.credentials.json'))) {
+  if (existsSync(credentialsPath(CONFIG_DIR))) {
     const child = Bun.spawn([claudeBinary(), 'auth', 'logout'], {
       env: childEnv(CONFIG_DIR),
       stdout: 'ignore',

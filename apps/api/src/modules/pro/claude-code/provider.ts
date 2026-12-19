@@ -12,7 +12,6 @@ import { HttpError } from '#shared/lib';
 import { childEnv } from './binary';
 import { CONFIG_DIR, restore, saveIfChanged } from './store';
 
-export const CLAUDE_CODE = 'claude-code';
 const SERVER = 'agent';
 // The most model turns one run may take inside Claude Code.
 const MAX_TURNS = 25;
@@ -51,18 +50,13 @@ function bridged(tools: RunTools): Record<string, AiSdkLikeTool> {
   return out;
 }
 
-let workdir: Promise<string> | null = null;
-const emptyWorkdir = () =>
-  (workdir ??= (async () => {
-    const dir = join(tmpdir(), 'itsaplan-claude-code-work');
-    await mkdir(dir, { recursive: true });
-    return dir;
-  })());
+// Claude Code starts in an empty folder, so there are no project files for it to read.
+const WORKDIR = join(tmpdir(), 'itsaplan-claude-code-work');
 
 // Claude Code as the model of an internal agent. Its own tools are off and so is everything it
 // would read from the machine: it gets the agent's tools and nothing else.
 export const claudeCodeProvider: ModelProvider = {
-  key: CLAUDE_CODE,
+  key: 'claude-code',
   label: 'Claude Code',
   description:
     "Runs the agent on this instance's Claude Code sign-in. An instance owner connects it in God mode.",
@@ -79,10 +73,11 @@ export const claudeCodeProvider: ModelProvider = {
       );
     }
     await saveIfChanged();
+    await mkdir(WORKDIR, { recursive: true });
     const bridge = bridged(tools);
     const provider = createClaudeCode({
       defaultSettings: {
-        cwd: await emptyWorkdir(),
+        cwd: WORKDIR,
         tools: [],
         mcpServers: { [SERVER]: createAiSdkMcpServer(SERVER, bridge) },
         allowedTools: Object.keys(bridge).map((name) => `mcp__${SERVER}__${name}`),

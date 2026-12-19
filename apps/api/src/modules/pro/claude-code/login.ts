@@ -11,6 +11,7 @@ const CODE_TIMEOUT_MS = 30_000;
 const PENDING_TTL_MS = 10 * 60_000;
 const ESC = String.fromCharCode(27);
 const BEL = String.fromCharCode(7);
+// The CLI prints the address as a terminal hyperlink, so the escape codes end it.
 const LINK = new RegExp(`https://claude\\.ai/oauth/authorize\\?[^\\s${ESC}\\]${BEL}]+`);
 
 interface Pending {
@@ -21,7 +22,20 @@ interface Pending {
 
 let pending: Pending | null = null;
 
-async function discard(): Promise<void> {
+const after = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
+
+async function linkFrom(output: ReadableStream<Uint8Array>): Promise<string | null> {
+  const decoder = new TextDecoder();
+  let seen = '';
+  for await (const chunk of output) {
+    seen += decoder.decode(chunk);
+    const found = LINK.exec(seen);
+    if (found) return found[0];
+  }
+  return null;
+}
+
+export async function cancelLogin(): Promise<void> {
   if (!pending) return;
   const { child, dir, timer } = pending;
   pending = null;
@@ -33,7 +47,7 @@ async function discard(): Promise<void> {
 // Starts the CLI's sign-in in a folder of its own, so a sign-in that is already in place stays
 // until the new one succeeds, and returns the address the owner opens in a browser.
 export async function startLogin(): Promise<string> {
-  await discard();
+  await cancelLogin();
   const dir = await mkdtemp(join(tmpdir(), 'itsaplan-claude-login-'));
   const child = Bun.spawn([claudeBinary(), 'auth', 'login', '--claudeai'], {
     env: childEnv(dir),
@@ -41,27 +55,11 @@ export async function startLogin(): Promise<string> {
     stdout: 'pipe',
     stderr: 'ignore',
   });
-  const timer = setTimeout(() => void discard(), PENDING_TTL_MS);
-  pending = { child, dir, timer };
+  pending = { child, dir, timer: setTimeout(() => void cancelLogin(), PENDING_TTL_MS) };
 
-  const decoder = new TextDecoder();
-  let seen = '';
-  const url = new Promise<string | null>((resolve) => {
-    void (async () => {
-      for await (const chunk of child.stdout as ReadableStream<Uint8Array>) {
-        seen += decoder.decode(chunk);
-        const found = seen.match(LINK);
-        if (found) return resolve(found[0]);
-      }
-      resolve(null);
-    })();
-  });
-  const link = await Promise.race([
-    url,
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), URL_TIMEOUT_MS)),
-  ]);
+  const link = await Promise.race([linkFrom(child.stdout), after(URL_TIMEOUT_MS)]);
   if (!link) {
-    await discard();
+    await cancelLogin();
     throw new HttpError(502, 'Claude Code did not give a sign-in address');
   }
   return link;
@@ -71,23 +69,16 @@ export async function startLogin(): Promise<string> {
 // the instance's.
 export async function submitCode(code: string, userId: string): Promise<void> {
   if (!pending) throw new HttpError(409, 'Start the sign-in first');
-  const current = pending;
-  current.child.stdin!.write(`${code.trim()}\n`);
-  await current.child.stdin!.flush();
-  const exited = await Promise.race([
-    current.child.exited,
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), CODE_TIMEOUT_MS)),
-  ]);
-  if (exited !== 0 || !(await cliStatus(current.dir)).connected) {
-    await discard();
+  const { child, dir } = pending;
+  child.stdin.write(`${code.trim()}\n`);
+  await child.stdin.flush();
+  const exited = await Promise.race([child.exited, after(CODE_TIMEOUT_MS)]);
+  if (exited !== 0 || !(await cliStatus(dir)).connected) {
+    await cancelLogin();
     throw new HttpError(400, 'The code was not accepted. Start the sign-in again.');
   }
-  await adopt(current.dir, userId);
-  await discard();
-}
-
-export async function cancelLogin(): Promise<void> {
-  await discard();
+  await adopt(dir, userId);
+  await cancelLogin();
 }
 
 export const loginPending = () => pending !== null;
