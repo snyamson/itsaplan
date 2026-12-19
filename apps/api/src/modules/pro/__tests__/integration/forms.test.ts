@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { eq } from 'drizzle-orm';
+import { auth } from '@repo/auth';
 import { db, agentRun, issueActivity } from '@repo/db';
 import { formRequestFile, workflowRun } from '@repo/db/schema/pro';
 import { app, authedApi, createProject } from '#tests/helpers/app';
@@ -55,7 +56,7 @@ async function setup({ enabled = true } = {}) {
     ((await (await submit(...args)).json()) as { token: string }).token;
   const waiting = async () =>
     (await project['form-requests'].get({ query: { tab: 'waiting' } })).data!.items;
-  return { asOwner, project, portal, workspaceId, form, submit, send, waiting };
+  return { owner, asOwner, project, portal, workspaceId, form, submit, send, waiting };
 }
 
 const thread = async (token: string) =>
@@ -281,6 +282,41 @@ describe('forms', () => {
     expect(none.data!.total).toBe(0);
     const outsider = await other['form-requests'].get({ query: { tab: 'waiting', workspaceId } });
     expect(outsider.data!.total).toBe(0);
+  });
+
+  it('serves the list_intake_requests_all_projects MCP tool over the MCP-enabled projects', async () => {
+    const { owner: person, asOwner, send } = await setup();
+    await send();
+    const view = (await asOwner.projects({ projectKey: 'MKT' }).get()).data!;
+    const owner = await auth.api.createApiKey({ body: { userId: person.userId } });
+    const call = async () => {
+      const response = await open('/mcp', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${owner.key}`,
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'list_intake_requests_all_projects', arguments: { tab: 'waiting' } },
+        }),
+      });
+      const text = await response.text();
+      const { result } = JSON.parse(text.slice(text.indexOf('data: ') + 6)) as {
+        result: { structuredContent: { ok: boolean; data: { total: number } } };
+      };
+      return result.structuredContent;
+    };
+
+    expect(await call()).toMatchObject({ ok: true, data: { total: 1 } });
+    const project = view.project;
+    await asOwner.teams({ teamId: project.teamId }).mcp.patch({
+      projects: [{ projectId: project.id, enabled: false }],
+    });
+    expect((await call()).data.total).toBe(0);
   });
 
   it('sweeps the files of a request that is gone', async () => {

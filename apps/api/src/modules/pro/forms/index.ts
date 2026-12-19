@@ -1,4 +1,5 @@
 import { Elysia, t } from 'elysia';
+import { mcpTool } from '#mcp/generate';
 import { attachmentObjectResponse } from '#modules/attachments/storage';
 import { workspaceParams } from '#modules/workspaces/model';
 import { requireUser } from '#shared/access';
@@ -100,13 +101,14 @@ export const formRoutes = new Elysia({ name: 'pro-forms', detail: { tags: ['Form
 
   .get(
     '/form-requests',
-    ({ user, query }) =>
+    ({ user, query, request }) =>
       paginate(query, (window) =>
         listRequestsAcross(
           requireUser(user).id,
           query.tab,
           { workspaceId: query.workspaceId, projectIds: idList(query.projectIds) },
           window,
+          request.headers,
         ),
       ),
     {
@@ -116,7 +118,9 @@ export const formRoutes = new Elysia({ name: 'pro-forms', detail: { tags: ['Form
         summary: 'List the requests of several projects',
         description:
           'The requests sent through forms to the projects of a workspace, or to the projects ' +
-          'named, that you may handle: the ones you hold the edit permission on work items in.',
+          'named, that you may handle: the ones you hold the edit permission on work items in. ' +
+          'In an agent run, lists only the projects the run works in.',
+        ...mcpTool('list_intake_requests_all_projects'),
       },
     },
   )

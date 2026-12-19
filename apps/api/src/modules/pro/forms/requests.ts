@@ -91,8 +91,9 @@ export async function listRequestsAcross(
   tab: Tab,
   scope: ProjectScope,
   window: { limit: number; offset: number },
+  headers?: Headers,
 ) {
-  const ids = await projectsInScope(userId, ['work_items', 'edit'], scope);
+  const ids = await projectsInScope(userId, ['work_items', 'edit'], scope, headers);
   if (ids.length === 0) return { items: [], total: 0 };
   const where = and(inArray(formRequest.projectId, ids), tabs[tab]());
   const rows = await db
