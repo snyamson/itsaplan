@@ -5,6 +5,7 @@ import { auditEvent } from '@repo/db/schema/pro';
 import { pgErrorCode } from '#shared/lib';
 import { isMcpRequest } from '#shared/mcp-request';
 import type { TrackedAnswer, TrackedRequest } from '#shared/request-tracker';
+import type { AutoJoined } from '#modules/join-requests/auto-join';
 import { getProjectById, type ProjectRow } from '#modules/projects/service';
 
 // Requests a person does not make: an agent runner polling and reporting, a chat being
@@ -19,6 +20,13 @@ const UNAUDITED = [
 ];
 
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+// Reads that hand out a secret, which are recorded as writes are.
+const SECRET_READS = [/^\/teams\/:teamId\/ai-agents\/:agentId\/invocation-secret$/];
+
+const audited = (method: string, route: string) =>
+  (WRITES.has(method) || (method === 'GET' && SECRET_READS.some((one) => one.test(route)))) &&
+  !UNAUDITED.some((pattern) => pattern.test(route));
 
 interface Scope {
   workspaceId: number | null;
@@ -102,9 +110,7 @@ async function insertEvent(event: AuditInsert): Promise<void> {
 
 // Every write a person made that went through, with who made it, where and how.
 export async function trackAuditedRequest({ request, route, params }: TrackedRequest) {
-  if (!WRITES.has(request.method) || UNAUDITED.some((pattern) => pattern.test(route))) {
-    return undefined;
-  }
+  if (!audited(request.method, route)) return undefined;
   const before = await scopeBefore(params);
   return async (answer: TrackedAnswer) => {
     if (!answer.user || answer.status >= 400) return;
@@ -142,6 +148,26 @@ export async function recordSignIn(session: {
     action: 'sign_in',
     via: 'web',
     ip: session.ipAddress || null,
+  });
+}
+
+// An account put into a team by the auto-join setting, recorded in that workspace as made by the
+// account itself.
+export async function recordAutoJoin(joined: AutoJoined): Promise<void> {
+  const [row] = await db
+    .select({ name: user.name, email: user.email, team: team.name })
+    .from(user)
+    .innerJoin(team, eq(team.id, joined.teamId))
+    .where(eq(user.id, joined.userId));
+  if (!row) return;
+  await insertEvent({
+    workspaceId: joined.workspaceId,
+    actorId: joined.userId,
+    actorName: row.name,
+    actorEmail: row.email,
+    action: 'auto_join',
+    target: row.team,
+    via: 'web',
   });
 }
 

@@ -5,7 +5,7 @@ import { apiKeyApi, authedApi, createProject, ownWorkspaceId } from '#tests/help
 import { createAgent } from '#tests/helpers/agents';
 import { signUpTestUser, type TestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
-import { recordSignIn, trackAuditedRequest } from '../../audit';
+import { recordAutoJoin, recordSignIn, trackAuditedRequest } from '../../audit';
 
 type Client = ReturnType<typeof authedApi>;
 
@@ -99,6 +99,39 @@ describe('audit log', () => {
 
     const [latest] = (await workspaceLog(ownerApi, workspaceId)).data!.items;
     expect(latest).toMatchObject({ action: 'POST /projects/:projectKey/issues', via: 'api_key' });
+  });
+
+  it('records the reading of a secret and an account put into a team', async () => {
+    const { ownerApi, workspaceId, teamId } = await setup();
+    const created = await createAgent(ownerApi, 'MKT', {
+      name: 'Bot',
+      username: 'bot',
+      kind: 'external',
+    });
+    await ownerApi
+      .teams({ teamId })
+      ['ai-agents']({ agentId: created.data!.agent.id })
+      ['invocation-secret'].get();
+    const person = await signUpTestUser({ name: 'Ada', team: false });
+    await recordAutoJoin({
+      userId: person.userId,
+      workspaceId,
+      teamId,
+      teamRole: 'member',
+      projectId: null,
+      roleId: null,
+    });
+
+    const items = (await workspaceLog(ownerApi, workspaceId)).data!.items;
+    expect(items.map((e) => e.action)).toEqual(
+      expect.arrayContaining([
+        'GET /teams/:teamId/ai-agents/:agentId/invocation-secret',
+        'auto_join',
+      ]),
+    );
+    expect(items.find((e) => e.action === 'auto_join')).toMatchObject({
+      actor: { name: 'Ada' },
+    });
   });
 
   it("keeps each workspace's log to itself, while the instance owner reads them all", async () => {

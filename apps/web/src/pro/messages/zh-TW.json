@@ -82,7 +82,9 @@
         "PATCH": "更新",
         "DELETE": "刪除",
         "other": "變更",
-        "sign_in": "登入"
+        "sign_in": "登入",
+        "auto_join": "自動加入了團隊",
+        "read": "讀取了密鑰"
       },
       "via": {
         "web": "網頁",

@@ -64,7 +64,9 @@
         "PATCH": "수정",
         "DELETE": "삭제",
         "other": "변경",
-        "sign_in": "로그인"
+        "sign_in": "로그인",
+        "auto_join": "팀에 자동으로 참여함",
+        "read": "비밀 값을 읽음"
       },
       "via": {
         "web": "웹",

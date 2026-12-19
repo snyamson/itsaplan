@@ -544,6 +544,8 @@ export const cloudMessages = {
         DELETE: 'Deleted',
         other: 'Changed',
         sign_in: 'Signed in',
+        auto_join: 'Joined a team automatically',
+        read: 'Read a secret',
       },
       via: {
         web: 'Web',

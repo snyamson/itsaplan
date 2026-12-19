@@ -11,8 +11,11 @@ const COLUMNS = ['time', 'actor', 'action', 'where', 'from'] as const;
 
 const VERBS = ['POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
-function verb(event: AuditEvent): (typeof VERBS)[number] | 'other' | 'sign_in' {
-  if (event.action === 'sign_in') return 'sign_in';
+function verb(
+  event: AuditEvent,
+): (typeof VERBS)[number] | 'other' | 'sign_in' | 'auto_join' | 'read' {
+  if (event.action === 'sign_in' || event.action === 'auto_join') return event.action;
+  if (event.method === 'GET') return 'read';
   return VERBS.find((method) => method === event.method) ?? 'other';
 }
 

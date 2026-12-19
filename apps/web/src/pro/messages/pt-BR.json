@@ -64,7 +64,9 @@
         "PATCH": "Atualizou",
         "DELETE": "Excluiu",
         "other": "Alterou",
-        "sign_in": "Entrou"
+        "sign_in": "Entrou",
+        "auto_join": "Entrou em uma equipe automaticamente",
+        "read": "Leu um segredo"
       },
       "via": {
         "web": "Web",

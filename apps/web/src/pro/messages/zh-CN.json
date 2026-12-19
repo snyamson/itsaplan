@@ -64,7 +64,9 @@
         "PATCH": "更新",
         "DELETE": "删除",
         "other": "更改",
-        "sign_in": "登录"
+        "sign_in": "登录",
+        "auto_join": "自动加入了团队",
+        "read": "读取了密钥"
       },
       "via": {
         "web": "网页",

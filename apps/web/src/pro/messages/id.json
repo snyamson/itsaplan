@@ -64,7 +64,9 @@
         "PATCH": "Memperbarui",
         "DELETE": "Menghapus",
         "other": "Mengubah",
-        "sign_in": "Masuk"
+        "sign_in": "Masuk",
+        "auto_join": "Bergabung ke tim secara otomatis",
+        "read": "Membaca rahasia"
       },
       "via": {
         "web": "Web",

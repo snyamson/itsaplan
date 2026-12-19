@@ -82,7 +82,9 @@
         "PATCH": "Güncelledi",
         "DELETE": "Sildi",
         "other": "Değiştirdi",
-        "sign_in": "Giriş yaptı"
+        "sign_in": "Giriş yaptı",
+        "auto_join": "Bir ekibe otomatik katıldı",
+        "read": "Bir sırrı okudu"
       },
       "via": {
         "web": "Web",
