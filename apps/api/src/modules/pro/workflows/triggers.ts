@@ -2,6 +2,7 @@ import { and, eq, isNull, lte } from 'drizzle-orm';
 import { db, project } from '@repo/db';
 import { workflow } from '@repo/db/schema/pro';
 import { nextCronRun } from '#modules/agents/schedules/cron';
+import { isProjectLocked, outsideLockedWorkspaces } from '#shared/workspace-locks';
 import type { ProjectEvent } from '#modules/webhooks/emit';
 import { happenings, scheduleType, wantsLabels } from '../schedules/events';
 import { matching } from '../schedules/filter';
@@ -11,7 +12,8 @@ import { issueLine } from './service';
 
 async function startOnIssueEvent(event: ProjectEvent): Promise<void> {
   const type = scheduleType(event);
-  if (!type) return;
+  // As a schedule's: what happens while the workspace is locked starts nothing.
+  if (!type || (await isProjectLocked(event.projectId))) return;
   const flows = await db
     .select()
     .from(workflow)
@@ -44,8 +46,10 @@ export async function onWorkflowEvent(event: ProjectEvent): Promise<void> {
 }
 
 // Takes the due workflows and sets their next time in one transaction, so two api
-// replicas never start the same one.
+// replicas never start the same one. One in a locked workspace stays due and starts once the
+// workspace opens.
 async function claimDue() {
+  const open = await outsideLockedWorkspaces(workflow.projectId);
   return db.transaction(async (tx) => {
     const due = await tx
       .select({ workflow })
@@ -57,6 +61,7 @@ async function claimDue() {
           eq(workflow.status, 'active'),
           lte(workflow.nextRunAt, new Date()),
           isNull(project.archivedAt),
+          open,
         ),
       )
       .limit(20)

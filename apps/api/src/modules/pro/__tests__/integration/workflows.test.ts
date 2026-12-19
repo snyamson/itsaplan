@@ -10,6 +10,7 @@ import { createAgent } from '#tests/helpers/agents';
 import { advance } from '../../workflows/engine';
 import { installWorkflows } from '../../workflows/install';
 import { tickWorkflows } from '../../workflows/triggers';
+import { setWorkspaceLocks } from '#shared/workspace-locks';
 
 let uninstall: () => void;
 
@@ -215,6 +216,29 @@ describe('workflows', () => {
       .where(eq(workflow.id, created.data!.id));
 
     await tickWorkflows();
+    await tickWorkflows();
+
+    expect(await queued()).toHaveLength(1);
+  });
+
+  it('waits while its workspace is locked, then starts', async () => {
+    const { asOwner, create, createIssue } = await setup();
+    const workspaceId = (await asOwner.workspaces.get()).data![0]!.id;
+    const created = await create({ trigger: 'cron', cron: '0 6 * * *' });
+    await create({ name: 'On create', trigger: 'issue.created' });
+    await db
+      .update(workflow)
+      .set({ nextRunAt: new Date(Date.now() - 1000) })
+      .where(eq(workflow.id, created.data!.id));
+    setWorkspaceLocks({ locked: () => new Set([workspaceId]), message: 'Locked' });
+    try {
+      await createIssue();
+      await tickWorkflows();
+      expect(await queued()).toEqual([]);
+    } finally {
+      setWorkspaceLocks();
+    }
+
     await tickWorkflows();
 
     expect(await queued()).toHaveLength(1);
