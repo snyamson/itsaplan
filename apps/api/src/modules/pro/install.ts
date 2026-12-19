@@ -17,6 +17,7 @@ import { installBudgets } from './budgets/install';
 import { installForms, startFormSweep } from './forms/install';
 import { installHttpTools } from './http-tools/install';
 import { installCustomTools } from './custom-tools/install';
+import { installClaudeCode } from './claude-code/install';
 import { installSso } from './sso/install';
 import { installSchedules } from './schedules/install';
 import { installWorkflows, startWorkflowTimer } from './workflows/install';
@@ -35,6 +36,7 @@ export function installPro(): void {
   installBudgets();
   installHttpTools();
   installCustomTools();
+  installClaudeCode();
   installSchedules();
   installWorkflows();
   startWorkflowTimer();

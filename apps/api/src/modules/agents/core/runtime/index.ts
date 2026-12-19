@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Agent, type AgentConfig, type AgentExecutionOptions } from '@mastra/core/agent';
+import type { MastraModelConfig } from '@mastra/core/llm';
 import type { TracingOptions } from '@mastra/core/observability';
 import {
   assertChatEnabled,
@@ -21,6 +22,7 @@ import { buildMemory, ensureThread, DEFAULT_LAST_MESSAGES } from './memory';
 import { getMastra } from './observability';
 import { openProjects, runRefusal } from '../run-refusal';
 import { buildOnAgent } from '../agent-build';
+import { modelProviderOf, type RunTools } from '../model-provider';
 import { toolArgsText, toolText } from '../../chat-parts';
 import { recordContextUsage, type ContextUsage } from '../../chat-usage';
 import { isChatThreadId, newChatThreadId } from './thread-ids';
@@ -47,21 +49,15 @@ const DEFAULT_INSTRUCTIONS = 'You help the team plan and track its work.';
 // Upper bound on the agent's tool-use loop when the agent has no maxSteps set.
 const DEFAULT_MAX_STEPS = 12;
 
-// Mastra's model config: an object carrying the provider id, model id, and the
-// explicit apiKey (and url for OpenAI-compatible endpoints).
-type ModelConfig = {
-  providerId: string;
-  modelId: string;
-  apiKey: string;
-  url?: string;
-  headers?: Record<string, string>;
-};
-
 // Builds the model config for an agent from its model credential. The credential's
 // integration key is the provider id; its decrypted config carries the apiKey and an
 // optional base URL. The model id is stored on the agent. OpenCode Go rejects a request
 // without an x-opencode-session header, which has to stay the same across one conversation.
-async function resolveModel(row: AiAgentRow, sessionId: string): Promise<ModelConfig> {
+async function resolveModel(
+  row: AiAgentRow,
+  sessionId: string,
+  tools: RunTools,
+): Promise<MastraModelConfig> {
   if (row.modelCredentialId == null) {
     throw new HttpError(400, 'Agent has no model credential set');
   }
@@ -72,6 +68,8 @@ async function resolveModel(row: AiAgentRow, sessionId: string): Promise<ModelCo
   if (!modelId) {
     throw new HttpError(400, `Agent has no model set for provider "${provider}"`);
   }
+  const added = modelProviderOf(provider);
+  if (added) return added.build({ agent: row, modelId, sessionId, tools });
   const baseUrl = secret.config.baseUrl ? String(secret.config.baseUrl) : null;
   return {
     providerId: provider,
@@ -125,7 +123,6 @@ async function buildAgent(
     (project): project is ProjectRow => project != null,
   );
   if (projects.length !== projectIds.length) throw new HttpError(404, 'Project not found');
-  const model = await resolveModel(row, sessionId);
   const skills = await listAgentSkills(row.id);
   const customTools = await agentToolSet(row, { runId: opts.runId });
   const apiKey = await getInternalAgentApiKey(row);
@@ -142,6 +139,8 @@ async function buildAgent(
     ...buildLocalTools(onlyProject(projectIds), row.tools),
     ...(skills.length > 0 ? buildSkillTool(row.teamId, skills) : {}),
   };
+  const tools = { ...coreTools, ...buildCustomTools(customTools, new Set(Object.keys(coreTools))) };
+  const model = await resolveModel(row, sessionId, tools);
   const config: AgentConfig = {
     id: `ai-agent-${row.id}`,
     name: row.name,
@@ -151,7 +150,7 @@ async function buildAgent(
     // the real API with its key, so its role applies; get_current_date is the one
     // tool with no route; read_skill loads any enabled skills on demand; custom tools
     // are the tools configured on the team and enabled here.
-    tools: { ...coreTools, ...buildCustomTools(customTools, new Set(Object.keys(coreTools))) },
+    tools,
     // Conversation memory (last N messages of a thread) when enabled.
     ...(remembers(row, opts)
       ? { memory: buildMemory(row.memoryLastMessages ?? DEFAULT_LAST_MESSAGES) }

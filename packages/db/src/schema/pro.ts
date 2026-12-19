@@ -514,3 +514,16 @@ export const documentTemplate = pgTable(
   },
   (t) => [index('document_template_workspace_idx').on(t.workspaceId, t.kind)],
 );
+
+// The Claude Code sign-in of the instance, one row. `files` holds the files the CLI keeps in
+// its config folder, as JSON by name, so the sign-in survives a restart and a new container.
+export const claudeCodeLogin = pgTable('claude_code_login', {
+  id: integer('id').primaryKey().default(1),
+  files: encryptedText('files').notNull(),
+  email: text('email'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  connectedByUserId: text('connected_by_user_id').references(() => user.id, {
+    onDelete: 'set null',
+  }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

@@ -4,6 +4,8 @@
 // A model id the user types by hand is still accepted downstream, so a failed fetch only
 // means the UI shows no suggestions, never a hard error.
 
+import { modelProviderOf } from '../core/model-provider';
+
 const MODELS_DEV_URL = 'https://models.dev/api.json';
 const TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -63,6 +65,8 @@ async function getRegistry(): Promise<Map<string, ProviderModel[]>> {
 // Models known for a provider key, sorted by id. Empty when the provider is not in the
 // registry or the registry could not be loaded.
 export async function listModelsForProvider(provider: string): Promise<ProviderModel[]> {
+  const added = modelProviderOf(provider);
+  if (added) return added.models;
   try {
     const registry = await getRegistry();
     return registry.get(provider) ?? [];

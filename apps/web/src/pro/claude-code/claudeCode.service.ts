@@ -1,0 +1,50 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { request } from '@/lib/api/core/client';
+
+export interface ClaudeCodeStatus {
+  connected: boolean;
+  email: string | null;
+  expiresAt: string | null;
+  signingIn: boolean;
+}
+
+const KEY = ['claude-code'] as const;
+
+export function useClaudeCodeStatus() {
+  return useQuery({
+    queryKey: KEY,
+    queryFn: () => request<ClaudeCodeStatus>('/god/claude-code'),
+  });
+}
+
+export function useStartClaudeCodeLogin() {
+  return useMutation({
+    mutationFn: () => request<{ url: string }>('/god/claude-code/login', { method: 'POST' }),
+  });
+}
+
+export function useSubmitClaudeCodeCode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      request<ClaudeCodeStatus>('/god/claude-code/login/code', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      }),
+    onSuccess: (status) => qc.setQueryData(KEY, status),
+  });
+}
+
+export function useCancelClaudeCodeLogin() {
+  return useMutation({
+    mutationFn: () => request<void>('/god/claude-code/login', { method: 'DELETE' }),
+  });
+}
+
+export function useDisconnectClaudeCode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<void>('/god/claude-code', { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}

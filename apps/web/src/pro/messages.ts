@@ -36,6 +36,10 @@ export const cloudMessages = {
   },
   sections: {
     god: {
+      'claude-code': {
+        label: 'Claude Code',
+        description: 'The Claude Code sign-in that agents using the Claude Code provider run on.',
+      },
       'custom-tools': {
         label: 'Custom AI tools',
         description: 'Tools written for this instance that agents can use, granted team by team.',
@@ -53,6 +57,23 @@ export const cloudMessages = {
     resources: { document_templates: 'Document templates' },
   },
   pro: {
+    claudeCode: {
+      about:
+        'Agents set to the Claude Code provider run on one sign-in for the whole instance. They keep their own tools and permissions: Claude Code only gets the tools of the agent.',
+      connected: 'Claude Code is connected',
+      notConnected: 'Claude Code is not connected.',
+      signedInAs: 'Signed in as {email}',
+      expires: 'expires {date}',
+      startConnect: 'Connect Claude Code',
+      reconnect: 'Sign in again',
+      connect: 'Get the sign-in address',
+      openSignIn: 'Open the sign-in page',
+      thenPaste: 'Sign in, then paste the code it shows here.',
+      code: 'Code',
+      submit: 'Connect',
+      cancel: 'Cancel',
+      disconnect: 'Disconnect',
+    },
     customTools: {
       upload: 'Upload a tool file',
       uploaded: 'The file is uploaded',

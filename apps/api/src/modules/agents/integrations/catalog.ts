@@ -2,6 +2,7 @@ import { getProviderConfig } from '@mastra/core/llm';
 import type { ConfigField, IntegrationGroup, IntegrationIcon } from '@repo/agent-tools';
 import { integrationDescriptors } from '@repo/agent-tools';
 import { AI_PROVIDERS } from './llm-providers';
+import { modelProviders } from '../core/model-provider';
 
 // The unified integration catalog: every service a project can store a credential
 // for. Three kinds:
@@ -88,7 +89,25 @@ export function integrationCatalog(): UnifiedIntegration[] {
     recommended: d.recommended,
     locked: d.locked,
   }));
-  return [...LLM_INTEGRATIONS, ...tools];
+  const added: UnifiedIntegration[] = modelProviders().map((p) => ({
+    key: p.key,
+    label: p.label,
+    kind: 'llm',
+    description: p.description,
+    // Nothing is entered: the form needs a field for a team to be able to add the provider.
+    credentialSchema: [
+      {
+        key: 'note',
+        label: 'Note',
+        type: 'string',
+        required: false,
+        help: 'Optional. The sign-in is the instance owner’s, set in God mode.',
+      },
+    ],
+    credentialOptional: true,
+    tools: [],
+  }));
+  return [...LLM_INTEGRATIONS, ...added, ...tools];
 }
 
 // An integration a credential can be stored for: a locked one is left out.

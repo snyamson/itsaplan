@@ -1,8 +1,9 @@
 import type { GodSection } from '@/utils/godSections';
-import { Wrench } from 'lucide-react';
+import { Bot, Wrench } from 'lucide-react';
 import coreGodSections from '../ce/godSections';
 import GodAuditLogSection from './audit-log/GodAuditLogSection';
 import CustomToolsPage from './custom-tools/CustomToolsPage';
+import ClaudeCodePage from './claude-code/ClaudeCodePage';
 
 // The god mode sections of ../ce, with the page of each Pro feature in place of its
 // preview.
@@ -17,5 +18,6 @@ export default function godSections(core: GodSection[]): GodSection[] {
   return [
     ...sections,
     { slug: 'custom-tools', group: 'instance', icon: Wrench, Component: CustomToolsPage },
+    { slug: 'claude-code', group: 'instance', icon: Bot, Component: ClaudeCodePage },
   ];
 }
