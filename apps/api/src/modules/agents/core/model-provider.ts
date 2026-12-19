@@ -23,6 +23,10 @@ export interface ModelProvider {
   build(run: ModelProviderRun): Promise<MastraModelConfig> | MastraModelConfig;
 }
 
+// The name a person sees for a tool call. A model that runs its own loop reports the tools it was
+// handed through an MCP server under `mcp__<server>__<tool>`; the tool is the agent's own.
+export const plainToolName = (name: string) => name.replace(/^mcp__agent__/, '');
+
 let providers: ModelProvider[] = [];
 
 export function setModelProviders(next: ModelProvider[] = []): void {

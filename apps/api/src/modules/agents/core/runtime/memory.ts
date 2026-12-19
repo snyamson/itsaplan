@@ -6,6 +6,7 @@ import { deleteContextUsage } from '../../chat-usage';
 import { deleteFavorite } from '../../chat-favorites';
 import { toIso } from '../helpers/dates';
 import { getStore } from './store';
+import { plainToolName } from '../model-provider';
 import type { ChatMessageDTO, ChatMessagePage, ChatPart } from '../../model';
 
 // Conversation memory for internal agents. Threads and their messages are
@@ -210,7 +211,7 @@ function messageParts(content: unknown): ChatPart[] {
       out.push({
         type: 'tool',
         toolCallId: String(toolInvocation.toolCallId ?? ''),
-        toolName: toolInvocation.toolName,
+        toolName: plainToolName(toolInvocation.toolName),
         args: toolArgsText(toolInvocation.args),
         result: toolText(toolInvocation.result),
       });

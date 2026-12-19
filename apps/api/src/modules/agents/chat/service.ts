@@ -20,6 +20,7 @@ import type { ChatMessagePage, ChatPart } from '../model';
 import { newChatThreadId } from '../core/runtime/thread-ids';
 import { assertRunnerDrained, touchRunner, type RunnerAgent } from '../runner/service';
 import type { AgUiEventBody, ChatMessageStatus } from './model';
+import { plainToolName } from '../core/model-provider';
 
 // Chat with an external agent. The answer is produced by a runner on the operator's
 // machine, so it cannot be generated in this process the way an internal agent's is:
@@ -148,7 +149,7 @@ async function readAnswerParts(messageIds: number[]): Promise<Map<number, ChatPa
         const started = {
           type: 'tool' as const,
           toolCallId: row.toolCallId ?? '',
-          toolName: row.toolCallName ?? '',
+          toolName: plainToolName(row.toolCallName ?? ''),
         };
         message.push(started);
         calls.set(callKey, started);

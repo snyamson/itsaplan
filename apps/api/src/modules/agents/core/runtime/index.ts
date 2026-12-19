@@ -22,7 +22,7 @@ import { buildMemory, ensureThread, DEFAULT_LAST_MESSAGES } from './memory';
 import { getMastra } from './observability';
 import { openProjects, runRefusal } from '../run-refusal';
 import { buildOnAgent } from '../agent-build';
-import { modelProviderOf, type RunTools } from '../model-provider';
+import { modelProviderOf, plainToolName, type RunTools } from '../model-provider';
 import { toolArgsText, toolText } from '../../chat-parts';
 import { recordContextUsage, type ContextUsage } from '../../chat-usage';
 import { isChatThreadId, newChatThreadId } from './thread-ids';
@@ -274,7 +274,7 @@ export async function* streamAgent(
           yield {
             type: 'tool-start',
             toolCallId: chunk.payload.toolCallId,
-            toolName: chunk.payload.toolName,
+            toolName: plainToolName(chunk.payload.toolName),
             args: toolArgsText(chunk.payload.args),
           };
           break;
@@ -282,7 +282,7 @@ export async function* streamAgent(
           yield {
             type: 'tool-end',
             toolCallId: chunk.payload.toolCallId,
-            toolName: chunk.payload.toolName,
+            toolName: plainToolName(chunk.payload.toolName),
             result: toolText(chunk.payload.result),
           };
           break;

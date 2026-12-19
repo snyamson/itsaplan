@@ -3,7 +3,7 @@ import { authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
-import { setModelProviders } from '#modules/agents/core/model-provider';
+import { plainToolName, setModelProviders } from '#modules/agents/core/model-provider';
 import { installClaudeCode } from '../../claude-code/install';
 import { claudeCodeProvider } from '../../claude-code/provider';
 
@@ -82,5 +82,10 @@ describe('Claude Code provider', () => {
         tools: {},
       }),
     ).rejects.toThrow('not connected');
+  });
+
+  it('shows the tools of the agent under their own names', () => {
+    expect(plainToolName('mcp__agent__list_projects')).toBe('list_projects');
+    expect(plainToolName('list_projects')).toBe('list_projects');
   });
 });
