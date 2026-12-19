@@ -1,3 +1,5 @@
+'use client';
+
 import { LayoutTemplate } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { DocumentPlaces, DocumentScope } from '@/utils/documentExtensions';

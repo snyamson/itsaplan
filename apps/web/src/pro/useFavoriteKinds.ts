@@ -1,3 +1,5 @@
+'use client';
+
 import { WorkflowIcon } from '@animateicons/react/lucide/workflow-icon';
 import type { FavoriteKinds } from '@/utils/favorites';
 import { settingsPath } from '@/utils/paths';

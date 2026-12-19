@@ -1,3 +1,5 @@
+'use client';
+
 import { LayoutTemplate, SquareDashedText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/react';

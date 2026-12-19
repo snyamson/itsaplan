@@ -29,8 +29,9 @@ export default function useWorkspaceSections(
   workspace: WorkspaceSummary,
   core: WorkspaceSection[],
 ): WorkspaceSection[] {
+  const withPreviews = coreSections(workspace, core);
   const t = useTranslations('pro.reports');
-  const sections = coreSections(workspace, core).map((section) =>
+  const sections = withPreviews.map((section) =>
     PRO_PAGES[section.id] ? { ...section, Component: PRO_PAGES[section.id] } : section,
   );
   const at = sections.findIndex((section) => section.id === 'dashboard') + 1;
