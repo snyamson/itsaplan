@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { asc, eq } from 'drizzle-orm';
 import { db, agentRun } from '@repo/db';
-import { workflow } from '@repo/db/schema/pro';
+import { workflow, workflowRunStep } from '@repo/db/schema/pro';
 import { markRunFailed, markRunSuccess } from '#modules/agents/core/run-queue';
 import { app, authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
 import { advance } from '../../workflows/engine';
-import { installWorkflows } from '../../workflows/install';
+import { installWorkflows, stepAdmission } from '../../workflows/install';
 import { tickWorkflows } from '../../workflows/triggers';
 import { setWorkspaceLocks } from '#shared/workspace-locks';
 
@@ -242,6 +242,32 @@ describe('workflows', () => {
     await tickWorkflows();
 
     expect(await queued()).toHaveLength(1);
+  });
+
+  it('holds a running step back while its workspace is locked', async () => {
+    const { asOwner, create, run } = await setup();
+    const workspaceId = (await asOwner.workspaces.get()).data![0]!.id;
+    const runId = await run((await create()).data!.id);
+    const [step] = await db.select().from(workflowRunStep).where(eq(workflowRunStep.runId, runId));
+    const [queued] = await db.select().from(agentRun).where(eq(agentRun.id, step!.agentRunId!));
+    const admit = () =>
+      stepAdmission({
+        id: queued!.id,
+        agentId: queued!.agentId,
+        projectId: queued!.projectId,
+        issueId: null,
+        scheduleId: null,
+        trigger: 'event',
+      });
+
+    expect(await admit()).toBe(0);
+    setWorkspaceLocks({ locked: () => new Set([workspaceId]), message: 'Locked' });
+    try {
+      expect(await admit()).toBeGreaterThan(0);
+    } finally {
+      setWorkspaceLocks();
+    }
+    expect(await admit()).toBe(0);
   });
 
   it('keeps a workflow among the favorites of the one who starred it', async () => {
