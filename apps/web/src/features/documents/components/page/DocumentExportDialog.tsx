@@ -26,6 +26,10 @@ import {
 } from '../../utils/documentPrint';
 import DocumentPrintOptionsFields from '../DocumentPrintOptionsFields';
 import { useInlineBlockEmbeds } from '../../hooks/useInlineBlockEmbeds';
+import { useDocumentCommentsQuery } from '../../services/documents.service';
+import { addCommentsToHtml } from '../../utils/documentPrintComments';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const formats = [
   { key: 'markdown', icon: FileText },
@@ -61,6 +65,9 @@ export default function DocumentExportDialog({
   const [printOptions, setPrintOptions] = useState<DocumentPrintOptions>(
     defaultDocumentPrintOptions,
   );
+  const [withComments, setWithComments] = useState(false);
+  const { data: comments = [] } = useDocumentCommentsQuery(projectKey, documentId);
+  const hasComments = comments.some((comment) => !comment.parentId);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<'generic' | 'limit' | null>(null);
   const downloadLock = useRef(false);
@@ -81,11 +88,19 @@ export default function DocumentExportDialog({
     setFailure(null);
 
     try {
+      const includeComments = format === 'pdf' && withComments && hasComments;
+      const page = await inlineDatabases(await inlineBlockEmbeds(richHtml(), 'html'), 'html');
       const result = await createPortableDocumentExport({
         title,
         // Live blocks first: a database inside one is then written out too.
         content: await inlineDatabases(await inlineBlockEmbeds(content(), 'markdown'), 'markdown'),
-        richHtml: await inlineDatabases(await inlineBlockEmbeds(richHtml(), 'html'), 'html'),
+        richHtml: includeComments
+          ? addCommentsToHtml(page, comments, {
+              title: t('comments.title'),
+              resolved: t('comments.resolved'),
+              textRemoved: t('comments.textRemoved'),
+            })
+          : page,
         format: format === 'pdf' ? 'html' : (format satisfies DocumentExportFormat),
         documentId,
         baseUrl: window.location.origin,
@@ -186,7 +201,21 @@ export default function DocumentExportDialog({
             value={printOptions}
             disabled={pending}
             onChange={setPrintOptions}
-          />
+          >
+            {hasComments && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="pdf-includeComments"
+                  checked={withComments}
+                  disabled={pending}
+                  onCheckedChange={(checked) => setWithComments(checked === true)}
+                />
+                <Label htmlFor="pdf-includeComments" className="font-normal">
+                  {t('pdfOptions.includeComments')}
+                </Label>
+              </div>
+            )}
+          </DocumentPrintOptionsFields>
         )}
 
         {failure && (

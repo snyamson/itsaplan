@@ -36,6 +36,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10pt}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #d4d4d4;padding:6px 10px;text-align:start;vertical-align:top}
 thead{display:table-header-group}
+mark[data-document-comment]{background:#fdf0c8;color:inherit;border-bottom:2px solid #e2b93b}
+mark[data-document-comment]+sup{color:#a16207;font-size:.7em}
+.print-comments{break-before:page;font-size:10.5pt}
+.print-comments ol{padding-inline-start:1.5em}
+.print-comments li{margin-bottom:1em;break-inside:avoid-page}
+.print-comments blockquote{margin:0 0 .4em;font-size:.95em}
+.print-comments p{margin:.25em 0}
+.print-comment-resolved{color:#737373;font-style:italic}
 ul[data-type=taskList]{list-style:none;padding-inline-start:0}
 ul[data-type=taskList] li{display:flex;gap:8px}
 .print-icon{margin-inline-end:.3em}

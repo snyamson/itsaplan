@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -24,10 +25,12 @@ export default function DocumentPrintOptionsFields({
   value,
   disabled,
   onChange,
+  children,
 }: {
   value: DocumentPrintOptions;
   disabled: boolean;
   onChange: (value: DocumentPrintOptions) => void;
+  children?: ReactNode;
 }) {
   const t = useTranslations('documents');
 
@@ -90,6 +93,7 @@ export default function DocumentPrintOptionsFields({
           </Label>
         </div>
       ))}
+      {children}
     </div>
   );
 }

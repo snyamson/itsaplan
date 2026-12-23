@@ -581,7 +581,8 @@
   "pdfOptions": {
     "includeTitle": "Include title",
     "tableOfContents": "Table of contents",
-    "pageNumbers": "Page numbers"
+    "pageNumbers": "Page numbers",
+    "includeComments": "Include comments"
   },
   "print": "Print",
   "tableOfContents": "Contents",
